@@ -8,7 +8,7 @@ $sql = "SELECT * FROM user WHERE Username='$username' AND Password='$password'";
 $result = mysqli_query($conn,$sql);
 
 if(mysqli_num_rows($result) > 0){
-    header("Location: main.html");
+    header("Location: User/main.html");
     exit();
 }
 else {
@@ -16,7 +16,7 @@ else {
     $result = mysqli_query($conn,$sql);
 
         if(mysqli_num_rows($result) > 0){
-            header("Location: smain.html");
+            header("Location: Staff/main.html");
         exit();
         }
         else {
