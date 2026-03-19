@@ -10,7 +10,7 @@
 <div class="container">
 
     <div class="login-box">
-        <a href="main.html" class="back-button">&#8592;</a>
+        <a href="index.php" class="back-button">&#8592;</a>
         <h2>Login</h2>
         
 
@@ -20,7 +20,7 @@
             <input type="text" name="username" placeholder="Username" required>
 
             <input type="password" name="password" placeholder="Password" required>
-                <div id="error-msg">Incorrect username or password.</div>
+                <div id="error-msg" style="display:none;">Incorrect username or password.</div>
             <button type="submit">Login</button>
 
         </form>
@@ -30,14 +30,13 @@
     </div>
 
 </div>
-
+ 
 </body>
 <script>
-    // Check if the URL has "?error=1"
     const urlParams = new URLSearchParams(window.location.search);
-    if (urlParams.has('error')) {
-        document.getElementById('error-msg').style.display = 'block';
-    }
+if (urlParams.has('error')) {
+    document.getElementById('error-msg').style.display = 'block';
+}
 </script>
 
 </html>
