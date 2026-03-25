@@ -8,9 +8,7 @@ header("Expires: 0");
 
 require 'lang.php';
 
-// Mock images - Replace these with your actual image file paths
-// Example: ["images/slide1.jpg", "images/slide2.jpg", "images/slide3.jpg"]
-$images = ["img1.jpg", "img2.jpg", "img3.jpg"];
+$images = ["images/image1.jpg", "images/image2.jpg", "images/image3.jpg"];
 ?>
 
 <!DOCTYPE html>
@@ -121,9 +119,7 @@ $images = ["img1.jpg", "img2.jpg", "img3.jpg"];
 
 <div class="slider-container">
     
-    <?php 
-        $images = ["images/image1.jpg", "images/image2.jpg", "images/image3.jpg"];
-        foreach($images as $index => $img): ?>
+    <?php foreach($images as $index => $img): ?>
         <div class="slides">
             <img src="<?php echo $img; ?>" alt="Slide <?php echo $index + 1; ?>">
         </div>
