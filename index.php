@@ -1,25 +1,13 @@
 <?php
-$lang = $_GET['lang'] ?? 'en';
+session_start();
 
-if ($lang == 'ms') {
-    $text = [
-        "home" => "Laman Utama",
-        "login" => "Log Masuk",
-        "testing" => "ujian"
-    ];
-} elseif ($lang == 'cn') {
-    $text = [
-        "home" => "主页",
-        "login" => "登录",
-        "testing" => "测试"
-    ];
-} else {
-    $text = [
-        "home" => "Home",
-        "login" => "Login",
-        "testing" => "testing"
-    ];
-}
+
+/* Prevent back button cache */
+header("Cache-Control: no-cache, no-store, must-revalidate");
+header("Pragma: no-cache");
+header("Expires: 0");
+
+require 'lang.php';
 ?>
 
 <!DOCTYPE html>
@@ -44,7 +32,7 @@ if ($lang == 'ms') {
             </select>
         </div>
 
-        <a href="login.html?lang=<?php echo $lang; ?>">
+        <a href="login.php?lang=<?php echo $lang; ?>">
         <?php echo $text['login']; ?>
     </a>
     </div>
