@@ -2,6 +2,19 @@
 session_start();
 include '../db_connect.php'; 
 
+// Get the username from session
+$session_user = $_SESSION['user'];
+
+// Fetch the full user details from the database
+$stmt = $conn->prepare("SELECT Staff_ID, Role, Full_name FROM staff WHERE Username = ?");
+$stmt->bind_param("s", $session_user);
+$stmt->execute();
+$user_data = $stmt->get_result()->fetch_assoc();
+
+$user_role = $user_data['Role'];
+$user_id   = $user_data['Staff_ID'];
+$full_name = $user_data['Full_name'];
+
 if (!isset($_SESSION['user'])) {
     header("Location: ../index.php");
     exit();
@@ -27,11 +40,19 @@ $result = mysqli_query($conn, $sql);
 <body>
 
     <div id="mySidebar" class="sidebar">
-        <button onclick="w3_close()" class="close-btn">&times;</button>
-        <a href="main.php"><?php echo $text['home']; ?></a>
+    <button onclick="w3_close()" class="close-btn">&times;</button>
+
+    <a href="main.php"><?php echo $text['home']; ?></a>
+
+    <?php if ($user_role == 'Admin'): ?>
         <a href="staff.php"><?php echo $text['stafflist']; ?></a>
-        <a href="#"><?php echo $text['testing']; ?></a>
-    </div>
+    <?php else: ?>
+        <a href="staff_details.php?id=<?php echo $user_id; ?>"><?php echo $text['profile']; ?></a>
+    <?php endif; ?>
+
+    <a href="schedule.php"><?php echo $text['schedule']; ?></a>
+    <a href="#"><?php echo $text['testing']; ?></a>
+</div>
 
     <div class="header">
         <div class="header-left">

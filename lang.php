@@ -64,14 +64,24 @@ switch ($lang) {
             "add" => "Tambah Jurulatih Baharu",
             "success" => "Berjaya!",
             "success_msg" => "Akaun telah berjaya didaftarkan.",
-            // New Coach List Keys
             "show" => "Papar",
             "entries" => "rekod",
             "no_found" => "Tiada jurulatih ditemui.",
             "edit" => "Kemas Kini",
             "delete" => "Padam",
             "back" => "Kembali",
-            "confirm_del" => "Adakah anda pasti mahu memadam jurulatih ini?"
+            "confirm_del" => "Adakah anda pasti mahu memadam jurulatih ini?",
+            "schedule" => "Lihat Jadual",
+            "cschedule" => "Jadual Kelas Bulanan",
+            "date" => "Tarikh",
+            "cname" => "Nama Kelas",
+            "status" => "Status",
+            "ongoing" => "Sedang Berterusan",
+            "completed" => "Selesai",
+            "canceled" => "Dibatalkan",
+            "view" => "Lihat",
+            "save" =>"Simpan Perubahan",
+            "profile" => "Profil Saya",
         ];
         break;
 
@@ -108,14 +118,26 @@ switch ($lang) {
             "add" => "添加新教练",
             "success" => "成功！",
             "success_msg" => "账户已成功创建。",
-            // New Coach List Keys
             "show" => "显示",
             "entries" => "条目",
             "no_found" => "未找到教练。",
             "edit" => "编辑",
             "delete" => "删除",
             "back" => "返回",
-            "confirm_del" => "您确定要删除这位教练吗？"
+            "confirm_del" => "您确定要删除这位教练吗？",
+            "schedule" => "查看课程表",
+            "cschedule" => "每月课程表",
+            "date" => "日期",
+            "cname" => "类名",
+            "status" => "状态",
+            "ongoing" => "进行中",
+            "completed" => "已完成",
+            "canceled" => "已取消",
+            "view" => "查看",
+            "save" => "保存更改",
+            "profile" => "我的个人资料",
+            
+            
         ];
         break;
 
@@ -152,7 +174,6 @@ switch ($lang) {
             "add" => "Add New Coach",
             "success" => "Success!",
             "success_msg" => "Account created successfully.",
-            // New Coach List Keys
             "show" => "Show",
             "entries" => "entries",
             "no_found" => "No coaches found.",
@@ -160,7 +181,18 @@ switch ($lang) {
             "delete" => "Delete",
             "back" => "Back",
             "confirm_del" => "Are you sure you want to delete this coach?",
-            "staffinfo" => "Staff Information"
+            "staffinfo" => "Staff Information",
+            "schedule" => "View Schedule",
+            "cschedule" => "Monthly Class Schedule",
+            "date" => "Date",
+            "cname" => "Class Name",
+            "status" => "Status",
+            "ongoing" => "Ongoing",
+            "completed" => "Completed",
+            "canceled" => "Canceled",
+            "view" => "View",
+            "save" =>"Save Changes",
+            "profile" => "My Profile",
         ];
 }
 ?>
