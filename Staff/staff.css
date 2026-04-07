@@ -1,0 +1,115 @@
+
+.details-container, .edit-container {
+    width: 60%;
+    margin: 40px auto;
+    padding: 30px;
+    background-color: #ffffff;
+    border: 2px solid #333;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+/* Table styling for the "Staff Info" view */
+.details-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+}
+
+.details-table th {
+    width: 30%;
+    background-color: #f8f9fa;
+    text-align: left;
+    padding: 15px;
+    border-bottom: 1px solid #ddd;
+    color: #555;
+}
+
+.details-table td {
+    padding: 15px;
+    border-bottom: 1px solid #ddd;
+    font-weight: 500;
+}
+
+/* Form Groups for Edit/Signup screens */
+.form-group {
+    margin-bottom: 20px;
+    text-align: left;
+}
+
+.form-group label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 8px;
+    color: #333;
+}
+
+.form-group input, 
+.form-group select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-sizing: border-box; /* Ensures padding doesn't break width */
+}
+
+/* Button & Action Bar Styles */
+.action-bar {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+.btn {
+    padding: 10px 20px;
+    text-decoration: none;
+    font-weight: bold;
+    border-radius: 4px;
+    cursor: pointer;
+    border: none;
+    transition: opacity 0.2s;
+}
+
+.btn:hover {
+    opacity: 0.8;
+}
+
+/* Color Palette for Buttons */
+.btn-edit { background-color: #ffc107; color: #000; }     /* Warning/Yellow */
+.btn-delete { background-color: #dc3545; color: #fff; }   /* Danger/Red */
+.btn-back { background-color: #6c757d; color: #fff; }     /* Secondary/Grey */
+.btn-save { background-color: #28a745; color: #fff; }     /* Success/Green */
+.add-btn { background-color: #c85a5a; color: #fff; }      /* Theme-matched Red */
+
+/* Status Label Colors (Optional for list view) */
+.role-badge {
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 0.85em;
+    background-color: #e9ecef;
+}
+
+/* Styling for the new static span pills */
+.status-pill {
+    display: inline-block;      /* Critical for padding and width to work */
+    padding: 6px 16px;          /* Vertical and horizontal space inside */
+    border-radius: 20px;        /* Creates the "Pill" rounded ends */
+    font-weight: bold;
+    color: white !important;
+    text-align: center;
+    min-width: 100px;           /* Ensures all pills have a consistent size */
+    font-size: 14px;
+    text-transform: capitalize; /* Makes 'ongoing' look like 'Ongoing' */
+}
+
+/* Background Colors - These will now apply to the span */
+.status-ongoing { 
+    background-color: #28a745 !important; 
+}
+.status-canceled { 
+    background-color: #dc3545 !important; 
+}
+.status-completed { 
+    background-color: #6c757d !important; 
+}

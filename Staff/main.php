@@ -27,6 +27,7 @@ require '../lang.php';
 <html>
 <head>
     <link rel="stylesheet" href="../main.css">
+    <link rel="stylesheet" href="staff.css">
     <title><?php echo $text['home']; ?></title>
 </head>
 

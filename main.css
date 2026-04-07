@@ -103,7 +103,6 @@ body{
     background-color: #575757;
 }
 
-/* Close button */
 .close-btn {
     background: none;
     border: none;
@@ -113,7 +112,6 @@ body{
     cursor: pointer;
 }
 
-/* Open button */
 .open-btn {
     font-size: 20px;
     cursor: pointer;
@@ -286,10 +284,20 @@ body{
         color: white;
     }
 
-    .btn-add {
-        background-color: lightcoral;
-        color: white;
-    }
+.btn-add {
+    display: inline-block !important;
+    padding: 10px 20px !important;
+    background-color: lightcoral !important;
+    color: white !important;
+    border-radius: 6px !important;
+    text-decoration: none !important;
+    font-size: 15px !important;
+    cursor: pointer !important;
+}
+
+.btn-add:hover {
+    opacity: 0.9;
+}
 
     @keyframes fadeIn {
         from { transform: scale(0.8); opacity: 0; }

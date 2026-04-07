@@ -73,20 +73,22 @@ $result = mysqli_query($conn, $sql);
     </div>
 
     <div style="padding: 20px;">
-        
-        <div class="controls-container">
-            <a href="signup.php" class="add-btn">+ <?php echo $text['add']; ?></a>
+        <form method="GET" style="margin: 20px auto; width: 90%; display: flex; justify-content: center; align-items: center; gap: 15px;">
+    
+    <div style="display: flex; align-items: center; gap: 10px;">
+        <a href="signup.php" class="add-btn" style="text-decoration: none;">+ <?php echo $text['add']; ?></a>
+    </div>
 
-            <div>
-                <span><?php echo $text['show']; ?>: </span>
+    <div style="margin-left: auto;">
+        <span><?php echo $text['show']; ?>: </span>
                 <select id="rowLimit" class="limit-selector" onchange="changeLimit(this.value)">
                     <option value="5" <?php if($limit == 5) echo 'selected'; ?>>5</option>
                     <option value="10" <?php if($limit == 10) echo 'selected'; ?>>10</option>
                     <option value="20" <?php if($limit == 20) echo 'selected'; ?>>20</option>
                 </select>
                 <span> <?php echo $text['entries']; ?></span>
-            </div>
-        </div>
+    </div>
+</form>
 
         <table>
             <thead>

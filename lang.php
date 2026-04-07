@@ -71,7 +71,7 @@ switch ($lang) {
             "delete" => "Padam",
             "back" => "Kembali",
             "confirm_del" => "Adakah anda pasti mahu memadam jurulatih ini?",
-            "schedule" => "Lihat Jadual",
+            "schedule" => "Lihat Jadual Kelas",
             "cschedule" => "Jadual Kelas Bulanan",
             "date" => "Tarikh",
             "cname" => "Nama Kelas",
@@ -82,6 +82,10 @@ switch ($lang) {
             "view" => "Lihat",
             "save" =>"Simpan Perubahan",
             "profile" => "Profil Saya",
+            "cdetails" => "Butiran Kelas",
+            "add_class" => "Tambah Kelas Baharu",
+            "c_details_label" => "Penerangan Kelas",
+            "instructor" => "Jurulatih",
         ];
         break;
 
@@ -136,6 +140,10 @@ switch ($lang) {
             "view" => "查看",
             "save" => "保存更改",
             "profile" => "我的个人资料",
+            "cdetails" => "课程详情",
+            "add_class" => "添加新课程",
+            "c_details_label" => "课程描述",
+            "instructor" => "教练",
             
             
         ];
@@ -182,7 +190,7 @@ switch ($lang) {
             "back" => "Back",
             "confirm_del" => "Are you sure you want to delete this coach?",
             "staffinfo" => "Staff Information",
-            "schedule" => "View Schedule",
+            "schedule" => "View Class Schedule",
             "cschedule" => "Monthly Class Schedule",
             "date" => "Date",
             "cname" => "Class Name",
@@ -193,6 +201,10 @@ switch ($lang) {
             "view" => "View",
             "save" =>"Save Changes",
             "profile" => "My Profile",
+            "cdetails" => "Class Details",
+            "add_class" => "Add New Class",
+            "c_details_label" => "Class Description",
+            "instructor" => "Instructor",
         ];
 }
 ?>
