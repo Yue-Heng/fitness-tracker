@@ -104,13 +104,22 @@ if (!$row) {
         </table>
 
         <div class="action-bar">
-            <a href="staff.php" class="btn btn-back"><?php echo $text['back']; ?></a>
+            <?php if ($user_role == 'Admin'): ?>
+        <a href="staff.php" class="btn btn-back"><?php echo $text['back']; ?></a>
+    <?php else: ?>
+        <a href="main.php" class="btn btn-back"><?php echo $text['back']; ?></a>
+    <?php endif; ?>
+
+            
             <a href="edit_staff.php?id=<?php echo $row['Staff_ID']; ?>" class="btn btn-edit"><?php echo $text['edit']; ?></a>
-            <a href="delete_staff.php?id=<?php echo $row['Staff_ID']; ?>" 
+            <?php if ($user_role == 'Admin'): ?>
+        <a href="delete_staff.php?id=<?php echo $row['Staff_ID']; ?>" 
                class="btn btn-delete" 
                onclick="return confirm('<?php echo $text['confirm_del']; ?>')">
                 <?php echo $text['delete']; ?>
             </a>
+    <?php endif; ?>
+            
         </div>
     </div>
 

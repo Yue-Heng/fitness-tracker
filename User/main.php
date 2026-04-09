@@ -1,11 +1,21 @@
 <?php
 session_start();
+include '../db_connect.php'; // Make sure this is included to use $conn
+require '../lang.php';
 
-/* If user not logged in → redirect */
 if (!isset($_SESSION['user'])) {
     header("Location: ../index.php");
     exit();
 }
+
+// FETCH USER ID HERE
+$session_user = $_SESSION['user'];
+$stmt = $conn->prepare("SELECT Staff_ID FROM staff WHERE Username = ?");
+$stmt->bind_param("s", $session_user);
+$stmt->execute();
+$user_data = $stmt->get_result()->fetch_assoc();
+
+$user_id = $user_data['Staff_ID'] ?? 0; 
 
 /* Prevent back button cache */
 header("Cache-Control: no-cache, no-store, must-revalidate");
@@ -21,94 +31,33 @@ $images = ["../images/image1.jpg", "../images/image2.jpg", "../images/image3.jpg
 <html>
 <head>
     <link rel="stylesheet" href="../main.css">
+    <link rel="stylesheet" href="user.css">
     <title><?php echo $text['home']; ?></title>
 
     <style>
         /* Slider Styles */
-        .slider-container {
-            position: relative;
-            max-width: 900px;
-            margin: 30px auto;
-            overflow: hidden;
-            border-radius: 12px;
-            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
-            background-color: #f0f0f0;
-        }
-
-        .slides {
-            display: none; /* Hidden by default */
-            width: 100%;
-            animation: fade 0.8s ease-in-out;
-        }
-
-        .slides img {
-            width: 100%;
-            height: 450px; /* Adjust height as needed */
-            object-fit: cover;
-            display: block;
-        }
-
-        /* Fade Animation */
-        @keyframes fade {
-            from { opacity: 0.4; } 
-            to { opacity: 1; }
-        }
-
-        /* Navigation Buttons */
-        .prev, .next {
-            cursor: pointer;
-            position: absolute;
-            top: 50%;
-            transform: translateY(-50%);
-            padding: 20px;
-            color: white;
-            font-weight: bold;
-            font-size: 24px;
-            background: rgba(0,0,0,0.3);
-            border: none;
-            user-select: none;
-            transition: 0.3s ease;
-            z-index: 10;
-        }
-
-        .next { right: 0; border-radius: 5px 0 0 5px; }
-        .prev { left: 0; border-radius: 0 5px 5px 0; }
-
-        .prev:hover, .next:hover { 
-            background: rgba(0,0,0,0.7); 
-        }
-
-        /* Indicators (Dots) */
-        .dot-container {
-            text-align: center;
-            padding: 15px;
-            background: #fff;
-        }
-
-        .dot {
-            cursor: pointer;
-            height: 12px;
-            width: 12px;
-            margin: 0 5px;
-            background-color: #bbb;
-            border-radius: 50%;
-            display: inline-block;
-            transition: background-color 0.6s ease;
-        }
-
-        .active, .dot:hover {
-            background-color: #717171;
-        }
+       
     </style>
 </head>
 
 <body>
 
+<div id="mySidebar" class="sidebar">
+    <button onclick="w3_close()" class="close-btn">&times;</button>
+
+    <a href="main.php"><?php echo $text['home']; ?></a>
+    <a href="user_profile.php?id=<?php echo $user_id; ?>"><?php echo $text['profile']; ?></a>
+    <a href="schedule.php"><?php echo $text['schedule']; ?></a>
+    <a href="#"><?php echo $text['testing']; ?></a>
+</div>
+
 <div class="header">
-    <h1><?php echo $text['home']; ?></h1> 
+     <div class="header-left">
+        <button class="open-btn" onclick="w3_open()">☰</button>
+        <h1><?php echo $text['home']; ?></h1> 
+    </div>
 
     <div class="header-right">
-
         <div class="dropdown-wrapper">
             <select name="lang" id="lang" onchange="changeLang(this.value)">
                 <option value="en" <?php if($lang=='en') echo 'selected'; ?>>EN</option>
@@ -118,8 +67,8 @@ $images = ["../images/image1.jpg", "../images/image2.jpg", "../images/image3.jpg
         </div>
 
         <a href="../logout.php">
-        <?php echo $text['logout']; ?>
-    </a>
+            <?php echo $text['logout']; ?>
+        </a>
     </div>
 </div>
 
@@ -199,6 +148,15 @@ $images = ["../images/image1.jpg", "../images/image2.jpg", "../images/image3.jpg
         startAutoPlay();
     }
 
+function w3_open() {
+    document.getElementById("mySidebar").classList.add("active");
+}
+function w3_close() {
+    document.getElementById("mySidebar").classList.remove("active");
+}
+function changeLang(lang) {
+    window.location.href = 'main.php?lang=' + lang;
+}
 </script>
 
 </html>

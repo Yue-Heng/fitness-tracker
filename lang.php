@@ -86,6 +86,14 @@ switch ($lang) {
             "add_class" => "Tambah Kelas Baharu",
             "c_details_label" => "Penerangan Kelas",
             "instructor" => "Jurulatih",
+            "cpassword"        => "Tukar Kata Laluan?",
+            "current_password" => "Kata Laluan Semasa",
+            "new_password"     => "Kata Laluan Baharu",
+            "error_mismatch"   => "Kata laluan baharu tidak sepadan.",
+            "error_wrong_pass" => "Kata laluan semasa adalah salah.",
+            "update_success"   => "Kata laluan telah berjaya dikemas kini!",
+            "staffinfo" => "Butiran Jurulatih",
+            "userinfo" => "Butiran Pengguna",
         ];
         break;
 
@@ -144,7 +152,14 @@ switch ($lang) {
             "add_class" => "添加新课程",
             "c_details_label" => "课程描述",
             "instructor" => "教练",
-            
+            "staffinfo" => "教练详情",
+            "cpassword"        => "更改密码?",
+            "current_password" => "当前密码",
+            "new_password"     => "新密码",
+            "error_mismatch"   => "新密码不匹配。",
+            "error_wrong_pass" => "当前密码错误。",
+            "update_success"   => "密码更新成功！",
+            "userinfo" => "用户详情",
             
         ];
         break;
@@ -205,6 +220,14 @@ switch ($lang) {
             "add_class" => "Add New Class",
             "c_details_label" => "Class Description",
             "instructor" => "Instructor",
+            "cpassword" => "Change Password?",
+            "edit_profile" => "Edit Profile",
+            "current_password" => "Current Password",
+            "new_password"     => "New Password",
+            "error_mismatch"   => "New passwords do not match.",
+            "error_wrong_pass" => "Current password is incorrect.",
+            "update_success"   => "Password updated successfully!",
+            "userinfo" => "User Information",
         ];
 }
 ?>

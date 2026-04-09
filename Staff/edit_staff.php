@@ -3,118 +3,110 @@ session_start();
 include '../db_connect.php'; 
 require '../lang.php';
 
-// Get the username from session
+// 1. Authentication Check
+if (!isset($_SESSION['user'])) {
+    header("Location: ../index.php");
+    exit();
+}
+
 $session_user = $_SESSION['user'];
 
-// Fetch the full user details from the database
-$stmt = $conn->prepare("SELECT Staff_ID, Role, Full_name FROM staff WHERE Username = ?");
+// Fetch logged-in user details (Staff_ID and Role)
+$stmt = $conn->prepare("SELECT Staff_ID, Role FROM staff WHERE Username = ?");
 $stmt->bind_param("s", $session_user);
 $stmt->execute();
 $user_data = $stmt->get_result()->fetch_assoc();
 
 $user_role = $user_data['Role'];
 $user_id   = $user_data['Staff_ID'];
-$full_name = $user_data['Full_name'];
 
-if (!isset($_SESSION['user'])) {
-    header("Location: ../index.php");
-    exit();
-}
-
+// 2. Validate Target ID
 if (!isset($_GET['id'])) {
     header("Location: staff.php");
     exit();
 }
+$staff_id = $_GET['id']; // No need for real_escape if using Prepared Statements
 
-$staff_id = mysqli_real_escape_string($conn, $_GET['id']);
-
-// --- Handle Form Submission ---
+// 3. Handle Form Submission
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $fullname = mysqli_real_escape_string($conn, $_POST['fullname']);
-    $username = mysqli_real_escape_string($conn, $_POST['username']);
-    $gender   = mysqli_real_escape_string($conn, $_POST['gender']);
-    $phone    = mysqli_real_escape_string($conn, $_POST['phone']);
+    $fullname = $_POST['fullname'];
+    $username = $_POST['username'];
+    $gender   = $_POST['gender'];
+    $phone    = $_POST['phone'];
 
-    $update_sql = "UPDATE staff SET 
-                   Full_name = '$fullname', 
-                   Username = '$username', 
-                   Gender = '$gender', 
-                   Phone_Number = '$phone' 
-                   WHERE Staff_ID = '$staff_id'";
+    // Updated Query: Removed password logic from here as it's handled in changepw.php
+    $update_stmt = $conn->prepare("UPDATE staff SET Full_name = ?, Username = ?, Gender = ?, Phone_Number = ? WHERE Staff_ID = ?");
+    $update_stmt->bind_param("ssssi", $fullname, $username, $gender, $phone, $staff_id);
 
-    if (mysqli_query($conn, $update_sql)) {
+    if ($update_stmt->execute()) {
         header("Location: staff_details.php?id=$staff_id&msg=updated");
         exit();
     } else {
-        $error = "Error updating record: " . mysqli_error($conn);
+        $error = "Error updating record: " . $conn->error;
     }
 }
 
-// --- Fetch Current Data ---
-$sql = "SELECT * FROM staff WHERE Staff_ID = '$staff_id'";
-$result = mysqli_query($conn, $sql);
-$row = mysqli_fetch_assoc($result);
+// 4. Fetch Staff Data using Prepared Statement (Safer & Cleaner)
+$fetch_stmt = $conn->prepare("SELECT * FROM staff WHERE Staff_ID = ?");
+$fetch_stmt->bind_param("i", $staff_id);
+$fetch_stmt->execute();
+$row = $fetch_stmt->get_result()->fetch_assoc();
 
 if (!$row) {
-    echo "Coach not found.";
-    exit();
+    die("Error: Staff member not found.");
 }
 ?>
 
 <!DOCTYPE html>
 <html>
 <head>
+    <meta charset="UTF-8">
     <link rel="stylesheet" href="../main.css">
-    <title><?php echo $text['edit']; ?> - <?php echo $row['Full_name']; ?></title>
+    <link rel="stylesheet" href="staff.css">
+    <title><?php echo $text['edit']; ?> - <?php echo htmlspecialchars($row['Full_name']); ?></title>
     <style>
-        .edit-container { width: 50%; margin: 30px auto; padding: 20px; border: 2px solid #000; background: #fff; }
-        .form-group { margin-bottom: 15px; }
-        .form-group label { display: block; font-weight: bold; margin-bottom: 5px; }
-        .form-group input, .form-group select { 
-            width: 100%; padding: 8px; border: 1px solid #000; box-sizing: border-box; 
-        }
-        .action-bar { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
-        .btn { padding: 10px 20px; text-decoration: none; border: 1px solid #000; cursor: pointer; font-weight: bold; }
-        .btn-save { background-color: #28a745; color: white; }
-        .btn-cancel { background-color: #6c757d; color: white; }
+       
     </style>
 </head>
 <body>
 
-    <div id="mySidebar" class="sidebar">
+<div id="mySidebar" class="sidebar">
     <button onclick="w3_close()" class="close-btn">&times;</button>
-
     <a href="main.php"><?php echo $text['home']; ?></a>
-
     <?php if ($user_role == 'Admin'): ?>
         <a href="staff.php"><?php echo $text['stafflist']; ?></a>
     <?php else: ?>
         <a href="staff_details.php?id=<?php echo $user_id; ?>"><?php echo $text['profile']; ?></a>
     <?php endif; ?>
-
     <a href="schedule.php"><?php echo $text['schedule']; ?></a>
-    <a href="#"><?php echo $text['testing']; ?></a>
 </div>
 
-    <div class="header">
-        <div class="header-left">
-            <button class="open-btn" onclick="w3_open()">☰</button>
-            <h1><?php echo $text['edit']; ?>: <?php echo $row['Full_name']; ?></h1> 
-        </div>
+<div class="header">
+    <div class="header-left">
+        <button class="open-btn" onclick="w3_open()">☰</button>
+        <h1><?php echo $text['edit_profile']; ?></h1> 
     </div>
+    <div class="header-right">
+        <a href="../logout.php"><?php echo $text['logout']; ?></a>
+    </div>
+</div>
 
-    <div class="edit-container">
+<div class="edit-container">
+    <div class="card">
+        <a href="staff_details.php?id=<?php echo $staff_id; ?>" class="back-arrow">&#8592;</a>
+        <h2 style="text-align: center; margin-bottom: 25px;"><?php echo $text['edit_profile'] ?? 'Edit Profile'; ?></h2>
+
         <?php if(isset($error)) echo "<p style='color:red;'>$error</p>"; ?>
 
         <form method="POST">
             <div class="form-group">
                 <label><?php echo $text['fullname']; ?></label>
-                <input type="text" name="fullname" value="<?php echo $row['Full_name']; ?>" required>
+                <input type="text" name="fullname" value="<?php echo htmlspecialchars($row['Full_name']); ?>" required>
             </div>
 
             <div class="form-group">
                 <label><?php echo $text['username']; ?></label>
-                <input type="text" name="username" value="<?php echo $row['Username']; ?>" required>
+                <input type="text" name="username" value="<?php echo htmlspecialchars($row['Username']); ?>" required>
             </div>
 
             <div class="form-group">
@@ -127,7 +119,13 @@ if (!$row) {
 
             <div class="form-group">
                 <label><?php echo $text['phone']; ?></label>
-                <input type="text" name="phone" value="<?php echo $row['Phone_Number']; ?>" required>
+                <input type="text" name="phone" value="<?php echo htmlspecialchars($row['Phone_Number']); ?>" required>
+            </div>
+
+            <div class="form-group">
+                <a href="changepw.php?id=<?php echo $staff_id; ?>" style="color: #007bff; text-decoration: underline;">
+                    <?php echo $text['cpassword'] ?? 'Change Password?'; ?>
+                </a>
             </div>
 
             <div class="action-bar">
@@ -136,6 +134,7 @@ if (!$row) {
             </div>
         </form>
     </div>
+</div>
 
 <script>
 function w3_open() { document.getElementById("mySidebar").classList.add("active"); }

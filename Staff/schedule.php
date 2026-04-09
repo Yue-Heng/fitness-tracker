@@ -36,15 +36,17 @@ while ($current <= $end) {
         $checkResult = mysqli_query($conn, $check);
         if (mysqli_num_rows($checkResult) == 0) {
             $newStatus = ($current < $today) ? 'Completed' : 'Ongoing';
-            $sql_insert = "INSERT INTO class (Staff_ID, Class_Name, Date, Status)
-                           VALUES (1, 'New Class', '$current', '$newStatus')";
+            
+            $sql_insert = "INSERT INTO class (Staff_ID, Class_Name, Date, start_time, end_time, Status)
+               VALUES (1, 'Wushu', '$current', '20:00:00', '22:00:00', '$newStatus')";
             mysqli_query($conn, $sql_insert);
         }
     }
     $current = date('Y-m-d', strtotime($current . ' +1 day'));
 }
 
-$sql = "SELECT * FROM class WHERE DATE_FORMAT(Date, '%Y-%m') = '$month' ORDER BY Date ASC";
+// MODIFIED: Fetch start_time in the query
+$sql = "SELECT * FROM class WHERE DATE_FORMAT(Date, '%Y-%m') = '$month' ORDER BY Date ASC, start_time ASC";
 $result = mysqli_query($conn, $sql);
 ?>
 
@@ -136,29 +138,34 @@ $result = mysqli_query($conn, $sql);
 
     <?php while($row = mysqli_fetch_assoc($result)) { 
         $statusClass = 'status-' . strtolower($row['Status']);
+        // Format the time to be cleaner (e.g., 08:00 PM)
+        $displayTime = date("h:i A", strtotime($row['start_time']));
     ?>
     <tr>
-        <td><?php echo $row['Date']; ?></td>
+        <td style="line-height: 1.4;">
+            <div style="font-weight: bold;"><?php echo $row['Date']; ?></div>
+            <div style="font-size: 0.85em; color: #555;">
+                <?php 
+                    $start = date("h:i A", strtotime($row['start_time']));
+                    $end = date("h:i A", strtotime($row['end_time']));
+                    echo $start . " - " . $end; 
+                ?>
+            </div>
+        </td>
+        
         <td>
-    <?php 
-
-    if ($row['Status'] !== 'Completed'): ?>
+            <?php if ($row['Status'] !== 'Completed'): ?>
+                <a href="class_details.php?id=<?php echo $row['Class_ID']; ?>" class="class-link" style="text-decoration: none;">
+                    <?php echo htmlspecialchars($row['Class_Name']); ?>
+                </a>
+            <?php else: ?>
+                <span><?php echo htmlspecialchars($row['Class_Name']); ?></span>
+            <?php endif; ?>
+        </td>
         
-        <a href="class_details.php?id=<?php echo $row['Class_ID']; ?>" class="class-link" style="text-decoration: none;">
-            <?php echo $row['Class_Name']; ?>
-        </a>
-
-    <?php else: ?>
-        
-        <span>
-            <?php echo $row['Class_Name']; ?>
-        </span>
-
-    <?php endif; ?>
-</td>
         <td>
             <span class="status-pill <?php echo $statusClass; ?>">
-                <?php echo $text[strtolower($row['Status'])]; ?>
+                <?php echo $text[strtolower($row['Status'])] ?? $row['Status']; ?>
             </span>
         </td>
     </tr>
