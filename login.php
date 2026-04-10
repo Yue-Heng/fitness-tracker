@@ -1,6 +1,5 @@
 <?php
 session_start();
-
 include "db_connect.php";
 require 'lang.php';
 
@@ -14,62 +13,54 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $username = $_POST['username'];
     $password = $_POST['password'];
 
-    // --- Check User Table ---
-    $stmt = $conn->prepare("SELECT password FROM user WHERE username = ?");
+    // --- STEP 1: CHECK PARENT TABLE ---
+    $stmt = $conn->prepare("SELECT password, Parent_ID FROM parent WHERE username = ?");
     $stmt->bind_param("s", $username);
     $stmt->execute();
     $result = $stmt->get_result();
 
     if ($row = $result->fetch_assoc()) {
-
+        // Password Verification
         if (password_get_info($row['password'])['algo'] !== 0) {
-            if (password_verify($password, $row['password'])) {
-                $_SESSION['user'] = $username;
-                $_SESSION['role'] = 'user';
-
-                header("Location: User/main.php?lang=$lang");
-                exit();
-            }
+            $is_valid = password_verify($password, $row['password']);
         } else {
-            if ($row['password'] === $password) {
-                $_SESSION['user'] = $username;
-                $_SESSION['role'] = 'user';
-
-                header("Location: User/main.php?lang=$lang");
-                exit();
-            }
+            $is_valid = ($row['password'] === $password);
         }
 
-    } else {
-        // --- Check Staff Table ---
-        $stmt = $conn->prepare("SELECT password FROM staff WHERE username = ?");
-        $stmt->bind_param("s", $username);
-        $stmt->execute();
-        $result = $stmt->get_result();
+        if ($is_valid) {
+            $_SESSION['user'] = $username;
+            $_SESSION['user_id'] = $row['Parent_ID'];
+            $_SESSION['role'] = 'parent'; // Specifically set role to parent
 
-        if ($row = $result->fetch_assoc()) {
+            header("Location: User/main.php?lang=$lang");
+            exit();
+        }
+    } 
 
-            if (password_get_info($row['password'])['algo'] !== 0) {
-                if (password_verify($password, $row['password'])) {
-                    $_SESSION['user'] = $username;
-                    $_SESSION['role'] = 'staff';
+    // --- STEP 2: CHECK STAFF TABLE ---
+    $stmt = $conn->prepare("SELECT password, Staff_ID FROM staff WHERE username = ?");
+    $stmt->bind_param("s", $username);
+    $stmt->execute();
+    $result = $stmt->get_result();
 
-                    header("Location: Staff/main.php?lang=$lang");
-                    exit();
-                }
-            } else {
-                if ($row['password'] === $password) {
-                    $_SESSION['user'] = $username;
-                    $_SESSION['role'] = 'staff';
+    if ($row = $result->fetch_assoc()) {
+        if (password_get_info($row['password'])['algo'] !== 0) {
+            $is_valid = password_verify($password, $row['password']);
+        } else {
+            $is_valid = ($row['password'] === $password);
+        }
 
-                    header("Location: Staff/main.php?lang=$lang");
-                    exit();
-                }
-            }
+        if ($is_valid) {
+            $_SESSION['user'] = $username;
+            $_SESSION['user_id'] = $row['Staff_ID'];
+            $_SESSION['role'] = 'staff'; // Specifically set role to staff
+
+            header("Location: Staff/main.php?lang=$lang");
+            exit();
         }
     }
 
-    // ❌ login failed
+    // ❌ If code reaches here, login failed for both tables
     header("Location: login.php?lang=$lang&error=1");
     exit();
 }

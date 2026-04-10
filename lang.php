@@ -94,6 +94,8 @@ switch ($lang) {
             "update_success"   => "Kata laluan telah berjaya dikemas kini!",
             "staffinfo" => "Butiran Jurulatih",
             "userinfo" => "Butiran Pengguna",
+            "attendance" => "Tanda Kehadiran",
+            "announcement" => "Buat pengumuman",
         ];
         break;
 
@@ -160,6 +162,8 @@ switch ($lang) {
             "error_wrong_pass" => "当前密码错误。",
             "update_success"   => "密码更新成功！",
             "userinfo" => "用户详情",
+            "attendance" => "点名",
+            "announcement" => "发公告",
             
         ];
         break;
@@ -228,6 +232,10 @@ switch ($lang) {
             "error_wrong_pass" => "Current password is incorrect.",
             "update_success"   => "Password updated successfully!",
             "userinfo" => "User Information",
+            "welcome" => "Welcome Back",
+            "attendance" => "Mark Attendance",
+            "announcement" => "Make announcement",
+
         ];
 }
 ?>

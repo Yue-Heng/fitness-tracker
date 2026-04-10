@@ -134,6 +134,8 @@ $result = mysqli_query($conn, $sql);
         <th><?php echo $text['date']; ?></th>
         <th><?php echo $text['cname']; ?></th>
         <th><?php echo $text['status']; ?></th>
+        <th><?php echo $text['attendance']; ?></th>
+        <th><?php echo $text['announcement']; ?></th>
     </tr>
 
     <?php while($row = mysqli_fetch_assoc($result)) { 
@@ -168,6 +170,17 @@ $result = mysqli_query($conn, $sql);
                 <?php echo $text[strtolower($row['Status'])] ?? $row['Status']; ?>
             </span>
         </td>
+        <td>
+            <a href="mark_attendance.php?id=<?php echo $row['Class_ID']; ?>" class="btn-action btn-attendance">
+                 <?php echo $text['attendance']; ?>
+            </a>
+        </td>
+        <td>
+            <a href="make_announcement.php?id=<?php echo $row['Class_ID']; ?>" class="btn-action btn-announcement">
+                <?php echo $text['announcement']; ?>
+            </a>
+        </td>
+        
     </tr>
     <?php } ?>
 </table>

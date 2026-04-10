@@ -126,3 +126,32 @@
         .btn-save { background-color: #28a745; color: white; }
         .btn-cancel { background-color: #6c757d; color: white; }
         .back-arrow { text-decoration: none; font-size: 24px; color: #333; position: absolute; top: 20px; left: 20px; }
+
+/* Specific selectors to ensure they look like buttons even inside tables */
+table td a.btn-action {
+    display: inline-block !important;
+    padding: 8px 16px !important;
+    border-radius: 4px !important;
+    text-decoration: none !important;
+    font-weight: bold !important;
+    color: white !important;
+    text-align: center;
+    min-width: 100px;
+    margin: 2px 0;
+}
+
+table td a.btn-attendance {
+    background-color: #28a745 !important; /* Green */
+}
+
+table td a.btn-attendance:hover {
+    background-color: #218838 !important;
+}
+
+table td a.btn-announcement {
+    background-color: #007bff !important; /* Blue */
+}
+
+table td a.btn-announcement:hover {
+    background-color: #0069d9 !important;
+}
