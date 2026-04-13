@@ -99,6 +99,9 @@ switch ($lang) {
             "sname" => "Nama Murid",
             "present" => "Hadir",
             "absent" => "Tidak Hadir",
+            "late" => "Lewat",
+            "excused" => "Dimaafkan",
+            "markattn" => "Rekod Kehadiran",
         ];
         break;
 
@@ -170,6 +173,9 @@ switch ($lang) {
             "sname" => "学生名字",
             "present" => "出席",
             "absent" => "缺席",
+            "late" => "迟到",
+            "excused" => "被原谅",
+            "markattn" => "记录出席",
             
         ];
         break;
@@ -244,6 +250,9 @@ switch ($lang) {
             "sname" => "Student Name",
             "present" => "Present",
             "absent" => "Absent",
+            "late" => "Late",
+            "excused" => "Excused",
+            "markattn" => "Record Attentdance",
 
         ];
 }

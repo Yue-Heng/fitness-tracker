@@ -71,7 +71,7 @@ $students = $stmt->get_result();
     <meta charset="UTF-8">
     <link rel="stylesheet" href="../main.css">
     <link rel="stylesheet" href="staff.css">
-    <title>Mark Attendance - <?php echo htmlspecialchars($class_name); ?></title>
+    <title><?php echo $text['markattn']; ?>- <?php echo htmlspecialchars($class_name); ?></title>
 </head>
 <body>
 
@@ -89,7 +89,7 @@ $students = $stmt->get_result();
 <div class="header">
     <div class="header-left">
         <button class="open-btn" onclick="w3_open()">☰</button>
-        <h1><?php echo $text['cschedule']; ?></h1>
+        <h1><?php echo $text['markattn']; ?></h1>
     </div>
 
     <div class="header-right">
@@ -106,7 +106,7 @@ $students = $stmt->get_result();
 
 <form method="POST" action="">
     <div style="margin: 20px auto; width: 90%;">
-        <h2>Attendance for <?php echo htmlspecialchars($class_name); ?> (<?php echo date('Y-m-d'); ?>)</h2>
+        <h2><?php echo htmlspecialchars($class_name); ?> (<?php echo date('Y-m-d'); ?>)</h2>
         
         <table class="attendance-table">
             <thead>
@@ -124,8 +124,8 @@ $students = $stmt->get_result();
                             <option value="" <?php echo (empty($row['Status'])) ? 'selected' : ''; ?> disabled>-- Select --</option>
                             <option value="Present" <?php echo ($row['Status'] == 'Present') ? 'selected' : ''; ?>><?php echo $text['present']; ?></option>
                             <option value="Absent" <?php echo ($row['Status'] == 'Absent') ? 'selected' : ''; ?>><?php echo $text['absent']; ?></option>
-                            <option value="Late" <?php echo ($row['Status'] == 'Late') ? 'selected' : ''; ?>>Late</option>
-                            <option value="Excused" <?php echo ($row['Status'] == 'Excused') ? 'selected' : ''; ?>>Excused</option>
+                            <option value="Late" <?php echo ($row['Status'] == 'Late') ? 'selected' : ''; ?>><?php echo $text['late']; ?></option>
+                            <option value="Excused" <?php echo ($row['Status'] == 'Excused') ? 'selected' : ''; ?>><?php echo $text['excused']; ?></option>
                         </select>
                     </td>
                 </tr>
