@@ -42,6 +42,7 @@ if (!$row) {
 <html>
 <head>
     <link rel="stylesheet" href="../main.css">
+    <link rel="stylesheet" href="staff.css">
     <title><?php echo $row['Full_name']; ?></title>
 </head>
 <body>
@@ -105,9 +106,9 @@ if (!$row) {
 
         <div class="action-bar">
             <?php if ($user_role == 'Admin'): ?>
-        <a href="staff.php" class="btn btn-back"><?php echo $text['back']; ?></a>
+        <a href="staff.php" class="btn btn-cancel"><?php echo $text['back']; ?></a>
     <?php else: ?>
-        <a href="main.php" class="btn btn-back"><?php echo $text['back']; ?></a>
+        <a href="main.php" class="btn btn-cancel"><?php echo $text['back']; ?></a>
     <?php endif; ?>
 
             

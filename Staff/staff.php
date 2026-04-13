@@ -34,6 +34,7 @@ $result = mysqli_query($conn, $sql);
 <html>
 <head>
     <link rel="stylesheet" href="../main.css">
+    <link rel="stylesheet" href="staff.css">
     <title><?php echo $text['stafflist']; ?></title>
 </head>
 
@@ -74,9 +75,10 @@ $result = mysqli_query($conn, $sql);
 
     <div style="padding: 20px;">
         <form method="GET" style="margin: 20px auto; width: 90%; display: flex; justify-content: center; align-items: center; gap: 15px;">
-    
-    <div style="display: flex; align-items: center; gap: 10px;">
-        <a href="signup.php" class="add-btn" style="text-decoration: none;">+ <?php echo $text['add']; ?></a>
+    <div style="display: flex; align-items: center;">
+        <a href="add_class.php" class="btn add-btn" style="text-decoration: none;">
+            <?php echo $text['add']?>
+        </a>
     </div>
 
     <div style="margin-left: auto;">

@@ -96,6 +96,9 @@ switch ($lang) {
             "userinfo" => "Butiran Pengguna",
             "attendance" => "Tanda Kehadiran",
             "announcement" => "Buat pengumuman",
+            "sname" => "Nama Murid",
+            "present" => "Hadir",
+            "absent" => "Tidak Hadir",
         ];
         break;
 
@@ -164,6 +167,9 @@ switch ($lang) {
             "userinfo" => "用户详情",
             "attendance" => "点名",
             "announcement" => "发公告",
+            "sname" => "学生名字",
+            "present" => "出席",
+            "absent" => "缺席",
             
         ];
         break;
@@ -235,6 +241,9 @@ switch ($lang) {
             "welcome" => "Welcome Back",
             "attendance" => "Mark Attendance",
             "announcement" => "Make announcement",
+            "sname" => "Student Name",
+            "present" => "Present",
+            "absent" => "Absent",
 
         ];
 }
