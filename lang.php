@@ -253,6 +253,12 @@ switch ($lang) {
             "late" => "Late",
             "excused" => "Excused",
             "markattn" => "Record Attentdance",
+            "makeann" => "Make Announcement",
+            "postann" => "Post Announcement",
+            "time" =>"Time Slot",
+            "anntitle" =>"Announcement Title",
+            "anncont" => "Announcement Content",
+            "editann" => "Edit Announcement",
 
         ];
 }

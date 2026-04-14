@@ -62,23 +62,15 @@ $result = mysqli_query($conn, $sql);
     <div id="mySidebar" class="sidebar">
 
     <button onclick="w3_close()" class="close-btn">&times;</button>
-
-
-
     <a href="main.php"><?php echo $text['home']; ?></a>
 
      <?php if ($user_role == 'Admin'): ?>
-
         <a href="staff.php"><?php echo $text['stafflist']; ?></a>
-
     <?php else: ?>
-
         <a href="staff_details.php?id=<?php echo $user_id; ?>"><?php echo $text['profile']; ?></a>
-
     <?php endif; ?>
 
     <a href="schedule.php"><?php echo $text['schedule']; ?></a>
-
     <a href="#"><?php echo $text['testing']; ?></a>
 
 </div>
@@ -88,11 +80,8 @@ $result = mysqli_query($conn, $sql);
 <div class="header">
 
         <div class="header-left">
-
             <button class="open-btn" onclick="w3_open()">☰</button>
-
             <h1><?php echo $text['cschedule']; ?></h1>
-
         </div>
 
 
@@ -176,9 +165,14 @@ $result = mysqli_query($conn, $sql);
             </a>
         </td>
         <td>
+            <?php if ($existing_ann): ?>
+                            <a href="make_announcement.php?id=<?php echo $row['Class_ID']; ?>" class="btn-action btn-announcement">
+                                <?php echo $text['editann']; ?>
+            <?php else: ?> 
             <a href="make_announcement.php?id=<?php echo $row['Class_ID']; ?>" class="btn-action btn-announcement">
                 <?php echo $text['announcement']; ?>
             </a>
+            <?php endif; ?>
         </td>
         
     </tr>
