@@ -101,6 +101,24 @@ $existing_ann = $stmt->get_result()->fetch_assoc();
     </style>
 </head>
 <body>
+    <?php include 'sidebar.php'; ?>
+    <div class="header">
+        <div class="header-left">
+            <button class="open-btn" onclick="w3_open()">☰</button>
+            <h1><?php echo $text['makeann']; ?></h1>
+        </div>
+
+        <div class="header-right">
+            <div class="dropdown-wrapper">
+                <select name="lang" id="lang" onchange="changeLang(this.value)">
+                    <option value="en" <?php if($lang=='en') echo 'selected'; ?>>EN</option>
+                    <option value="ms" <?php if($lang=='ms') echo 'selected'; ?>>BM</option>
+                    <option value="cn" <?php if($lang=='cn') echo 'selected'; ?>>中文</option>
+                </select>
+            </div>
+            <a href="../logout.php"><?php echo $text['logout']; ?></a>
+        </div>
+    </div>
     <div class="details-container">
         <div class="card" style="position: relative; padding-top: 20px;"> 
             <a href="schedule.php?lang=<?php echo $lang; ?>" class="back-button" style="position: absolute; top: 20px; left: 20px; text-decoration: none; font-size: 24px; color: #333;">&#8592;</a>

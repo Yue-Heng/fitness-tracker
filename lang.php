@@ -102,6 +102,12 @@ switch ($lang) {
             "late" => "Lewat",
             "excused" => "Dimaafkan",
             "markattn" => "Rekod Kehadiran",
+            "makeann" => "Buat Pengumuman",
+            "postann" => "Siaran Pengumuman",
+            "time" =>"Slot Masa",
+            "anntitle" =>"Tajuk Pengumuman",
+            "anncont" => "Kandungan Pengumuman",
+            "editann" => "Sunting Pengumuman",
         ];
         break;
 
@@ -169,13 +175,18 @@ switch ($lang) {
             "update_success"   => "密码更新成功！",
             "userinfo" => "用户详情",
             "attendance" => "点名",
-            "announcement" => "发公告",
             "sname" => "学生名字",
             "present" => "出席",
             "absent" => "缺席",
             "late" => "迟到",
             "excused" => "被原谅",
             "markattn" => "记录出席",
+            "makeann" => "做公告",
+            "postann" => "发公告",
+            "time" =>"时间",
+            "anntitle" =>"公告标题",
+            "anncont" => "公告内容",
+            "editann" => "更改公告",
             
         ];
         break;
@@ -246,7 +257,6 @@ switch ($lang) {
             "userinfo" => "User Information",
             "welcome" => "Welcome Back",
             "attendance" => "Mark Attendance",
-            "announcement" => "Make announcement",
             "sname" => "Student Name",
             "present" => "Present",
             "absent" => "Absent",
@@ -259,6 +269,7 @@ switch ($lang) {
             "anntitle" =>"Announcement Title",
             "anncont" => "Announcement Content",
             "editann" => "Edit Announcement",
+            "viewslist" =>"View Student List",
 
         ];
 }
