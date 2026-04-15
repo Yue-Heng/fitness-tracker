@@ -24,12 +24,14 @@ if (!isset($_GET['id'])) {
     exit();
 }
 
-$stud_id = mysqli_real_escape_string($conn, $_GET['id']);
+$stud_id = $_GET['id'];
 
-// 3. Fetch specific student details based on your table structure
-$sql = "SELECT * FROM student WHERE Stud_ID = '$stud_id'";
-$result = mysqli_query($conn, $sql);
-$student = mysqli_fetch_assoc($result);
+// 3. Fetch specific student details using Prepared Statement (Security Best Practice)
+$stmt_stud = $conn->prepare("SELECT * FROM student WHERE Stud_ID = ?");
+$stmt_stud->bind_param("s", $stud_id);
+$stmt_stud->execute();
+$result = $stmt_stud->get_result();
+$student = $result->fetch_assoc();
 
 // Redirect if student doesn't exist
 if (!$student) {
@@ -42,7 +44,7 @@ if (!$student) {
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title><?php echo $student['Name']; ?> - Details</title>
+    <title><?php echo htmlspecialchars($student['Name']); ?> - Details</title>
     <link rel="stylesheet" href="../main.css">
     <link rel="stylesheet" href="staff.css">
     <style>
@@ -69,6 +71,10 @@ if (!$student) {
             text-decoration: none;
             color: #007bff;
         }
+        .none-text {
+            color: #999;
+            font-style: italic;
+        }
     </style>
 </head>
 
@@ -92,7 +98,7 @@ if (!$student) {
         
         <div class="details-grid">
             <div class="label">Student ID:</div>
-            <div class="value">#<?php echo $student['Stud_ID']; ?></div>
+            <div class="value">#<?php echo htmlspecialchars($student['Stud_ID']); ?></div>
 
             <div class="label">Age:</div>
             <div class="value"><?php echo htmlspecialchars($student['Age']); ?></div>
@@ -108,15 +114,21 @@ if (!$student) {
 
             <div class="label">Status (HStatus):</div>
             <div class="value">
-                <span class="status-pill <?php echo (strtolower($student['HStatus']) == 'active') ? 'status-ongoing' : 'status-canceled'; ?>">
-                    <?php echo htmlspecialchars($student['HStatus']); ?>
-                </span>
+                <?php if (!empty($student['HStatus'])): ?>
+                    <span class="status-pill <?php echo (strtolower($student['HStatus']) == 'active') ? 'status-ongoing' : 'status-canceled'; ?>">
+                        <?php echo htmlspecialchars($student['HStatus']); ?>
+                    </span>
+                <?php else: ?>
+                    <span class="none-text">None</span>
+                <?php endif; ?>
             </div>
         </div>
     </div>
 
     <script>
-    function changeLang(lang) { window.location.href = 'student_details.php?id=<?php echo $stud_id; ?>&lang=' + lang; }
+    function changeLang(lang) { 
+        window.location.href = 'student_details.php?id=<?php echo urlencode($stud_id); ?>&lang=' + lang; 
+    }
     </script>
 </body>
 </html>
