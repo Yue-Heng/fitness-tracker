@@ -124,7 +124,7 @@ if (!$class) {
 <script>
 function confirmDelete(id) {
     if (confirm("Are you sure you want to delete this class?")) {
-        window.location.href = "add_class.php?delete_id=" + id;
+        window.location.href = "schedule.php?delete_id=" + id;
     }
 }
 function w3_open() { document.getElementById("mySidebar").classList.add("active"); }

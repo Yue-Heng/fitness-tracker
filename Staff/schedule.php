@@ -34,12 +34,25 @@ while ($current <= $end) {
     if (in_array($dayName, $days)) {
         $check = "SELECT * FROM class WHERE Date='$current'";
         $checkResult = mysqli_query($conn, $check);
+        
         if (mysqli_num_rows($checkResult) == 0) {
             $newStatus = ($current < $today) ? 'Completed' : 'Ongoing';
             
+            // 1. Insert the Class
             $sql_insert = "INSERT INTO class (Staff_ID, Class_Name, Date, start_time, end_time, Status)
                            VALUES (1, 'Wushu', '$current', '20:00:00', '22:00:00', '$newStatus')";
-            mysqli_query($conn, $sql_insert);
+            
+            if (mysqli_query($conn, $sql_insert)) {
+                // 2. Get the ID of the class we just created
+                $new_class_id = mysqli_insert_id($conn);
+
+                // 3. Automatically enroll ALL students into this specific class ID
+                // This ensures the dashboard query and attendance list find the students
+                $enroll_query = "INSERT INTO class_enrollment (Stud_ID, Class_ID)
+                                 SELECT Stud_ID, $new_class_id FROM student";
+                
+                mysqli_query($conn, $enroll_query);
+            }
         }
     }
     $current = date('Y-m-d', strtotime($current . ' +1 day'));
@@ -145,22 +158,31 @@ $result = mysqli_query($conn, $sql);
                 </td>
 
                 <td>
-                    <a href="mark_attendance.php?id=<?php echo $row['Class_ID']; ?>" class="btn-action btn-attendance">
-                         <?php echo $text['attendance']; ?>
-                    </a>
-                </td>
+    <?php 
+    // Calculate if the class date is older than 7 days from today
+    $classDate = new DateTime($row['Date']);
+    $todayDate = new DateTime(date('Y-m-d'));
+    $interval = $todayDate->diff($classDate);
+    $isPastOneWeek = ($interval->invert == 1 && $interval->days > 7);
 
-                <td>
-                    <?php if ($row['Has_Announcement']): ?>
-                        <a href="make_announcement.php?id=<?php echo $row['Class_ID']; ?>" class="btn-action btn-announcement">
-                            <?php echo $text['editann']; ?>
-                        </a>
-                    <?php else: ?> 
-                        <a href="make_announcement.php?id=<?php echo $row['Class_ID']; ?>" class="btn-action btn-announcement">
-                            <?php echo $text['makeann']; ?>
-                        </a>
-                    <?php endif; ?>
-                </td>
+    // Only show "Mark Attendance" if User is Admin OR Class is within 7 days
+    if ($user_role === 'Admin' || !$isPastOneWeek): 
+    ?>
+        <a href="mark_attendance.php?id=<?php echo $row['Class_ID']; ?>" class="btn-action btn-attendance">
+            <?php echo $text['attendance']; ?>
+        </a>
+    <?php else: ?>
+        <span style="color: #999; font-size: 0.85em;">
+            <i><?php echo $text['locked'] ?? 'Attendance Locked'; ?></i>
+        </span>
+    <?php endif; ?>
+</td>
+
+<td>
+    <a href="make_announcement.php?id=<?php echo $row['Class_ID']; ?>" class="btn-action btn-announcement">
+        <?php echo ($row['Has_Announcement']) ? $text['editann'] : $text['makeann']; ?>
+    </a>
+</td>
             </tr>
             <?php endwhile; ?>
         </tbody>

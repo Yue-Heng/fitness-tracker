@@ -25,6 +25,43 @@ if (!$user_data) {
 
 $user_id = $user_data['Parent_ID'] ?? 0; 
 
+// --- Dynamic Stats Logic ---
+
+// 1. Count Total Registered Children for this Parent
+$child_count_query = "SELECT COUNT(*) as total FROM student WHERE User_ID = ?";
+$stmt_child = $conn->prepare($child_count_query);
+$stmt_child->bind_param("i", $user_id);
+$stmt_child->execute();
+$total_children = $stmt_child->get_result()->fetch_assoc()['total'];
+
+// 2. Calculate Average Attendance Percentage for all children of this parent
+// Note: This looks at the 'attendance' table joined with 'student'
+$attendance_query = "SELECT 
+    (SUM(CASE WHEN Status = 'Present' THEN 1 ELSE 0 END) / COUNT(*)) * 100 as avg_attendance 
+    FROM attendance a
+    JOIN student s ON a.Stud_ID = s.Stud_ID
+    WHERE s.User_ID = ?";
+$stmt_att = $conn->prepare($attendance_query);
+$stmt_att->bind_param("i", $user_id);
+$stmt_att->execute();
+$attendance_res = $stmt_att->get_result()->fetch_assoc();
+$attendance_pct = ($attendance_res['avg_attendance']) ? round($attendance_res['avg_attendance']) : 0;
+
+// 3. Get the Next Upcoming Class Date
+// This joins the classes the child is enrolled in
+$next_class_query = "SELECT MIN(c.Date) as next_date 
+    FROM class c
+    JOIN class_enrollment ce ON c.Class_ID = ce.Class_ID
+    JOIN student s ON ce.Stud_ID = s.Stud_ID
+    WHERE s.User_ID = ? 
+    AND c.Date >= CURDATE() 
+    AND c.Class_Name LIKE '%Wushu%'"; // Added Wushu filter
+
+$stmt_class = $conn->prepare($next_class_query);
+$stmt_class->bind_param("i", $user_id);
+$stmt_class->execute();
+$next_class_date = $stmt_class->get_result()->fetch_assoc()['next_date'] ?? "No upcoming classes";
+
 // 3. Security: Prevent back button cache
 header("Cache-Control: no-cache, no-store, must-revalidate");
 header("Pragma: no-cache");
@@ -46,16 +83,7 @@ $images = ["../images/announcement1.jpg", "../images/announcement2.jpg", "../ima
 
 <body>
 
-<div id="mySidebar" class="sidebar">
-    <button onclick="w3_close()" class="close-btn">&times;</button>
-
-    <a href="main.php"><?php echo $text['home']; ?></a>
-    <a href="child_progress.php?id=<?php echo $user_id; ?>"><?php echo $text['child_progress']; ?></a>
-    <a href="schedule.php"><?php echo $text['schedule']; ?></a>
-    <a href="attendance_history.php"><?php echo $text['attendance']; ?></a>
-    <a href="payments.php"><?php echo $text['payments']; ?></a>
-    <a href="announcements.php"><?php echo $text['announcements']; ?></a>
-</div>
+<?php include 'sidebar.php'; ?>
 
 <div class="header">
      <div class="header-left">
@@ -81,22 +109,30 @@ $images = ["../images/announcement1.jpg", "../images/announcement2.jpg", "../ima
 <div class="content-container">
     <div class="welcome-section">
         <h2 style="padding-left: 20px;"><?php echo $text['welcome']; ?>, <?php echo htmlspecialchars($user_data['Username']); ?>!</h2>
-        <p>Your children are currently enrolled in <strong>2 active classes</strong>.</p>
+        <p>You have <strong><?php echo $total_children; ?></strong> children registered in the system.</p>
     </div>
 
     <div class="stats-grid">
         <div class="stat-card">
             <h3>Attendance</h3>
-            <p>85% This Month</p>
+            <p><?php echo $attendance_pct; ?>% Overall</p>
         </div>
-        <div class="stat-card urgent">
-            <h3>Payments</h3>
-            <p>1 Pending Fee</p>
-        </div>
+
         <div class="stat-card">
-            <h3>Next Class</h3>
-            <p>Tomorrow, 4 PM</p>
+            <h3>Registered Children</h3>
+            <p><?php echo $total_children; ?> Child(ren)</p>
         </div>
+
+        <div class="stat-card">
+                <h3>Next Class</h3> <p><?php 
+                    if($next_class_date != "No upcoming classes") {
+                        // Converts '2026-04-17' to 'Friday, 17 Apr'
+                    echo date("D, d M", strtotime($next_class_date)); 
+                } else {
+                     echo "<span style='font-size: 0.8rem; color: #888;'>None Scheduled</span>";
+                 }
+            ?></p>
+            </div>
     </div>
 </div>
 

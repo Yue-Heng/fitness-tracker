@@ -270,6 +270,16 @@ switch ($lang) {
             "anncont" => "Announcement Content",
             "editann" => "Edit Announcement",
             "viewslist" =>"View Student List",
+            "studentid" =>"Student ID",
+            "age"=> "Age",
+            "school" => "School",
+            "dob" =>"Date of Birth",
+            "hstatus" => "Health Status",
+            "healthy" =>"Healthy",
+            "childprog" => "Child's Progress",
+            "register" => "Registration for class",
+            "checkattn" => "Check attendance",
+            "payments" =>"View Payments",
 
         ];
 }

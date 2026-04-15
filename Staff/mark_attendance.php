@@ -1,66 +1,83 @@
 <?php
 session_start();
+include '../db_connect.php';
+require '../lang.php';
+
+// 1. Initial Login Check
 if (!isset($_SESSION['user'])) {
     header("Location: ../index.php");
     exit();
 }
 
-include '../db_connect.php';
-require '../lang.php';
-
 $session_user = $_SESSION['user'];
+$class_id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
+
+// 2. Fetch Staff details FIRST so we know the Role
 $stmt = $conn->prepare("SELECT Staff_ID, Role, Full_name FROM staff WHERE Username = ?");
 $stmt->bind_param("s", $session_user);
 $stmt->execute();
 $user_data = $stmt->get_result()->fetch_assoc();
 
-$user_role = $user_data['Role'];
-$user_id   = $user_data['Staff_ID']; // This is the ID used for the back button
-
-// Security: Only allow Staff/Coaches
-if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'staff') {
-    header("Location: ../index.php");
+if (!$user_data) {
+    header("Location: ../logout.php");
     exit();
 }
 
-$class_id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
+$user_role = $user_data['Role'];
+$user_id   = $user_data['Staff_ID'];
 
-// Fetch Class Name for the title
-$class_stmt = $conn->prepare("SELECT Class_Name FROM class WHERE Class_ID = ?");
+// 3. Fetch Class Details (to get the Class Date for the security check)
+$class_stmt = $conn->prepare("SELECT Class_Name, Date FROM class WHERE Class_ID = ?");
 $class_stmt->bind_param("i", $class_id);
 $class_stmt->execute();
-$class_name = $class_stmt->get_result()->fetch_assoc()['Class_Name'] ?? "Unknown Class";
+$class_res = $class_stmt->get_result()->fetch_assoc();
 
-// --- Handle Form Submission (Save/Edit Logic) ---
+if (!$class_res) {
+    die("Class not found.");
+}
+
+$class_name = $class_res['Class_Name'];
+$db_class_date = $class_res['Date'];
+
+// 4. SECURITY CHECK: 7-Day Lock (Now that we have Role and Class Date)
+$classDateObj = new DateTime($db_class_date);
+$todayObj = new DateTime();
+$diff = $todayObj->diff($classDateObj);
+
+// If not Admin and Date is in the past (invert=1) and > 7 days
+if ($user_role !== 'Admin' && $diff->invert == 1 && $diff->days > 7) {
+    echo "<script>alert('Attendance for this session is locked (older than 7 days).'); window.location.href='schedule.php';</script>";
+    exit();
+}
+
+// 5. HANDLE SUBMISSION
 if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['attendance'])) {
-    $date = date('Y-m-d');
+    // We use the Class's actual scheduled date for the attendance record
+    $record_date = $db_class_date; 
     
-    // ON DUPLICATE KEY UPDATE ensures that if a record exists for this Stud_ID+Class_ID+Date, it updates instead of inserting
     $stmt = $conn->prepare("INSERT INTO attendance (Stud_ID, Class_ID, Date, Status) 
                             VALUES (?, ?, ?, ?) 
                             ON DUPLICATE KEY UPDATE Status = VALUES(Status)");
 
     foreach ($_POST['attendance'] as $Stud_ID => $status) {
-        if (empty($status)) continue; // Skip if no status selected
-
-        $stmt->bind_param("iiss", $Stud_ID, $class_id, $date, $status);
+        if (empty($status)) continue; 
+        $stmt->bind_param("iiss", $Stud_ID, $class_id, $record_date, $status);
         $stmt->execute();
     }
     echo "<script>alert('Attendance updated successfully!'); window.location.href='schedule.php';</script>";
     exit();
 }
 
-// Fetch students and their current attendance status for today
-$date = date('Y-m-d');
+// 6. Fetch Students and current status
 $query = "SELECT s.Stud_ID, s.Name, a.Status 
           FROM student s 
-          JOIN class_enrollment ce ON s.Stud_ID = ce.Stud_ID 
           LEFT JOIN attendance a ON s.Stud_ID = a.Stud_ID 
               AND a.Class_ID = ? 
               AND a.Date = ?
-          WHERE ce.Class_ID = ?";
+          ORDER BY s.Name ASC";
+
 $stmt = $conn->prepare($query);
-$stmt->bind_param("isi", $class_id, $date, $class_id);
+$stmt->bind_param("is", $class_id, $db_class_date);
 $stmt->execute();
 $students = $stmt->get_result();
 ?>
@@ -71,7 +88,12 @@ $students = $stmt->get_result();
     <meta charset="UTF-8">
     <link rel="stylesheet" href="../main.css">
     <link rel="stylesheet" href="staff.css">
-    <title><?php echo $text['markattn']; ?>- <?php echo htmlspecialchars($class_name); ?></title>
+    <title><?php echo $text['markattn']; ?> - <?php echo htmlspecialchars($class_name); ?></title>
+    <style>
+        /* Small UI cleanup for the table */
+        .attendance-table th { color: white; }
+        .dash-btn { padding: 10px 20px; border-radius: 5px; color: white; font-weight: bold; }
+    </style>
 </head>
 <body>
 
@@ -91,27 +113,29 @@ $students = $stmt->get_result();
                 <option value="cn" <?php if($lang=='cn') echo 'selected'; ?>>中文</option>
             </select>
         </div>
-        <a href="../logout.php"><?php echo $text['logout']; ?></a>
+        <a href="../logout.php" style="color: white; margin-left: 15px;"><?php echo $text['logout']; ?></a>
     </div>
 </div>
 
 <form method="POST" action="">
-    <div style="margin: 20px auto; width: 90%;">
-        <h2><?php echo htmlspecialchars($class_name); ?> (<?php echo date('Y-m-d'); ?>)</h2>
+    <div style="padding: 20px; max-width: 900px; margin: 0 auto;">
+        <div style="background: white; padding: 20px; border-radius: 10px; margin-bottom: 20px; border-left: 5px solid #28a745;">
+            <h2 style="margin: 0;"><?php echo htmlspecialchars($class_name); ?></h2>
+            <p style="margin: 5px 0 0; color: #666;">Class Date: <strong><?php echo date('d M Y', strtotime($db_class_date)); ?></strong></p>
+        </div>
         
-        <table class="attendance-table">
+        <table class="attendance-table" style="width:100%; border-collapse: collapse; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
             <thead>
-                <tr>
-                    <th><?php echo $text['sname']; ?></th>
-                    <th><?php echo $text['status']; ?></th>
-                </tr>
-            </thead>
+    <tr style="background: #f4f4f4; border-bottom: 2px solid #333;"> <th style="padding: 15px; text-align: left; color: #000 !important;"><?php echo $text['sname']; ?></th>
+        <th style="padding: 15px; text-align: left; color: #000 !important;"><?php echo $text['status']; ?></th>
+    </tr>
+</thead>
             <tbody>
                 <?php while($row = $students->fetch_assoc()): ?>
-                <tr>
-                    <td><?php echo htmlspecialchars($row['Name']); ?></td>
-                    <td>
-                        <select name="attendance[<?php echo $row['Stud_ID']; ?>]">
+                <tr style="border-bottom: 1px solid #eee;">
+                    <td style="padding: 15px;"><?php echo htmlspecialchars($row['Name']); ?></td>
+                    <td style="padding: 15px;">
+                        <select name="attendance[<?php echo $row['Stud_ID']; ?>]" style="padding: 8px; border-radius: 4px; border: 1px solid #ccc; width: 100%;">
                             <option value="" <?php echo (empty($row['Status'])) ? 'selected' : ''; ?> disabled>-- Select --</option>
                             <option value="Present" <?php echo ($row['Status'] == 'Present') ? 'selected' : ''; ?>><?php echo $text['present']; ?></option>
                             <option value="Absent" <?php echo ($row['Status'] == 'Absent') ? 'selected' : ''; ?>><?php echo $text['absent']; ?></option>
@@ -124,11 +148,11 @@ $students = $stmt->get_result();
             </tbody>
         </table>
 
-        <div class="action-bar" style="margin-top: 20px; display: flex; gap: 10px;">
-            <a href="schedule.php?id=<?php echo $user_id; ?>" class="btn btn-cancel" style="text-decoration: none; padding: 10px 20px; background: #ccc; color: #000; border-radius: 4px;">
+        <div style="margin-top: 20px; display: flex; gap: 10px;">
+            <a href="schedule.php" class="dash-btn" style="background: #6c757d; text-decoration: none;">
                 <?php echo $text['back']; ?>
             </a>
-            <button type="submit" class="btn btn-save" style="padding: 10px 20px; background: #28a745; color: #fff; border: none; border-radius: 4px; cursor: pointer;">
+            <button type="submit" class="dash-btn" style="border: none; cursor: pointer; background: #28a745;">
                 <?php echo $text['save']; ?>
             </button>
         </div>
@@ -136,9 +160,10 @@ $students = $stmt->get_result();
 </form>
 
 <script>
-function w3_open() { document.getElementById("mySidebar").classList.add("active"); }
-function w3_close() { document.getElementById("mySidebar").classList.remove("active"); }
 function changeLang(lang) { window.location.href = '?id=<?php echo $class_id; ?>&lang=' + lang; }
+// Sidebar functions
+function w3_open() { document.getElementById("mySidebar").style.display = "block"; }
+function w3_close() { document.getElementById("mySidebar").style.display = "none"; }
 </script>
 
 </body>

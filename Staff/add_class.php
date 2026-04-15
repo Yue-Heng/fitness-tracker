@@ -20,8 +20,8 @@ $user_id   = $user_data['Staff_ID'];
 $user_name = $user_data['Full_name'];
 
 // --- Handle Form Submission ---
+// --- Handle Form Submission ---
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    // We take the Staff_ID directly from the session data fetched above
     $staff_id = $user_id; 
     $class_name = $_POST['class_name'];
     $class_details = $_POST['class_details'];
@@ -30,18 +30,25 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $end_time = $_POST['end_time']; 
     $status = $_POST['status'];
 
-    $sql = "INSERT INTO class (Staff_ID, class_name, class_details, Date, start_time, end_time, Status) VALUES (?, ?, ?, ?, ?, ?, ?)";
-    $stmt = $conn->prepare($sql);
-    $stmt->bind_param("issssss", $staff_id, $class_name, $class_details, $date, $start_time, $end_time, $status);
+    try {
+        $sql = "INSERT INTO class (Staff_ID, class_name, class_details, Date, start_time, end_time, Status) VALUES (?, ?, ?, ?, ?, ?, ?)";
+        $stmt = $conn->prepare($sql);
+        $stmt->bind_param("issssss", $staff_id, $class_name, $class_details, $date, $start_time, $end_time, $status);
 
-    if ($stmt->execute()) {
+        if ($stmt->execute()) {
+            echo "<script>
+                    alert('" . ($text['success'] ?? 'Success!') . "'); 
+                    window.location.href='schedule.php';
+                  </script>";
+            exit();
+        }
+    } catch (mysqli_sql_exception $e) {
+        // This alerts you if the database blocks the entry without crashing the page
         echo "<script>
-                alert('" . ($text['success'] ?? 'Success!') . "'); 
-                window.location.href='schedule.php';
+                alert('Database Error: " . addslashes($e->getMessage()) . "');
+                window.history.back();
               </script>";
         exit();
-    } else {
-        echo "Error: " . $conn->error;
     }
 }
 ?>

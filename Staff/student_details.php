@@ -97,29 +97,29 @@ if (!$student) {
         <h2><?php echo htmlspecialchars($student['Name']); ?></h2>
         
         <div class="details-grid">
-            <div class="label">Student ID:</div>
+            <div class="label"><?php echo $text['studentid']; ?>:</div>
             <div class="value">#<?php echo htmlspecialchars($student['Stud_ID']); ?></div>
 
-            <div class="label">Age:</div>
+            <div class="label"><?php echo $text['age']; ?>:</div>
             <div class="value"><?php echo htmlspecialchars($student['Age']); ?></div>
 
-            <div class="label">Gender:</div>
+            <div class="label"><?php echo $text['gender']; ?>:</div>
             <div class="value"><?php echo htmlspecialchars($student['Gender']); ?></div>
 
-            <div class="label">Date of Birth (DOB):</div>
+            <div class="label"><?php echo $text['dob']; ?>:</div>
             <div class="value"><?php echo htmlspecialchars($student['DOB']); ?></div>
 
-            <div class="label">School:</div>
+            <div class="label"><?php echo $text['school']; ?>:</div>
             <div class="value"><?php echo htmlspecialchars($student['School']); ?></div>
 
-            <div class="label">Status (HStatus):</div>
+            <div class="label"><?php echo $text['hstatus']; ?>:</div>
             <div class="value">
                 <?php if (!empty($student['HStatus'])): ?>
                     <span class="status-pill <?php echo (strtolower($student['HStatus']) == 'active') ? 'status-ongoing' : 'status-canceled'; ?>">
                         <?php echo htmlspecialchars($student['HStatus']); ?>
                     </span>
                 <?php else: ?>
-                    <span class="none-text">None</span>
+                    <span class="none-text"><?php echo $text['healthy']; ?></span>
                 <?php endif; ?>
             </div>
         </div>
