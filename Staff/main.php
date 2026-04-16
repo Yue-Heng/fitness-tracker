@@ -103,6 +103,7 @@ require '../lang.php';
 </div>
 </div>
         <?php endif; ?>
+         <?php if ($user_role === 'Coach'): ?>
     <div class="stats-grid">
         <div class="upcoming-section">
     <h3>Upcoming Classes</h3>
@@ -135,6 +136,7 @@ require '../lang.php';
             </div>
         </a>
     </div>
+    <?php endif; ?>
 
     
 
