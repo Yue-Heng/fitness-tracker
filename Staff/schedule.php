@@ -37,23 +37,22 @@ while ($current <= $end) {
         
         if (mysqli_num_rows($checkResult) == 0) {
             $newStatus = ($current < $today) ? 'Completed' : 'Ongoing';
-            
-            // 1. Insert the Class
-            $sql_insert = "INSERT INTO class (Staff_ID, Class_Name, Date, start_time, end_time, Status)
-                           VALUES (1, 'Wushu', '$current', '20:00:00', '22:00:00', '$newStatus')";
-            
-            if (mysqli_query($conn, $sql_insert)) {
-                // 2. Get the ID of the class we just created
-                $new_class_id = mysqli_insert_id($conn);
+
+           // 1. Insert the Class
+                    $sql_insert = "INSERT INTO class (Staff_ID, Class_Name, Date, start_time, end_time, Status)
+               VALUES (1, 'Wushu', '$current', '20:00:00', '22:00:00', '$newStatus')";
+
+                if (mysqli_query($conn, $sql_insert)) {
+                    // 2. Get the ID of the class we just created
+                        $new_class_id = mysqli_insert_id($conn);
 
                 // 3. Automatically enroll ALL students into this specific class ID
-                // This ensures the dashboard query and attendance list find the students
-                $enroll_query = "INSERT INTO class_enrollment (Stud_ID, Class_ID)
-                                 SELECT Stud_ID, $new_class_id FROM student";
-                
-                mysqli_query($conn, $enroll_query);
+                    $enroll_query = "INSERT INTO class_enrollment (Stud_ID, Class_ID)
+                     SELECT Stud_ID, $new_class_id FROM student";
+    
+                    mysqli_query($conn, $enroll_query);
+                }
             }
-        }
     }
     $current = date('Y-m-d', strtotime($current . ' +1 day'));
 }

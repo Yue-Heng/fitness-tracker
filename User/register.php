@@ -1,7 +1,7 @@
 <?php
 session_start();
 include '../db_connect.php'; 
-require '../lang.php'; // Assuming your translations are here
+require '../lang.php'; 
 
 // Security: Ensure parent is logged in
 if (!isset($_SESSION['user_id'])) {
@@ -19,29 +19,44 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $emergency_name  = $_POST['emergency_name'];
     $emergency_phone = $_POST['emergency_phone'];
     $relationship    = $_POST['relationship'];
+    $selected_class  = $_POST['class_id']; // New: Captured from dropdown
 
     // Calculate Age automatically
     $birthDate = new DateTime($dob);
     $today     = new DateTime('today');
     $age       = $birthDate->diff($today)->y;
 
+    // 1. Insert into student table
     $stmt = $conn->prepare("INSERT INTO student (User_ID, Name, Age, Gender, School, DOB, HStatus, Emergency_Name, Emergency_Phone, Relationship) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
     $stmt->bind_param("isisssssss", $parent_id, $name, $age, $gender, $school, $dob, $hstatus, $emergency_name, $emergency_phone, $relationship);
 
     if ($stmt->execute()) {
+        $new_student_id = $conn->insert_id;
+
+        // 2. ENROLLMENT LOGIC: Link student to the chosen class
+        // This ensures they appear in the attendance list for the specific class selected
+        if (!empty($selected_class)) {
+            $enroll_stmt = $conn->prepare("INSERT INTO class_enrollment (Stud_ID, Class_ID) VALUES (?, ?)");
+            $enroll_stmt->bind_param("ii", $new_student_id, $selected_class);
+            $enroll_stmt->execute();
+        }
+
         header("Location: register_success.php");
         exit();
     } else {
         $error = "Registration failed: " . $conn->error;
     }
 }
+
+// 3. FETCH CLASSES FOR DROPDOWN
+// We fetch DISTINCT class names so parents don't see duplicate names for different dates
+$class_list = $conn->query("SELECT Class_ID, Class_Name FROM class WHERE Status = 'Ongoing' GROUP BY Class_Name");
 ?>
 
 <!DOCTYPE html>
 <html>
 <head>
     <meta charset="UTF-8">
-    <link rel="stylesheet" href="main.css">
     <title>Register Child</title>
     <link rel="stylesheet" href="../main.css">
     <link rel="stylesheet" href="user.css">
@@ -65,21 +80,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 <div class="header">
      <div class="header-left">
         <button class="open-btn" onclick="w3_open()">☰</button>
-        <h1><?php echo $text['register']; ?></h1> 
-    </div>
-
-    <div class="header-right">
-        <div class="dropdown-wrapper">
-            <select name="lang" id="lang" onchange="changeLang(this.value)">
-                <option value="en" <?php if($lang=='en') echo 'selected'; ?>>EN</option>
-                <option value="ms" <?php if($lang=='ms') echo 'selected'; ?>>BM</option>
-                <option value="cn" <?php if($lang=='cn') echo 'selected'; ?>>中文</option>
-            </select>
-        </div>
-
-        <a href="../logout.php" class="logout-link">
-            <?php echo $text['logout']; ?>
-        </a>
+        <h1><?php echo $text['register'] ?? 'Register Child'; ?></h1> 
     </div>
 </div>
 
@@ -89,7 +90,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     <?php if(isset($error)) echo "<p style='color:red;'>$error</p>"; ?>
 
     <form method="POST" action="">
-        <div class="section-title">Child's Details</div>
+        <div class="section-title">Step 1: Child's Details</div>
         
         <div class="form-group">
             <label>Full Name</label>
@@ -116,37 +117,52 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         </div>
 
         <div class="form-group">
-            <label>Health Status / Medical History</label>
-            <textarea name="hstatus" rows="3" placeholder="List any allergies, asthma, or medical conditions..."></textarea>
+            <label>Health Status</label>
+            <textarea name="hstatus" rows="2" placeholder="Allergies, medical conditions..."></textarea>
         </div>
 
-        <div class="section-title">Emergency Contact (Back-up)</div>
+        <div class="section-title">Step 2: Class Selection</div>
+        <div class="form-group">
+            <label>Which class is the child joining?</label>
+            <select name="class_id" required>
+                <option value="" disabled selected>-- Select Class --</option>
+                <?php while($row = $class_list->fetch_assoc()): ?>
+                    <option value="<?php echo $row['Class_ID']; ?>">
+                        <?php echo htmlspecialchars($row['Class_Name']); ?>
+                    </option>
+                <?php endwhile; ?>
+            </select>
+        </div>
 
+        <div class="section-title">Step 3: Emergency Contact</div>
         <div class="form-group">
             <label>Contact Person Name</label>
-            <input type="text" name="emergency_name" required placeholder="Who should we call if we can't reach you?">
+            <input type="text" name="emergency_name" required>
         </div>
 
         <div class="row">
             <div class="col">
                 <label>Phone Number</label>
-                <input type="tel" name="emergency_phone" required placeholder="01X-XXXXXXX">
+                <input type="tel" name="emergency_phone" required>
             </div>
             <div class="col">
                 <label>Relationship</label>
                 <select name="relationship" required>
                     <option value="Father">Father</option>
                     <option value="Mother">Mother</option>
-                    <option value="Grandparent">Grandparent</option>
                     <option value="Guardian">Guardian</option>
                     <option value="Other">Other</option>
                 </select>
             </div>
         </div>
 
-        <button type="submit" class="btn-submit">Complete Registration</button>
+        <button type="submit" class="btn-submit">Complete Registration & Enroll</button>
     </form>
 </div>
+
+<script>
+function w3_open() { document.getElementById("mySidebar").classList.toggle("active"); }
+</script>
 
 </body>
 </html>
