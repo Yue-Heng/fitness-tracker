@@ -37,13 +37,14 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         }
     } 
 
-    // --- STEP 2: CHECK STAFF TABLE ---
-    $stmt = $conn->prepare("SELECT password, Staff_ID FROM staff WHERE username = ?");
+  // --- STEP 2: CHECK STAFF TABLE ---
+    $stmt = $conn->prepare("SELECT password, Staff_ID, Role FROM staff WHERE username = ?");
     $stmt->bind_param("s", $username);
     $stmt->execute();
     $result = $stmt->get_result();
 
     if ($row = $result->fetch_assoc()) {
+        // Password Verification
         if (password_get_info($row['password'])['algo'] !== 0) {
             $is_valid = password_verify($password, $row['password']);
         } else {
@@ -53,9 +54,17 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         if ($is_valid) {
             $_SESSION['user'] = $username;
             $_SESSION['user_id'] = $row['Staff_ID'];
-            $_SESSION['role'] = 'staff'; // Specifically set role to staff
+            $_SESSION['role'] = $row['Role']; // Stores 'Admin' or 'Coach'
 
-            header("Location: Staff/main.php?lang=$lang");
+            // --- REDIRECTION LOGIC BASED ON ROLE ---
+            if ($row['Role'] === 'Coach') {
+                header("Location: Coach/main.php?lang=$lang");
+            } else if ($row['Role'] === 'Admin') {
+                header("Location: Staff/main.php?lang=$lang");
+            } else {
+                // Fallback for any other staff roles
+                header("Location: Staff/main.php?lang=$lang");
+            }
             exit();
         }
     }

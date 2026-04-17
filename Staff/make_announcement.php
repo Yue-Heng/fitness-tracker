@@ -4,7 +4,7 @@ include '../db_connect.php';
 require '../lang.php';
 
 // 1. Security Check
-if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'staff') {
+if (!isset($_SESSION['user'])) {
     header("Location: ../index.php");
     exit();
 }
@@ -46,7 +46,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             $date = date('Y-m-d H:i:s');
 
             // Check if announcement already exists to decide INSERT vs UPDATE
-            $check = $conn->prepare("SELECT Announcement_ID FROM announcement WHERE Class_ID = ?");
+            $check = $conn->prepare("SELECT Annonce_ID FROM announcement WHERE Class_ID = ?");
             $check->bind_param("i", $c_id);
             $check->execute();
             $exists = $check->get_result()->fetch_assoc();

@@ -1,28 +1,45 @@
 
-.details-container, .edit-container {
-    width: 60%;
-    margin: 40px auto;
+.details-container {
+    width: 90%;            /* Responsive width for smaller screens */
+    max-width: 850px;      /* Prevents stretching on desktop */
+    margin: 40px auto;     /* Centers the container */
     padding: 30px;
     background-color: #ffffff;
-    border: 2px solid #333;
+    border: 1px solid #ddd;
     border-radius: 8px;
-    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    position: relative;    /* Required for absolute positioning of back arrow */
 }
 
-/* Table styling for the "Staff Info" view */
-.details-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-bottom: 20px;
+/* Ensure the card inside doesn't add extra unnecessary padding or borders */
+.card {
+    border: none;
+    box-shadow: none;
 }
 
+/* Fix the back arrow position */
+.back-button {
+    position: absolute;
+    top: 25px;
+    left: 25px;
+    text-decoration: none;
+    font-size: 24px;
+    color: #333;
+    font-weight: bold;
+    transition: color 0.2s;
+}
+
+.back-button:hover {
+    color: #007bff;
+}
+
+/* Keep labels consistent */
 .details-table th {
-    width: 30%;
+    width: 25%;
     background-color: #f8f9fa;
     text-align: left;
     padding: 15px;
-    border-bottom: 1px solid #ddd;
-    color: #555;
+    border-bottom: 1px solid #eee;
 }
 
 .details-table td {
@@ -91,24 +108,38 @@
 }
 
 /* Styling for the new static span pills */
+/* General Pill Styling */
 .status-pill {
-    display: inline-block;      /* Critical for padding and width to work */
-    padding: 6px 16px;          /* Vertical and horizontal space inside */
-    border-radius: 20px;        /* Creates the "Pill" rounded ends */
+    padding: 6px 12px;
+    border-radius: 20px;
     font-weight: bold;
-    color: white !important;
+    display: inline-block;
     text-align: center;
-    min-width: 100px;           /* Ensures all pills have a consistent size */
-    font-size: 14px;
-    text-transform: capitalize; /* Makes 'ongoing' look like 'Ongoing' */
+    min-width: 80px;
 }
 
-/* Background Colors - These will now apply to the span */
-.status-ongoing { 
-    background-color: #28a745 !important; 
+/* Visibility Fix for Beginner (Light Gray with Dark Text) */
+.level-beginner {
+    background-color: #e9ecef; 
+    color: #495057;           
 }
-.status-canceled { 
-    background-color: #dc3545 !important; 
+
+/* Advanced: White text on dark blue (consistent with your Class List) */
+.level-advanced {
+    background-color: #007bff; 
+    color: #ffffff;           
+}
+
+/* Red Background for Alerts (Unpaid / Allergies) */
+.status-canceled {
+    background-color: #dc3545; /* Red */
+    color: #ffffff;           /* White text */
+}
+
+/* Green Background for Success (Paid / Healthy) */
+.status-ongoing {
+    background-color: #28a745; /* Green */
+    color: #ffffff;           /* White text */
 }
 .status-completed { 
     background-color: #6c757d !important; 
@@ -287,3 +318,66 @@ table td a.btn-announcement:hover {
     color: #999;
     font-style: italic;
 }
+
+/* Container styling */
+.coach-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr; /* This creates two equal columns */
+    gap: 10px;                     /* Spacing between items */
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    background-color: #fff;
+}
+
+/* Individual item styling */
+.coach-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;           /* Space between checkbox and name */
+    cursor: pointer;
+    font-size: 14px;
+    padding: 5px;
+}
+
+.coach-item:hover {
+    background-color: #f9f9f9; /* Subtle highlight on hover */
+}
+
+.coach-item input[type="checkbox"] {
+    cursor: pointer;
+    width: 16px;
+    height: 16px;
+}
+
+/* Styling for the Admin Side Edit Form */
+.admin-select {
+    width: 100%;
+    padding: 10px;
+    border: 2px solid #007bff;
+    border-radius: 4px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.btn-cancel {
+    text-decoration: none;
+    background: #6c757d;
+    color: white;
+    padding: 10px 25px;
+    border-radius: 4px;
+    transition: 0.3s;
+}
+
+.btn-save {
+    background: #007bff;
+    color: white;
+    border: none;
+    padding: 10px 25px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.btn-save:hover { background: #0056b3; }
+.btn-cancel:hover { background: #5a6268; }

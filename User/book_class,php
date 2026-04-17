@@ -1,0 +1,54 @@
+<?php
+session_start();
+include('../db_connect.php');
+
+if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_SESSION['user_id'])) {
+    $stud_id = $_SESSION['user_id']; // The logged-in student
+    $class_id = $_POST['class_id'];
+
+    // 1. Get Student Level and Payment Status
+    $stmt = $conn->prepare("SELECT Level, Monthly_Status FROM student WHERE Stud_ID = ?");
+    $stmt->bind_param("i", $stud_id);
+    $stmt->execute();
+    $student = $stmt->get_result()->fetch_assoc();
+
+    // 2. Get Class Level and Capacity
+    $stmt = $conn->prepare("SELECT Level, Capacity FROM class WHERE Class_ID = ?");
+    $stmt->bind_param("i", $class_id);
+    $stmt->execute();
+    $class = $stmt->get_result()->fetch_assoc();
+
+    // 3. Count current enrollments for this class
+    $stmt = $conn->prepare("SELECT COUNT(*) as current_total FROM class_enrollment WHERE Class_ID = ?");
+    $stmt->bind_param("i", $class_id);
+    $stmt->execute();
+    $count = $stmt->get_result()->fetch_assoc()['current_total'];
+
+    // --- THE CHECKS ---
+
+    // Check A: Is the monthly fee paid?
+    if ($student['Monthly_Status'] !== 'Paid') {
+        die("Error: Please settle your monthly fee before booking.");
+    }
+
+    // Check B: Does the student's level match the class?
+    if ($student['Level'] !== $class['Level']) {
+        die("Error: This class is for " . $class['Level'] . " students only.");
+    }
+
+    // Check C: Is there space?
+    if ($count >= $class['Capacity']) {
+        die("Error: This class is full!");
+    }
+
+    // --- SUCCESS: Record the Reservation ---
+    try {
+        $insert = $conn->prepare("INSERT INTO class_enrollment (Stud_ID, Class_ID) VALUES (?, ?)");
+        $insert->bind_param("ii", $stud_id, $class_id);
+        $insert->execute();
+        header("Location: dashboard.php?booked=success");
+    } catch (mysqli_sql_exception $e) {
+        die("Error: You have already booked this class.");
+    }
+}
+?>

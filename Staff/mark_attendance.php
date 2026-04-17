@@ -26,8 +26,8 @@ if (!$user_data) {
 $user_role = $user_data['Role'];
 $user_id   = $user_data['Staff_ID'];
 
-// 3. Fetch Class Details
-$class_stmt = $conn->prepare("SELECT Class_Name, Date FROM class WHERE Class_ID = ?");
+// 3. Fetch Class Details (including Level)
+$class_stmt = $conn->prepare("SELECT Class_Name, Date, Level FROM class WHERE Class_ID = ?");
 $class_stmt->bind_param("i", $class_id);
 $class_stmt->execute();
 $class_res = $class_stmt->get_result()->fetch_assoc();
@@ -38,6 +38,7 @@ if (!$class_res) {
 
 $class_name = $class_res['Class_Name'];
 $db_class_date = $class_res['Date'];
+$class_level = $class_res['Level'];
 
 // 4. SECURITY CHECK: 7-Day Lock
 $classDateObj = new DateTime($db_class_date);
@@ -57,10 +58,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                             VALUES (?, ?, ?, ?) 
                             ON DUPLICATE KEY UPDATE Status = VALUES(Status)");
 
-    // Process every student listed in the form
     if (isset($_POST['student_ids'])) {
         foreach ($_POST['student_ids'] as $Stud_ID) {
-            $status = 'Absent'; // Default status
+            $status = 'Absent'; // Default
             
             if (isset($_POST['excused'][$Stud_ID])) {
                 $status = 'Excused';
@@ -76,19 +76,18 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     exit();
 }
 
-// 6. Fetch ONLY students enrolled in this specific class
+// 6. Fetch ONLY students who currently match this class's level
 $query = "SELECT s.Stud_ID, s.Name, a.Status 
           FROM student s 
-          INNER JOIN class_enrollment ce ON s.Stud_ID = ce.Stud_ID
           LEFT JOIN attendance a ON s.Stud_ID = a.Stud_ID 
               AND a.Class_ID = ? 
               AND a.Date = ?
-          WHERE ce.Class_ID = ?
+          WHERE s.Level = ? 
           ORDER BY s.Name ASC";
 
 $stmt = $conn->prepare($query);
-// Bind: class_id, date, and class_id again for the WHERE clause
-$stmt->bind_param("isi", $class_id, $db_class_date, $class_id);
+// Bind: class_id, date, and the class_level (which we fetched in section 3)
+$stmt->bind_param("iss", $class_id, $db_class_date, $class_level);
 $stmt->execute();
 $students = $stmt->get_result();
 ?>
@@ -103,8 +102,9 @@ $students = $stmt->get_result();
     <style>
         .attendance-table th { color: #000; padding: 15px; text-align: center; border-bottom: 2px solid #333; }
         .attendance-table td { padding: 12px; text-align: center; border-bottom: 1px solid #eee; }
-        .dash-btn { padding: 10px 20px; border-radius: 5px; color: white; font-weight: bold; cursor: pointer; border: none; }
+        .dash-btn { padding: 10px 20px; border-radius: 5px; color: white; font-weight: bold; cursor: pointer; border: none; text-decoration: none; display: inline-block; }
         .chk-box { transform: scale(1.5); cursor: pointer; }
+        .level-badge { padding: 3px 10px; border-radius: 12px; font-size: 0.8em; color: white; text-transform: uppercase; margin-left: 10px; }
     </style>
 </head>
 <body>
@@ -116,78 +116,91 @@ $students = $stmt->get_result();
         <button class="open-btn" onclick="w3_open()">☰</button>
         <h1><?php echo $text['markattn']; ?></h1>
     </div>
+    <div class="header-right">
+        <a href="../logout.php"><?php echo $text['logout']; ?></a>
+    </div>
 </div>
 
 <form method="POST" action="">
     <div style="padding: 20px; max-width: 900px; margin: 0 auto;">
-        <div style="background: white; padding: 20px; border-radius: 10px; margin-bottom: 20px; border-left: 5px solid #28a745; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
-            <h2 style="margin: 0;"><?php echo htmlspecialchars($class_name); ?></h2>
-            <p style="margin: 5px 0 0; color: #666;">Class Date: <strong><?php echo date('d M Y', strtotime($db_class_date)); ?></strong></p>
+        <div style="background: white; padding: 20px; border-radius: 10px; margin-bottom: 20px; border-left: 5px solid <?php echo ($class_level == 'Advanced') ? '#dc3545' : '#28a745'; ?>; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+            <div style="display: flex; align-items: center;">
+                <h2 style="margin: 0;"><?php echo htmlspecialchars($class_name); ?></h2>
+                <span class="level-badge" style="background: <?php echo ($class_level == 'Advanced') ? '#dc3545' : '#28a745'; ?>;">
+                    <?php echo $class_level; ?>
+                </span>
+            </div>
+            <p style="margin: 5px 0 0; color: #666;">
+                <?php echo $text['date']; ?>: <strong><?php echo date('d M Y', strtotime($db_class_date)); ?></strong>
+            </p>
         </div>
         
         <table class="attendance-table" style="width:100%; border-collapse: collapse; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
-    <thead>
-        <tr style="background: #f4f4f4; border-bottom: 2px solid #333;"> 
-            <th style="padding: 15px; text-align: left; color: #000 !important;"><?php echo $text['sname']; ?></th>
-            <th style="padding: 15px; text-align: center; color: #000 !important;">
-                <label style="cursor: pointer;">
-                    <input type="checkbox" id="selectAllPresent" onclick="toggleAll(this)" style="transform: scale(1.2);"> 
-                    <?php echo $text['present']; ?> (All)
-                </label>
-            </th>
-            <th style="padding: 15px; text-align: center; color: #000 !important;"><?php echo $text['excused']; ?></th>
-        </tr>
-    </thead>
-    <tbody>
-        <?php while($row = $students->fetch_assoc()): ?>
-        <tr style="border-bottom: 1px solid #eee;">
-            <td style="padding: 15px;">
-                <?php echo htmlspecialchars($row['Name']); ?>
-                <input type="hidden" name="student_ids[]" value="<?php echo $row['Stud_ID']; ?>">
-            </td>
-            <td style="padding: 15px; text-align: center;">
-                <input type="checkbox" class="chk-box pres-chk" 
-                       name="present[<?php echo $row['Stud_ID']; ?>]" 
-                       value="Present" 
-                       onclick="toggleExcuse(<?php echo $row['Stud_ID']; ?>, 'pres')"
-                       <?php echo ($row['Status'] == 'Present') ? 'checked' : ''; ?>>
-            </td>
-            <td style="padding: 15px; text-align: center;">
-                <input type="checkbox" class="chk-box exc-chk" 
-                       name="excused[<?php echo $row['Stud_ID']; ?>]" 
-                       value="Excused" 
-                       onclick="toggleExcuse(<?php echo $row['Stud_ID']; ?>, 'exc')"
-                       <?php echo ($row['Status'] == 'Excused') ? 'checked' : ''; ?>>
-            </td>
-        </tr>
-        <?php endwhile; ?>
-    </tbody>
-</table>
+            <thead>
+                <tr style="background: #f4f4f4; border-bottom: 2px solid #333;"> 
+                    <th style="padding: 15px; text-align: left;"><?php echo $text['sname']; ?></th>
+                    <th style="padding: 15px; text-align: center;">
+                        <label style="cursor: pointer;">
+                            <input type="checkbox" id="selectAllPresent" onclick="toggleAll(this)" style="transform: scale(1.2);"> 
+                            <?php echo $text['present']; ?>
+                        </label>
+                    </th>
+                    <th style="padding: 15px; text-align: center;"><?php echo $text['excused']; ?></th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php while($row = $students->fetch_assoc()): ?>
+                <tr>
+                    <td style="padding: 15px; text-align: left;">
+                        <?php echo htmlspecialchars($row['Name']); ?>
+                        <input type="hidden" name="student_ids[]" value="<?php echo $row['Stud_ID']; ?>">
+                    </td>
+                    <td>
+                        <input type="checkbox" class="chk-box pres-chk" 
+                               name="present[<?php echo $row['Stud_ID']; ?>]" 
+                               value="Present" 
+                               onclick="toggleMutual(<?php echo $row['Stud_ID']; ?>, 'pres')"
+                               <?php echo ($row['Status'] == 'Present') ? 'checked' : ''; ?>>
+                    </td>
+                    <td>
+                        <input type="checkbox" class="chk-box exc-chk" 
+                               name="excused[<?php echo $row['Stud_ID']; ?>]" 
+                               value="Excused" 
+                               onclick="toggleMutual(<?php echo $row['Stud_ID']; ?>, 'exc')"
+                               <?php echo ($row['Status'] == 'Excused') ? 'checked' : ''; ?>>
+                    </td>
+                </tr>
+                <?php endwhile; ?>
+            </tbody>
+        </table>
 
         <div style="margin-top: 20px; display: flex; gap: 10px;">
-            <a href="schedule.php" class="dash-btn" style="background: #6c757d; text-decoration: none;">Back</a>
-            <button type="submit" class="dash-btn" style="background: #28a745;">Save Attendance</button>
+            <a href="schedule.php" class="dash-btn" style="background: #6c757d;"><?php echo $text['back']; ?></a>
+            <button type="submit" class="dash-btn" style="background: #28a745;"><?php echo $text['save'] ?? 'Save Attendance'; ?></button>
         </div>
     </div>
 </form>
 
 <script>
-// Function for the "Tick All" Present checkbox
+// Sidebar Toggle
+function w3_open() { document.getElementById("mySidebar").classList.add("active"); }
+function w3_close() { document.getElementById("mySidebar").classList.remove("active"); }
+
+// Tick All Present
 function toggleAll(source) {
     const presentBoxes = document.querySelectorAll('.pres-chk');
     const excuseBoxes = document.querySelectorAll('.exc-chk');
     
     presentBoxes.forEach((cb, index) => {
         cb.checked = source.checked;
-        // If ticking 'All Present', untick all 'Excused'
         if (source.checked) {
-            excuseBoxes[index].checked = false;
+            excuseBoxes[index].checked = false; // Uncheck excused if making all present
         }
     });
 }
 
-// Function to handle mutual exclusivity (can't be Present AND Excused)
-function toggleExcuse(id, type) {
+// Mutual Exclusivity
+function toggleMutual(id, type) {
     const pres = document.querySelector(`input[name="present[${id}]"]`);
     const exc = document.querySelector(`input[name="excused[${id}]"]`);
     
@@ -197,13 +210,17 @@ function toggleExcuse(id, type) {
         pres.checked = false;
     }
     
-    // Sync the "Tick All" header: uncheck it if any individual box is manually unchecked
+    // Sync Select All header
     if (!pres.checked) {
         document.getElementById('selectAllPresent').checked = false;
     }
 }
 
-function changeLang(lang) { window.location.href = '?id=<?php echo $class_id; ?>&lang=' + lang; }
+function changeLang(lang) { 
+    const urlParams = new URLSearchParams(window.location.search);
+    urlParams.set('lang', lang);
+    window.location.search = urlParams.toString();
+}
 </script>
 
 </body>

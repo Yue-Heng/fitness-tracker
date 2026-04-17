@@ -113,12 +113,6 @@ if (!$row) {
                 <input type="text" name="phone" value="<?php echo htmlspecialchars($row['Phone_Number']); ?>" required>
             </div>
 
-            <div class="form-group">
-                <a href="changepw.php?id=<?php echo $staff_id; ?>" style="color: #007bff; text-decoration: underline;">
-                    <?php echo $text['cpassword'] ?? 'Change Password?'; ?>
-                </a>
-            </div>
-
             <div class="action-bar">
                 <a href="staff_details.php?id=<?php echo $staff_id; ?>" class="btn btn-cancel"><?php echo $text['back']; ?></a>
                 <button type="submit" class="btn btn-save"><?php echo $text['save']; ?></button>
