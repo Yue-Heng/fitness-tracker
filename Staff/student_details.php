@@ -26,8 +26,13 @@ if (!isset($_GET['id'])) {
 
 $stud_id = $_GET['id'];
 
-// 3. Fetch specific student details
-$stmt_stud = $conn->prepare("SELECT * FROM student WHERE Stud_ID = ?");
+// 3. Fetch specific student details AND their parent's name
+$stmt_stud = $conn->prepare("
+    SELECT s.*, p.Full_Name as Parent_Name 
+    FROM student s 
+    LEFT JOIN parent p ON s.Parent_ID = p.Parent_ID 
+    WHERE s.Stud_ID = ?
+");
 $stmt_stud->bind_param("s", $stud_id);
 $stmt_stud->execute();
 $result = $stmt_stud->get_result();
@@ -70,7 +75,7 @@ if (!$student) {
 
     <div class="details-container">
     <div class="card">
-        <a href="studentlist.php?lang=<?php echo $lang; ?>" class="back-button" title="Back">&#8592;</a>
+        <a href="javascript:void(0);" onclick="history.back();" class="back-button" title="Back">&#8592;</a>
         
         <h2 style="text-align: center; margin-top: 0;"><?php echo htmlspecialchars($student['Name']); ?></h2>
         
@@ -97,7 +102,7 @@ if (!$student) {
             </tr>
 
             <tr>
-                    <th>Health Status</th>
+                    <th><?php echo $text['hstatus'] ?? 'Health Status'; ?></th>
                     <td>
                         <?php 
                         $hstatus = trim($student['HStatus']);
@@ -111,7 +116,7 @@ if (!$student) {
                 </tr>
 
                 <tr>
-                    <th>Level</th>
+                    <th><?php echo $text['level'] ?? 'Level'; ?></th>
                     <td>
                         <?php 
                         $levelClass = (strtolower($student['Level']) == 'advanced') ? 'level-advanced' : 'level-beginner';
@@ -123,7 +128,7 @@ if (!$student) {
                 </tr>
 
                 <tr>
-                    <th>Monthly Payment</th>
+                    <th><?php echo $text['MPayment'] ?? 'Monthly Payment'; ?></th>
                     <td>
                         <?php 
                         $is_paid = (strtolower($student['Monthly_Status']) == 'paid');
@@ -133,20 +138,37 @@ if (!$student) {
                         </span>
                     </td>
                 </tr>
+            <tr style="border-top: 2px solid #eee;">
+    <th colspan="2" style="padding-top: 20px; color: #007bff;"><?php echo $text['Ginfo'] ?? 'Guardian Information'; ?></th>
+</tr>
+<tr>
+    <th><?php echo $text['PName'] ?? 'Parent Name'; ?></th>
+    <td>
+        <?php if (!empty($student['Parent_Id'])): ?>
+            <a href="parent_details.php?id=<?php echo urlencode($student['Parent_Id']); ?>" 
+               style="color: #007bff; font-weight: bold; text-decoration: none;">
+                <?php echo htmlspecialchars($student['Parent_Name'] ?? 'View Parent Profile'); ?> 
+                <span style="font-size: 0.8em;">&#10148;</span>
+            </a>
+        <?php else: ?>
+            <span style="color: #999; font-style: italic;"><?php echo $text['!found'] ?? 'No Data Found'; ?></span>
+        <?php endif; ?>
+    </td>
+</tr>
 
             <tr style="border-top: 2px solid #eee;">
-                <th colspan="2" style="padding-top: 20px; color: #007bff;">Emergency Contact Information</th>
+                <th colspan="2" style="padding-top: 20px; color: #007bff;"><?php echo $text['EContact'] ?? 'Emergency Contact Information'; ?></th>
             </tr>
             <tr>
-                <th>Contact Person</th>
+                <th><?php echo $text['Contact'] ?? 'Contact Person'; ?></th>
                 <td><?php echo htmlspecialchars($student['Emergency_Name'] ?? 'N/A'); ?></td>
             </tr>
             <tr>
-                <th>Relationship</th>
+                <th><?php echo $text['Relationship'] ?? 'Relationship'; ?></th>
                 <td><?php echo htmlspecialchars($student['Relationship'] ?? 'N/A'); ?></td>
             </tr>
             <tr>
-                <th>Phone Number</th>
+                <th><?php echo $text['phone'] ?? 'Phone Number'; ?></th>
                 <td style="font-family: monospace; font-weight: bold;">
                     <?php echo htmlspecialchars($student['Emergency_Phone'] ?? 'N/A'); ?>
                 </td>
@@ -155,11 +177,11 @@ if (!$student) {
 
         <div class="action-bar" style="margin-top: 30px; display: flex; justify-content: space-between;">
             <button type="button" class="btn delete-btn" onclick="confirmDelete('<?php echo $student['Stud_ID']; ?>')" style="background-color: #dc3545; color: white; border: none; padding: 10px 15px; border-radius: 4px; cursor: pointer;">
-                Delete Student
+               <?php echo $text['deleteS'] ?? 'Delete Student'; ?>
             </button>
             
             <a href="edit_student.php?id=<?php echo $student['Stud_ID']; ?>" class="btn btn-save" style="text-decoration: none; padding: 10px 15px; border-radius: 4px; display: inline-block;">
-                Edit Profile
+                <?php echo $text['edit_info'] ?? 'Edit Info'; ?>v
             </a>
         </div>
     </div>

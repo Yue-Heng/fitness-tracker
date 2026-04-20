@@ -68,13 +68,6 @@ function toggleOrder($current_col, $target_col, $current_order) {
     <title><?php echo $text['viewslist'] ?? 'Student List'; ?></title>
     <link rel="stylesheet" href="../main.css">
     <link rel="stylesheet" href="staff.css">
-    <style>
-        .sort-link { color: white; text-decoration: none; display: flex; align-items: center; justify-content: space-between; }
-        .sort-link:hover { text-decoration: underline; }
-        .arrow { font-size: 0.8em; margin-left: 5px; }
-        /* Clean row hover */
-        tbody tr:hover { background-color: #f1f7ff; cursor: pointer; }
-    </style>
 </head>
 
 <body>
@@ -93,61 +86,54 @@ function toggleOrder($current_col, $target_col, $current_order) {
     <div style="margin: 20px auto; width: 95%;">
         
         <div class="search-container">
-            <form method="GET" action="studentlist.php">
-                <input type="hidden" name="lang" value="<?php echo $lang; ?>">
-                <input type="text" name="search" class="search-input" placeholder="Search name or ID..." value="<?php echo htmlspecialchars($search); ?>">
-                <button type="submit" class="btn btn-save" style="padding: 8px 15px;">Search</button>
-            </form>
+            <form method="GET" action="studentlist.php" style="margin: 20px auto; width: 90%; display: flex; justify-content: center; align-items: center; gap: 15px;">
+    <div style="display: flex; align-items: center; gap: 10px;">
+        <input type="hidden" name="lang" value="<?php echo $lang; ?>">
+        <input type="text" name="search" class="search-input" placeholder="Search name or ID..." value="<?php echo htmlspecialchars($search); ?>">
+        <button type="submit" class="btn btn-save" style="padding: 8px 15px;">Search</button>
+    </div>
 
-            <div>
-                <span>Show: </span>
-                <select onchange="changeLimit(this.value)" class="limit-selector">
-                    <option value="10" <?php if($limit == 10) echo 'selected'; ?>>10</option>
-                    <option value="25" <?php if($limit == 25) echo 'selected'; ?>>25</option>
-                    <option value="50" <?php if($limit == 50) echo 'selected'; ?>>50</option>
-                </select>
-            </div>
-        </div>
-
+    <div style="margin-left: auto;">
+        <span><?php echo $text['show']; ?>: </span>
+        <select id="rowLimit" class="limit-selector" onchange="changeLimit(this.value)">
+            <option value="5" <?php if($limit == 5) echo 'selected'; ?>>5</option>
+            <option value="10" <?php if($limit == 10) echo 'selected'; ?>>10</option>
+            <option value="20" <?php if($limit == 20) echo 'selected'; ?>>20</option>
+        </select>
+        <span> <?php echo $text['entries']; ?></span>
+    </div>
+</form>
         <table>
             <thead>
                 <tr>
                     <th>
-                        <a class="sort-link" href="?sort=Stud_ID&order=<?php echo toggleOrder($sort_col, 'Stud_ID', $sort_order); ?>&search=<?php echo $search; ?>">
+                        <a class="sort-link" href="?sort=Stud_ID&order=<?php echo toggleOrder($sort_col, 'Stud_ID', $sort_order); ?>">
                             ID <span class="arrow"><?php echo ($sort_col == 'Stud_ID' ? ($sort_order == 'ASC' ? '▲' : '▼') : '↕'); ?></span>
                         </a>
                     </th>
                     <th>
-                        <a class="sort-link" href="?sort=Name&order=<?php echo toggleOrder($sort_col, 'Name', $sort_order); ?>&search=<?php echo $search; ?>">
-                            <?php echo $text['name'] ?? 'Full Name'; ?> <span class="arrow"><?php echo ($sort_col == 'Name' ? ($sort_order == 'ASC' ? '▲' : '▼') : '↕'); ?></span>
+                        <a class="sort-link" href="?sort=Name&order=<?php echo toggleOrder($sort_col, 'Name', $sort_order); ?>">
+                            Name <span class="arrow"><?php echo ($sort_col == 'Name' ? ($sort_order == 'ASC' ? '▲' : '▼') : '↕'); ?></span>
                         </a>
                     </th>
-                    </tr>
+                    <th><span class="sort-link">Gender</span></th>
+                    <th><span class="sort-link">Level</span></th>
+                </tr>
             </thead>
             <tbody>
-                <?php if (mysqli_num_rows($result) > 0): ?>
-                    <?php while($row = mysqli_fetch_assoc($result)): ?>
-                    <tr onclick="window.location='student_details.php?id=<?php echo $row['Stud_ID']; ?>'">
-                        <td style="color: #666; font-family: monospace;">#<?php echo htmlspecialchars($row['Stud_ID']); ?></td>
-                        <td>
-                            <a href="student_details.php?id=<?php echo $row['Stud_ID']; ?>" style="text-decoration: none; font-weight: bold; color: #007bff;">
-                                <?php echo htmlspecialchars($row['Name']); ?>
-                            </a>
-                        </td>
-                        <td><?php echo ($row['Gender'] == 'Male' ? $text['male'] : $text['female']); ?></td>
-                        <td>
-                            <?php 
-                            $lvlClass = (strtolower($row['Level']) == 'advanced') ? 'level-advanced' : 'level-beginner';
-                            ?>
-                            <span class="status-pill <?php echo $lvlClass; ?>" style="font-size: 0.8em; padding: 4px 10px;">
-                                <?php echo htmlspecialchars($row['Level']); ?>
-                            </span>
-                        </td>
-                        
-                    <?php endwhile; ?>
-                <?php else: ?>
-                    <tr><td colspan="5" style="text-align: center; padding: 20px; color: #999;">No students found.</td></tr>
-                <?php endif; ?>
+                <?php while($row = mysqli_fetch_assoc($result)): ?>
+                <tr onclick="window.location='student_details.php?id=<?php echo $row['Stud_ID']; ?>'">
+                    <td>#<?php echo htmlspecialchars($row['Stud_ID']); ?></td>
+                    <td><?php echo htmlspecialchars($row['Name']); ?></td>
+                    <td><?php echo ($row['Gender'] == 'Male' ? 'Male' : 'Female'); ?></td>
+                    <td>
+                        <?php $lvlClass = (strtolower($row['Level']) == 'advanced') ? 'level-advanced' : 'level-beginner'; ?>
+                        <span class="status-pill <?php echo $lvlClass; ?>">
+                            <?php echo htmlspecialchars($row['Level']); ?>
+                        </span>
+                    </td>
+                </tr>
+                <?php endwhile; ?>
             </tbody>
         </table>
     </div>

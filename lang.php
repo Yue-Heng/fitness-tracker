@@ -280,7 +280,19 @@ switch ($lang) {
             "register" => "Registration for class",
             "checkattn" => "Check attendance",
             "payments" =>"View Payments",
+            "viewplist" =>"View Parent List",
+            "level" => "Level",
+            "MPayment" =>"Monthly Payment",
+            "Ginfo" =>"Guardian Information",
+            "PName" =>"Parent Name",
+            "!found" =>"No Data Found",
+            "EContact" => "Emergency Contact Information",
+            "Contact" => "Contact Person",
+            "Relationship" =>"Relationship",
+            "deleteS" =>"Delete Student",
+            "edit_info" =>"Edit info",
 
+           
         ];
 }
 ?>
