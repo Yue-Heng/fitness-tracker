@@ -69,8 +69,15 @@ $has_announcement = $ann_stmt->get_result()->num_rows > 0;
         <h1>Edit Class Info</h1>
     </div>
     <div class="header-right">
-        <a href="../logout.php"><?php echo $text['logout']; ?></a>
-    </div>
+            <div class="dropdown-wrapper">
+                <select name="lang" id="lang" onchange="changeLang(this.value)">
+                    <option value="en" <?php if($lang=='en') echo 'selected'; ?>>EN</option>
+                    <option value="ms" <?php if($lang=='ms') echo 'selected'; ?>>BM</option>
+                    <option value="cn" <?php if($lang=='cn') echo 'selected'; ?>>中文</option>
+                </select>
+            </div>
+            <a href="../logout.php"><?php echo $text['logout']; ?></a>
+        </div>
 </div>
 
 <div class="details-container">
@@ -108,8 +115,7 @@ $has_announcement = $ann_stmt->get_result()->num_rows > 0;
                             <?php else: ?>
                                 <p style="color: red;">No coaches found.</p>
                             <?php endif; ?>
-                        </div>
-                        <small style="color: #666;">Update coaches for this class.</small>
+                            </div>
                     </td>
                 </tr>
                 <tr>
@@ -164,6 +170,11 @@ $has_announcement = $ann_stmt->get_result()->num_rows > 0;
 </div>
 
 <script>
+    function changeLang(lang) { 
+        const urlParams = new URLSearchParams(window.location.search);
+        urlParams.set('lang', lang);
+        window.location.search = urlParams.toString();
+    }
 function confirmDelete(id) {
     if (confirm("Are you sure you want to delete this class? This will also remove all coach assignments and student enrollments.")) {
         // This sends the ID back to schedule.php to be processed

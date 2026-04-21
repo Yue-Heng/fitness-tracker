@@ -8,18 +8,37 @@ if (!isset($_SESSION['user'])) {
 require '../lang.php';
 include('../db_connect.php');
 
+// Fetch logged-in user ID for the sidebar profile link
 $session_user = $_SESSION['user'];
-$stmt = $conn->prepare("SELECT Staff_ID, Role, Full_name FROM staff WHERE Username = ?");
-$stmt->bind_param("s", $session_user);
-$stmt->execute();
-$user_data = $stmt->get_result()->fetch_assoc();
+$stmt_user = $conn->prepare("SELECT Staff_ID FROM staff WHERE Username = ?");
+$stmt_user->bind_param("s", $session_user);
+$stmt_user->execute();
+$user_data = $stmt_user->get_result()->fetch_assoc();
+$user_id = $user_data['Staff_ID'];
 
-$user_role = $user_data['Role'];
-$user_id   = $user_data['Staff_ID'];
+// --- 2. SEARCH, LIMIT & SORT LOGIC ---
+$search = isset($_GET['search']) ? mysqli_real_escape_string($conn, $_GET['search']) : '';
+$limit = isset($_GET['limit']) ? (int)$_GET['limit'] : 10;
 
-// Updated query to match your table columns: Stud_ID and Name
-$sql = "SELECT Stud_ID, Name, Age, Gender FROM student ORDER BY Name ASC";
+$sort_col = isset($_GET['sort']) ? $_GET['sort'] : 'Name';
+$sort_order = isset($_GET['order']) && $_GET['order'] == 'desc' ? 'DESC' : 'ASC';
+
+$allowed_cols = ['Name', 'Age', 'Gender', 'Level'];
+if (!in_array($sort_col, $allowed_cols)) { $sort_col = 'Name'; }
+
+$sql = "SELECT Stud_ID, Name, Age, Gender, Level
+        FROM student 
+        WHERE Name LIKE '%$search%' OR Stud_ID LIKE '%$search%'
+        ORDER BY $sort_col $sort_order 
+        LIMIT $limit";
 $result = mysqli_query($conn, $sql);
+
+function toggleOrder($current_col, $target_col, $current_order) {
+    if ($current_col == $target_col) {
+        return ($current_order == 'ASC') ? 'desc' : 'asc';
+    }
+    return 'asc';
+}
 ?>
 
 <!DOCTYPE html>
@@ -39,7 +58,6 @@ $result = mysqli_query($conn, $sql);
             <button class="open-btn" onclick="w3_open()">☰</button>
             <h1><?php echo $text['viewslist'] ?? 'Student List'; ?></h1>
         </div>
-
         <div class="header-right">
             <div class="dropdown-wrapper">
                 <select name="lang" id="lang" onchange="changeLang(this.value)">
@@ -52,25 +70,64 @@ $result = mysqli_query($conn, $sql);
         </div>
     </div>
 
-    <div style="margin: 20px auto; width: 90%;">
+    <div style="margin: 20px auto; width: 95%;">
+        
+        <div class="search-container">
+            <form method="GET" action="studentlist.php" style="margin: 20px auto; width: 90%; display: flex; justify-content: center; align-items: center; gap: 15px;">
+    <div style="display: flex; align-items: center; gap: 10px;">
+        <input type="hidden" name="lang" value="<?php echo $lang; ?>">
+        <input type="text" name="search" class="search-input" placeholder="Search name or ID..." value="<?php echo htmlspecialchars($search); ?>">
+        <button type="submit" class="btn btn-save" style="padding: 8px 15px;">Search</button>
+    </div>
+
+    <div style="margin-left: auto;">
+        <span><?php echo $text['show']; ?>: </span>
+        <select id="rowLimit" class="limit-selector" onchange="changeLimit(this.value)">
+            <option value="5" <?php if($limit == 5) echo 'selected'; ?>>5</option>
+            <option value="10" <?php if($limit == 10) echo 'selected'; ?>>10</option>
+            <option value="20" <?php if($limit == 20) echo 'selected'; ?>>20</option>
+        </select>
+        <span> <?php echo $text['entries']; ?></span>
+    </div>
+</form>
         <table>
             <thead>
                 <tr>
-                    <th><?php echo $text['name'] ?? 'Full Name'; ?></th>
-                    <th><?php echo $text['age'] ?? 'Age'; ?></th>
-                    <th><?php echo $text['gender'] ?? 'Gender'; ?></th>
+                    <th>
+                        <a class="sort-link" href="?sort=Name&order=<?php echo toggleOrder($sort_col, 'Name', $sort_order); ?>">
+                            Name <span class="arrow"><?php echo ($sort_col == 'Name' ? ($sort_order == 'ASC' ? '▲' : '▼') : '↕'); ?></span>
+                        </a>
+                        
+                    </th>
+                    <th>
+                        <a class="sort-link" href="?sort=Age&order=<?php echo toggleOrder($sort_col, 'Age', $sort_order); ?>">
+                            Age <span class="arrow"><?php echo ($sort_col == 'Age' ? ($sort_order == 'ASC' ? '▲' : '▼') : '↕'); ?></span>
+                        </a>
+                    </th>
+                    <th>
+                        <a class="sort-link" href="?sort=Gender&order=<?php echo toggleOrder($sort_col, 'Gender', $sort_order); ?>">
+                            Gender <span class="arrow"><?php echo ($sort_col == 'Gender' ? ($sort_order == 'ASC' ? '▲' : '▼') : '↕'); ?></span>
+                        </a>
+                    </th>
+                    <th>
+                        <a class="sort-link" href="?sort=Level&order=<?php echo toggleOrder($sort_col, 'Level', $sort_order); ?>">
+                            Level<span class="arrow"><?php echo ($sort_col == 'Level' ? ($sort_order == 'ASC' ? '▲' : '▼') : '↕'); ?></span>
+                            </a>
+                    </th>
                 </tr>
             </thead>
             <tbody>
                 <?php while($row = mysqli_fetch_assoc($result)): ?>
-                <tr>
-                    <td>
-                        <a href="student_details.php?id=<?php echo $row['Stud_ID']; ?>" class="class-link" style="text-decoration: none; font-weight: bold;">
-                            <?php echo htmlspecialchars($row['Name']); ?>
-                        </a>
-                    </td>
+                <tr onclick="window.location='student_details.php?id=<?php echo $row['Stud_ID']; ?>'">
+                    <td><?php echo htmlspecialchars($row['Name']); ?></td>
                     <td><?php echo htmlspecialchars($row['Age']); ?></td>
-                    <td><?php echo htmlspecialchars($row['Gender']); ?></td>
+                    <td><?php echo ($row['Gender'] == 'Male' ? 'Male' : 'Female'); ?></td>
+                    <td>
+                        <?php $lvlClass = (strtolower($row['Level']) == 'advanced') ? 'level-advanced' : 'level-beginner'; ?>
+                        <span class="status-pill <?php echo $lvlClass; ?>">
+                            <?php echo htmlspecialchars($row['Level']); ?>
+                        </span>
+                    </td>
                 </tr>
                 <?php endwhile; ?>
             </tbody>
@@ -78,7 +135,20 @@ $result = mysqli_query($conn, $sql);
     </div>
 
     <script>
-    function changeLang(lang) { window.location.href = 'studentlist.php?lang=' + lang; }
+        function changeLang(lang) { 
+        const urlParams = new URLSearchParams(window.location.search);
+        urlParams.set('lang', lang);
+        window.location.href = 'studentlist.php?' + urlParams.toString();
+    }
+
+    function changeLimit(limit) {
+        const urlParams = new URLSearchParams(window.location.search);
+        urlParams.set('limit', limit);
+        window.location.href = 'studentlist.php?' + urlParams.toString();
+    }
+
+    function w3_open() { document.getElementById("mySidebar").classList.add("active"); }
+    function w3_close() { document.getElementById("mySidebar").classList.remove("active"); }
     </script>
 </body>
 </html>

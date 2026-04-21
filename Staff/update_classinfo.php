@@ -30,6 +30,12 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 $ins->execute();
             }
         }
+        
+        $log_action = "Updated class details for: " . $class_name . " (ID: #" . $class_id . ")";
+        $log_stmt = $conn->prepare("INSERT INTO audit_logs (Staff_ID, Action) VALUES (?, ?)");
+        // Note: ensure $_SESSION['full_name'] is available or fetch it from DB
+        $log_stmt->bind_param("ss", $_SESSION['full_name'], $log_action);
+        $log_stmt->execute();
 
         echo "<script>alert('Update successful'); window.location.href='schedule.php';</script>";
     } else {

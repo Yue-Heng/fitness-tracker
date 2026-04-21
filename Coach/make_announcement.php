@@ -4,7 +4,7 @@ include '../db_connect.php';
 require '../lang.php';
 
 // 1. Security Check
-if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'staff') {
+if (!isset($_SESSION['user'])) {
     header("Location: ../index.php");
     exit();
 }

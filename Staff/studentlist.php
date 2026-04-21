@@ -11,6 +11,14 @@ include('../db_connect.php');
 // --- 1. DELETE LOGIC (Existing) ---
 if (isset($_GET['delete_id'])) {
     $delete_id = $_GET['delete_id'];
+    
+    // 1. Fetch the name BEFORE deleting so we can use it in the log
+    $stmt_name = $conn->prepare("SELECT Name FROM student WHERE Stud_ID = ?");
+    $stmt_name->bind_param("s", $delete_id);
+    $stmt_name->execute();
+    $res_name = $stmt_name->get_result()->fetch_assoc();
+    $student_name = $res_name['Name'] ?? 'Unknown Student';
+
     $conn->begin_transaction();
     try {
         $del_enroll = $conn->prepare("DELETE FROM class_enrollment WHERE Stud_ID = ?");
@@ -25,8 +33,18 @@ if (isset($_GET['delete_id'])) {
         $del_stud->bind_param("s", $delete_id);
         $del_stud->execute();
 
+        // 2. Commit the changes
         $conn->commit();
+
+        // 3. Log the action only after successful commit
+        $log_action = "Deleted student: " . $student_name . " (ID: #$delete_id)";
+        $log_stmt = $conn->prepare("INSERT INTO audit_logs (Staff_Name, Action) VALUES (?, ?)");
+        $log_stmt->bind_param("ss", $_SESSION['full_name'], $log_action);
+        $log_stmt->execute();
+
         echo "<script>alert('Student deleted successfully'); window.location.href='studentlist.php';</script>";
+        exit(); // Always exit after a redirect script
+
     } catch (Exception $e) {
         $conn->rollback();
         echo "<script>alert('Error deleting student');</script>";
@@ -42,7 +60,7 @@ $sort_col = isset($_GET['sort']) ? $_GET['sort'] : 'Name';
 $sort_order = isset($_GET['order']) && $_GET['order'] == 'desc' ? 'DESC' : 'ASC';
 
 // Whitelist columns to prevent SQL injection
-$allowed_cols = ['Stud_ID', 'Name', 'Gender', 'Level'];
+$allowed_cols = ['Name', 'Age', 'Gender', 'Level'];
 if (!in_array($sort_col, $allowed_cols)) { $sort_col = 'Name'; }
 
 $sql = "SELECT Stud_ID, Name, Age, Gender, Level
@@ -79,6 +97,13 @@ function toggleOrder($current_col, $target_col, $current_order) {
             <h1><?php echo $text['viewslist'] ?? 'Student List'; ?></h1>
         </div>
         <div class="header-right">
+            <div class="dropdown-wrapper">
+                <select name="lang" id="lang" onchange="changeLang(this.value)">
+                    <option value="en" <?php if($lang=='en') echo 'selected'; ?>>EN</option>
+                    <option value="ms" <?php if($lang=='ms') echo 'selected'; ?>>BM</option>
+                    <option value="cn" <?php if($lang=='cn') echo 'selected'; ?>>中文</option>
+                </select>
+            </div>
             <a href="../logout.php"><?php echo $text['logout']; ?></a>
         </div>
     </div>
@@ -107,24 +132,33 @@ function toggleOrder($current_col, $target_col, $current_order) {
             <thead>
                 <tr>
                     <th>
-                        <a class="sort-link" href="?sort=Stud_ID&order=<?php echo toggleOrder($sort_col, 'Stud_ID', $sort_order); ?>">
-                            ID <span class="arrow"><?php echo ($sort_col == 'Stud_ID' ? ($sort_order == 'ASC' ? '▲' : '▼') : '↕'); ?></span>
-                        </a>
-                    </th>
-                    <th>
                         <a class="sort-link" href="?sort=Name&order=<?php echo toggleOrder($sort_col, 'Name', $sort_order); ?>">
                             Name <span class="arrow"><?php echo ($sort_col == 'Name' ? ($sort_order == 'ASC' ? '▲' : '▼') : '↕'); ?></span>
                         </a>
+                        
                     </th>
-                    <th><span class="sort-link">Gender</span></th>
-                    <th><span class="sort-link">Level</span></th>
+                    <th>
+                        <a class="sort-link" href="?sort=Age&order=<?php echo toggleOrder($sort_col, 'Age', $sort_order); ?>">
+                            Age <span class="arrow"><?php echo ($sort_col == 'Age' ? ($sort_order == 'ASC' ? '▲' : '▼') : '↕'); ?></span>
+                        </a>
+                    </th>
+                    <th>
+                        <a class="sort-link" href="?sort=Gender&order=<?php echo toggleOrder($sort_col, 'Gender', $sort_order); ?>">
+                            Gender <span class="arrow"><?php echo ($sort_col == 'Gender' ? ($sort_order == 'ASC' ? '▲' : '▼') : '↕'); ?></span>
+                        </a>
+                    </th>
+                    <th>
+                        <a class="sort-link" href="?sort=Level&order=<?php echo toggleOrder($sort_col, 'Level', $sort_order); ?>">
+                            Level<span class="arrow"><?php echo ($sort_col == 'Level' ? ($sort_order == 'ASC' ? '▲' : '▼') : '↕'); ?></span>
+                            </a>
+                    </th>
                 </tr>
             </thead>
             <tbody>
                 <?php while($row = mysqli_fetch_assoc($result)): ?>
                 <tr onclick="window.location='student_details.php?id=<?php echo $row['Stud_ID']; ?>'">
-                    <td>#<?php echo htmlspecialchars($row['Stud_ID']); ?></td>
                     <td><?php echo htmlspecialchars($row['Name']); ?></td>
+                    <td><?php echo htmlspecialchars($row['Age']); ?></td>
                     <td><?php echo ($row['Gender'] == 'Male' ? 'Male' : 'Female'); ?></td>
                     <td>
                         <?php $lvlClass = (strtolower($row['Level']) == 'advanced') ? 'level-advanced' : 'level-beginner'; ?>
@@ -139,6 +173,12 @@ function toggleOrder($current_col, $target_col, $current_order) {
     </div>
 
     <script>
+        function changeLang(lang) { 
+        const urlParams = new URLSearchParams(window.location.search);
+        urlParams.set('lang', lang);
+        window.location.href = 'studentlist.php?' + urlParams.toString();
+    }
+
     function changeLimit(limit) {
         const urlParams = new URLSearchParams(window.location.search);
         urlParams.set('limit', limit);

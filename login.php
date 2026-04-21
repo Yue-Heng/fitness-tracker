@@ -38,36 +38,38 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     } 
 
   // --- STEP 2: CHECK STAFF TABLE ---
-    $stmt = $conn->prepare("SELECT password, Staff_ID, Role FROM staff WHERE username = ?");
-    $stmt->bind_param("s", $username);
-    $stmt->execute();
-    $result = $stmt->get_result();
+    // --- STEP 2: CHECK STAFF TABLE ---
+// 1. Added Full_name to the SELECT statement
+$stmt = $conn->prepare("SELECT password, Staff_ID, Role, Full_name FROM staff WHERE username = ?");
+$stmt->bind_param("s", $username);
+$stmt->execute();
+$result = $stmt->get_result();
 
-    if ($row = $result->fetch_assoc()) {
-        // Password Verification
-        if (password_get_info($row['password'])['algo'] !== 0) {
-            $is_valid = password_verify($password, $row['password']);
-        } else {
-            $is_valid = ($row['password'] === $password);
-        }
-
-        if ($is_valid) {
-            $_SESSION['user'] = $username;
-            $_SESSION['user_id'] = $row['Staff_ID'];
-            $_SESSION['role'] = $row['Role']; // Stores 'Admin' or 'Coach'
-
-            // --- REDIRECTION LOGIC BASED ON ROLE ---
-            if ($row['Role'] === 'Coach') {
-                header("Location: Coach/main.php?lang=$lang");
-            } else if ($row['Role'] === 'Admin') {
-                header("Location: Staff/main.php?lang=$lang");
-            } else {
-                // Fallback for any other staff roles
-                header("Location: Staff/main.php?lang=$lang");
-            }
-            exit();
-        }
+if ($row = $result->fetch_assoc()) {
+    // Password Verification
+    if (password_get_info($row['password'])['algo'] !== 0) {
+        $is_valid = password_verify($password, $row['password']);
+    } else {
+        $is_valid = ($row['password'] === $password);
     }
+
+    if ($is_valid) {
+        $_SESSION['user'] = $username;
+        $_SESSION['user_id'] = $row['Staff_ID'];
+        $_SESSION['role'] = $row['Role']; 
+        
+        // 2. SAVE THE NAME INTO THE SESSION HERE
+        $_SESSION['full_name'] = $row['Full_name']; 
+
+        // --- REDIRECTION LOGIC ---
+        if ($row['Role'] === 'Coach') {
+            header("Location: Coach/main.php?lang=$lang");
+        } else {
+            header("Location: Staff/main.php?lang=$lang");
+        }
+        exit();
+    }
+}
 
     // ❌ If code reaches here, login failed for both tables
     header("Location: login.php?lang=$lang&error=1");

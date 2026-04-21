@@ -4,6 +4,7 @@
     <a href="staff_details.php?id=<?php echo $user_id; ?>"><?php echo $text['profile']; ?></a>
     <a href="schedule.php"><?php echo $text['schedule']; ?></a>
     <a href="studentlist.php"><?php echo $text['viewslist']; ?></a>
+    <a href="parentlist.php"><?php echo $text['viewplist']; ?></a>
 </div>
 
 <script>    

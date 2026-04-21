@@ -291,7 +291,8 @@ switch ($lang) {
             "Relationship" =>"Relationship",
             "deleteS" =>"Delete Student",
             "edit_info" =>"Edit info",
-
+            "cpayment" => "Check Payment",
+            "adashboard" =>"Admin Dashboard",
            
         ];
 }

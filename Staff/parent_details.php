@@ -72,60 +72,67 @@ $children_result = $stmt_children->get_result();
                     <th><?php echo $text['fullname'] ?></th>
                     <td><?php echo htmlspecialchars($parent['Full_Name']); ?></td>
                 </tr>
-
-    <tr>
-        <th>Email Address</th>
-        <td><?php echo htmlspecialchars($parent['Email']); ?></td>
-    </tr>
-    <tr>
-        <th>Phone Number</th>
-        <td style="font-weight: bold;"><?php echo htmlspecialchars($parent['Phone_Number']); ?></td>
-    </tr>
-    
-    <tr style="border-top: 2px solid #000 !important; border-bottom: none !important;">
-    <th colspan="2" style="padding-top: 20px; color: #000; border-bottom: none !important;">
-        Linked Students (Children)
-    </th>
-    <tr style="border-top: 2px solid #000 !important;">
-    <td colspan="2" style="padding: 0; border: none !important;"></td>
-</tr>
-</tr>
-
-<tr>
-    <td colspan="2" style="padding: 0; border: none !important;">
-        <table style="width: 100%; border-collapse: collapse; border: none !important; margin: 0;">
-            <thead style="background: #f8f9fa; border-bottom: 2px solid #eee;">
                 <tr>
-                    <th style="padding: 10px; font-size: 0.85em; text-align: left; border: none !important;">ID</th>
-                    <th style="padding: 10px; font-size: 0.85em; text-align: left; border: none !important;">Student Name</th>
-                    <th style="padding: 10px; font-size: 0.85em; text-align: left; border: none !important;">Level</th>
+                    <th>Gender</th>
+                    <td><?php echo htmlspecialchars($parent['Gender']); ?></td>
                 </tr>
-            </thead>
-            <tbody>
-                <?php if ($children_result->num_rows > 0): ?>
-                    <?php while($child = $children_result->fetch_assoc()): ?>
-                        <tr style="border-bottom: 1px solid #eee; cursor: pointer;" 
-                            onclick="window.location='student_details.php?id=<?php echo $child['Stud_ID']; ?>'">
-                            <td style="padding: 10px; border: none !important;">#<?php echo htmlspecialchars($child['Stud_ID']); ?></td>
-                            <td style="padding: 10px; border: none !important; color: #007bff; font-weight: bold;">
-                                <?php echo htmlspecialchars($child['Name']); ?>
-                            </td>
-                            <td style="padding: 10px; border: none !important;">
-                                <span class="status-pill <?php echo (strtolower($child['Level']) == 'advanced') ? 'level-advanced' : 'level-beginner'; ?>">
-                                    <?php echo htmlspecialchars($child['Level']); ?>
-                                </span>
-                            </td>
-                        </tr>
-                    <?php endwhile; ?>
-                <?php else: ?>
-                    <tr>
-                        <td colspan="3" style="padding: 20px; text-align: center; color: #999; border: none !important;">No students linked.</td>
-                    </tr>
-                <?php endif; ?>
-            </tbody>
-        </table>
-    </td>
-</tr>
+                <tr>
+                    <th>Role</th>
+                    <td><?php echo htmlspecialchars($parent['Role']); ?></td>
+                </tr>
+                <tr>
+                    <th>Email Address</th>
+                    <td><?php echo htmlspecialchars($parent['Email']); ?></td>
+                </tr>
+                <tr>
+                    <th>Phone Number</th>
+                    <td style="font-weight: bold;"><?php echo htmlspecialchars($parent['Phone_Number']); ?></td>
+                </tr>
+                
+                <tr style="border-top: 2px solid #000 !important; border-bottom: none !important;">
+                <th colspan="2" style="padding-top: 20px; color: #000; border-bottom: none !important;">
+                    Linked Students (Children)
+                </th>
+                <tr style="border-top: 2px solid #000 !important;">
+                <td colspan="2" style="padding: 0; border: none !important;"></td>
+            </tr>
+            </tr>
+
+            <tr>
+                <td colspan="2" style="padding: 0; border: none !important;">
+                    <table style="width: 100%; border-collapse: collapse; border: none !important; margin: 0;">
+                        <thead style="background: #f8f9fa; border-bottom: 2px solid #eee;">
+                            <tr>
+                                <th style="padding: 10px; font-size: 0.85em; text-align: left; border: none !important;">ID</th>
+                                <th style="padding: 10px; font-size: 0.85em; text-align: left; border: none !important;">Student Name</th>
+                                <th style="padding: 10px; font-size: 0.85em; text-align: left; border: none !important;">Level</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php if ($children_result->num_rows > 0): ?>
+                                <?php while($child = $children_result->fetch_assoc()): ?>
+                                    <tr style="border-bottom: 1px solid #eee; cursor: pointer;" 
+                                        onclick="window.location='student_details.php?id=<?php echo $child['Stud_ID']; ?>'">
+                                        <td style="padding: 10px; border: none !important;">#<?php echo htmlspecialchars($child['Stud_ID']); ?></td>
+                                        <td style="padding: 10px; border: none !important; color: #007bff; font-weight: bold;">
+                                            <?php echo htmlspecialchars($child['Name']); ?>
+                                        </td>
+                                        <td style="padding: 10px; border: none !important;">
+                                            <span class="status-pill <?php echo (strtolower($child['Level']) == 'advanced') ? 'level-advanced' : 'level-beginner'; ?>">
+                                                <?php echo htmlspecialchars($child['Level']); ?>
+                                            </span>
+                                        </td>
+                                    </tr>
+                                <?php endwhile; ?>
+                            <?php else: ?>
+                                <tr>
+                                    <td colspan="3" style="padding: 20px; text-align: center; color: #999; border: none !important;">No students linked.</td>
+                                </tr>
+                            <?php endif; ?>
+                        </tbody>
+                    </table>
+                </td>
+            </tr>
 
 
 </table>

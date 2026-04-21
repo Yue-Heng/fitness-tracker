@@ -144,8 +144,8 @@ if (!$student) {
 <tr>
     <th><?php echo $text['PName'] ?? 'Parent Name'; ?></th>
     <td>
-        <?php if (!empty($student['Parent_Id'])): ?>
-            <a href="parent_details.php?id=<?php echo urlencode($student['Parent_Id']); ?>" 
+        <?php if (!empty($student['Parent_ID'])): ?>
+            <a href="parent_details.php?id=<?php echo urlencode($student['Parent_ID']); ?>" 
                style="color: #007bff; font-weight: bold; text-decoration: none;">
                 <?php echo htmlspecialchars($student['Parent_Name'] ?? 'View Parent Profile'); ?> 
                 <span style="font-size: 0.8em;">&#10148;</span>

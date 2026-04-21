@@ -39,6 +39,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $update_stmt->bind_param("ssssi", $fullname, $username, $gender, $phone, $staff_id);
 
     if ($update_stmt->execute()) {
+        $log_action = "Updated profile for staff: " . $fullname . " (ID: #" . $staff_id . ")";
+        $log_stmt = $conn->prepare("INSERT INTO audit_logs (Staff_ID, Action) VALUES (?, ?)");
+        $log_stmt->bind_param("ss", $_SESSION['full_name'], $log_action);
+        $log_stmt->execute();
         header("Location: staff_details.php?id=$staff_id&msg=updated");
         exit();
     } else {

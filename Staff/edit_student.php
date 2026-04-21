@@ -36,7 +36,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $stmt->bind_param("sss", $level, $m_status, $id);
 
     if ($stmt->execute()) {
-        // Redirect back to details with a success status
+        $log_action = "Updated status/level for student: " . $_POST['stud_name'] . " (ID: #" . $id . ") to Level: " . $level . ", Payment: " . $m_status;
+        $log_stmt = $conn->prepare("INSERT INTO audit_logs (Staff_ID, Action) VALUES (?, ?)");
+        $log_stmt->bind_param("ss", $_SESSION['full_name'], $log_action);
+        $log_stmt->execute();
+
         header("Location: student_details.php?id=$id&status=updated");
         exit();
     } else {
@@ -75,7 +79,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     <div class="details-container">
         <div class="card">
-            <a href="student_details.php?id=<?php echo $student['Stud_ID']; ?>" class="back-button" title="Back">&#8592;</a>
+            <a href="javascript:void(0);" onclick="history.back();" class="back-button" title="Back">&#8592;</a>    
             
             <h2 style="text-align: center; margin-bottom: 30px;">
                 Updating <?php echo htmlspecialchars($student['Name']); ?>
@@ -110,17 +114,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                             </select>
                         </td>
                     </tr>
-
-                    <tr style="background-color: #f0f7ff;">
-                        <th style="color: #007bff;">Monthly Payment</th>
-                        <td>
-                            <select name="m_status" class="admin-select">
-                                <option value="Unpaid" <?php if($student['Monthly_Status'] == 'Unpaid') echo 'selected'; ?>>Unpaid</option>
-                                <option value="Paid" <?php if($student['Monthly_Status'] == 'Paid') echo 'selected'; ?>>Paid</option>
-                            </select>
-                        </td>
-                    </tr>
-
+                    
                     <tr style="border-top: 2px solid #eee;">
                         <th colspan="2" style="padding-top: 20px; font-size: 0.85em; color: #888; font-style: italic;">
                             Note: Emergency contacts and personal details are managed by parents.
@@ -137,10 +131,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 </table>
 
                 <div class="action-bar">
-                    <a href="student_details.php?id=<?php echo $student['Stud_ID']; ?>" class="btn-cancel">
+                    <a href="javascript:void(0);" onclick="history.back();"  class="btn btn-cancel">
                         Cancel
                     </a>
-                    <button type="submit" class="btn-save">
+                    <button type="submit" class="btn btn-save">
                         Save Changes
                     </button>
                 </div>

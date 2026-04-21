@@ -8,6 +8,34 @@ if (!isset($_SESSION['user'])) {
 require '../lang.php';
 include('../db_connect.php');
 
+// --- DELETE LOGIC ---
+if (isset($_GET['delete_id'])) {
+    $delete_id = intval($_GET['delete_id']);
+
+    // 1. Delete bridge table records first
+    $del_coaches = $conn->prepare("DELETE FROM class_coaches WHERE Class_ID = ?");
+    $del_coaches->bind_param("i", $delete_id);
+    $del_coaches->execute();
+
+    $del_enroll = $conn->prepare("DELETE FROM class_enrollment WHERE Class_ID = ?");
+    $del_enroll->bind_param("i", $delete_id);
+    $del_enroll->execute();
+    
+    $del_ann = $conn->prepare("DELETE FROM announcement WHERE Class_ID = ?");
+    $del_ann->bind_param("i", $delete_id);
+    $del_ann->execute();
+
+    // 2. Finally, delete the actual class
+    $stmt_del = $conn->prepare("DELETE FROM class WHERE Class_ID = ?");
+    $stmt_del->bind_param("i", $delete_id);
+
+    if ($stmt_del->execute()) {
+        echo "<script>alert('Class deleted successfully!'); window.location.href='schedule.php';</script>";
+    } else {
+        echo "<script>alert('Error deleting class: " . $conn->error . "');</script>";
+    }
+}
+
 $session_user = $_SESSION['user'];
 $stmt = $conn->prepare("SELECT Staff_ID, Role, Full_name FROM staff WHERE Username = ?");
 $stmt->bind_param("s", $session_user);
@@ -17,7 +45,6 @@ $user_data = $stmt->get_result()->fetch_assoc();
 $user_role = $user_data['Role'];
 $user_id   = $user_data['Staff_ID'];
 
-$days = ['Tuesday', 'Thursday', 'Friday'];
 $month = isset($_GET['month']) ? $_GET['month'] : date('Y-m');
 $start = date('Y-m-01', strtotime($month));
 $end = date('Y-m-t', strtotime($month));
@@ -27,46 +54,23 @@ $today = date('Y-m-d');
 $sql_update = "UPDATE class SET Status='Completed' WHERE Date < '$today' AND Status != 'Canceled'";
 mysqli_query($conn, $sql_update);
 
-// 2. Generate missing classes for the month
-$current = $start;
-while ($current <= $end) {
-    $dayName = date('l', strtotime($current));
-    if (in_array($dayName, $days)) {
-        $check = "SELECT * FROM class WHERE Date='$current'";
-        $checkResult = mysqli_query($conn, $check);
-        
-        if (mysqli_num_rows($checkResult) == 0) {
-            $newStatus = ($current < $today) ? 'Completed' : 'Ongoing';
 
-           // 1. Insert the Class
-                    $sql_insert = "INSERT INTO class (Staff_ID, Class_Name, Date, start_time, end_time, Status)
-               VALUES (1, 'Wushu', '$current', '20:00:00', '22:00:00', '$newStatus')";
-
-                if (mysqli_query($conn, $sql_insert)) {
-                    // 2. Get the ID of the class we just created
-                        $new_class_id = mysqli_insert_id($conn);
-
-                // 3. Automatically enroll ALL students into this specific class ID
-                    $enroll_query = "INSERT INTO class_enrollment (Stud_ID, Class_ID)
-                     SELECT Stud_ID, $new_class_id FROM student";
-    
-                    mysqli_query($conn, $enroll_query);
-                }
-            }
-    }
-    $current = date('Y-m-d', strtotime($current . ' +1 day'));
-}
-
-/** * 3. IMPROVED QUERY: 
- * We use LEFT JOIN to check if an announcement exists for each class.
- * If 'Announcement_ID' is NULL, it means no announcement exists.
+/** * 3. FILTERED QUERY: 
+ * We join 'class' with 'class_coaches' to filter by the logged-in Coach's ID.
+ * We still use LEFT JOIN for announcements to keep that functionality.
  */
 $sql = "SELECT c.*, a.Class_ID as Has_Announcement 
         FROM class c
+        INNER JOIN class_coaches cc ON c.Class_ID = cc.Class_ID
         LEFT JOIN announcement a ON c.Class_ID = a.Class_ID
-        WHERE DATE_FORMAT(c.Date, '%Y-%m') = '$month' 
+        WHERE cc.Staff_ID = ? 
+        AND DATE_FORMAT(c.Date, '%Y-%m') = ? 
         ORDER BY c.Date ASC, c.start_time ASC";
-$result = mysqli_query($conn, $sql);
+
+$stmt_list = $conn->prepare($sql);
+$stmt_list->bind_param("is", $user_id, $month);
+$stmt_list->execute();
+$result = $stmt_list->get_result();
 ?>
 
 <!DOCTYPE html>
@@ -79,7 +83,7 @@ $result = mysqli_query($conn, $sql);
 </head>
 
 <body>
-    <?php include 'sidebar.php'; ?>
+    <?php require 'sidebar.php';?>
 
     <div class="header">
         <div class="header-left">
@@ -115,80 +119,72 @@ $result = mysqli_query($conn, $sql);
     </form>
 
     <table>
-        <thead>
-            <tr>
-                <th><?php echo $text['date']; ?></th>
-                <th><?php echo $text['cname']; ?></th>
-                <th><?php echo $text['status']; ?></th>
-                <th><?php echo $text['attendance']; ?></th>
-                <th><?php echo $text['makeann']; ?></th>
-            </tr>
-        </thead>
-        <tbody>
-            <?php while($row = mysqli_fetch_assoc($result)): 
-                $statusClass = 'status-' . strtolower($row['Status']);
-            ?>
-            <tr>
-                <td style="line-height: 1.4;">
-                    <div style="font-weight: bold;"><?php echo $row['Date']; ?></div>
-                    <div style="font-size: 0.85em; color: #555;">
-                        <?php 
-                            $start_t = date("h:i A", strtotime($row['start_time']));
-                            $end_t = date("h:i A", strtotime($row['end_time']));
-                            echo $start_t . " - " . $end_t; 
-                        ?>
-                    </div>
-                </td>
-                
-                <td>
-                    <?php if ($row['Status'] !== 'Completed'): ?>
-                        <a href="class_details.php?id=<?php echo $row['Class_ID']; ?>" class="class-link" style="text-decoration: none;">
+    <thead>
+        <tr>
+            <th><?php echo $text['date']; ?></th>
+            <th><?php echo $text['cname']; ?></th>
+            <th><?php echo $text['status']; ?></th>
+            <th><?php echo $text['attendance']; ?></th> 
+        </tr>
+    </thead>
+    <tbody>
+        <?php while($row = mysqli_fetch_assoc($result)): 
+            $statusClass = 'status-' . strtolower($row['Status']);
+            $levelClass = 'level-' . strtolower($row['Level']);
+            
+            $classDate = new DateTime($row['Date']);
+            $todayDate = new DateTime(date('Y-m-d'));
+            $interval = $todayDate->diff($classDate);
+            $isLocked = ($interval->invert == 1 && $interval->days > 7 && $user_role !== 'Admin');
+        ?>
+        <tr>
+            <td style="line-height: 1.4;">
+                <div style="font-weight: bold;"><?php echo date('d M Y', strtotime($row['Date'])); ?></div>
+                <div style="font-size: 0.85em; color: #555;">
+                    <?php echo date("h:i A", strtotime($row['start_time'])) . " - " . date("h:i A", strtotime($row['end_time'])); ?>
+                </div>
+            </td>
+            
+            <td>
+                <div style="margin-bottom: 8px;">
+                    <?php if (!$isLocked): ?>
+                        <a href="class_details.php?id=<?php echo $row['Class_ID']; ?>" style="text-decoration: none; font-weight: bold; color: #000;">
                             <?php echo htmlspecialchars($row['Class_Name']); ?>
                         </a>
                     <?php else: ?>
-                        <span><?php echo htmlspecialchars($row['Class_Name']); ?></span>
+                        <span style="font-weight: bold; color: #555;"><?php echo htmlspecialchars($row['Class_Name']); ?></span>
                     <?php endif; ?>
-                </td>
-                
-                <td>
-                    <span class="status-pill <?php echo $statusClass; ?>">
-                        <?php echo $text[strtolower($row['Status'])] ?? $row['Status']; ?>
-                    </span>
-                </td>
+                </div>
+                <span class="status-pill <?php echo $levelClass; ?>" style="font-size: 0.7em; padding: 2px 8px;">
+                    <?php echo $row['Level']; ?>
+                </span>
+            </td>
 
-                <td>
-    <?php 
-    // Calculate if the class date is older than 7 days from today
-    $classDate = new DateTime($row['Date']);
-    $todayDate = new DateTime(date('Y-m-d'));
-    $interval = $todayDate->diff($classDate);
-    $isPastOneWeek = ($interval->invert == 1 && $interval->days > 7);
-
-    // Only show "Mark Attendance" if User is Admin OR Class is within 7 days
-    if ($user_role === 'Admin' || !$isPastOneWeek): 
-    ?>
-        <a href="mark_attendance.php?id=<?php echo $row['Class_ID']; ?>" class="btn-action btn-attendance">
-            <?php echo $text['attendance']; ?>
-        </a>
-    <?php else: ?>
-        <span style="color: #999; font-size: 0.85em;">
-            <i><?php echo $text['locked'] ?? 'Attendance Locked'; ?></i>
-        </span>
-    <?php endif; ?>
-</td>
-
-<td>
-    <a href="make_announcement.php?id=<?php echo $row['Class_ID']; ?>" class="btn-action btn-announcement">
-        <?php echo ($row['Has_Announcement']) ? $text['editann'] : $text['makeann']; ?>
-    </a>
-</td>
-            </tr>
-            <?php endwhile; ?>
-        </tbody>
-    </table>
+            <td>
+                <span class="status-pill <?php echo $statusClass; ?>">
+                    <?php echo $text[strtolower($row['Status'])] ?? $row['Status']; ?>
+                </span>
+            </td>
+            <td>
+                <?php if (!$isLocked): ?>
+                    <a href="mark_attendance.php?id=<?php echo $row['Class_ID']; ?>" class="btn-action btn-attendance">
+                        <?php echo $text['attendance']; ?>
+                    </a>
+                <?php else: ?>
+                    <span style="color: #999; font-size: 0.85em;"><i>Locked</i></span>
+                <?php endif; ?>
+            </td>
+        </tr>
+        <?php endwhile; ?>
+    </tbody>
+</table>
 
     <script>
-    function changeLang(lang) { window.location.href = 'schedule.php?lang=' + lang; }
+    function changeLang(lang) { 
+        const urlParams = new URLSearchParams(window.location.search);
+        urlParams.set('lang', lang);
+        window.location.search = urlParams.toString();
+    }
     </script>
 </body>
 </html>

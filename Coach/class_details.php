@@ -19,7 +19,8 @@ $user_id   = $user_data['Staff_ID'];
 
 $class_id = isset($_GET['id']) ? intval($_GET['id']) : 0;
 
-$query = "SELECT c.Class_ID, c.class_name, c.class_details, c.Date, c.start_time, c.end_time, c.Status, s.Full_name 
+// Optimized Query to get class details
+$query = "SELECT c.*, s.Full_name as Creator_Name 
           FROM class c 
           LEFT JOIN staff s ON c.Staff_ID = s.Staff_ID 
           WHERE c.Class_ID = ?";
@@ -32,14 +33,49 @@ $class = $stmt->get_result()->fetch_assoc();
 if (!$class) {
     die("Error: Class not found.");
 }
+
+// 1. Fetch assigned coaches names for display
+$coach_query = "SELECT s.Full_name FROM staff s 
+                JOIN class_coaches cc ON s.Staff_ID = cc.Staff_ID 
+                WHERE cc.Class_ID = ?";
+$stmt_c = $conn->prepare($coach_query);
+$stmt_c->bind_param("i", $class_id);
+$stmt_c->execute();
+$coaches_res = $stmt_c->get_result();
+$coach_list = [];
+while($c = $coaches_res->fetch_assoc()) { $coach_list[] = $c['Full_name']; }
+
+// 2. Fetch Enrolled Students
+$student_query = "SELECT s.Stud_ID, s.Name, ce.Enrollment_Date 
+                  FROM student s 
+                  JOIN class_enrollment ce ON s.Stud_ID = ce.Stud_ID 
+                  WHERE ce.Class_ID = ? 
+                  ORDER BY s.Name ASC";
+$stmt_s = $conn->prepare($student_query);
+$stmt_s->bind_param("i", $class_id);
+$stmt_s->execute();
+$students_res = $stmt_s->get_result();
+
+// Check for announcement
+$ann_stmt = $conn->prepare("SELECT 1 FROM announcement WHERE Class_ID = ? LIMIT 1");
+$ann_stmt->bind_param("i", $class_id);
+$ann_stmt->execute();
+$has_announcement = $ann_stmt->get_result()->num_rows > 0;
 ?>
 
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Edit Class</title>
+    <title>View Class Details</title>
     <link rel="stylesheet" href="../main.css">
     <link rel="stylesheet" href="staff.css">
+    <style>
+        .view-data { font-weight: bold; color: #333; }
+        .student-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        .student-table th, .student-table td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+        .student-table th { background-color: #f4f4f4; }
+        .section-title { margin-top: 30px; border-bottom: 2px solid #c85a5a; padding-bottom: 5px; color: #c85a5a; }
+    </style>
 </head>
 <body>
 
@@ -48,87 +84,106 @@ if (!$class) {
 <div class="header">
     <div class="header-left">
         <button class="open-btn" onclick="w3_open()">☰</button>
-        <h1>Edit Class Info</h1>
+        <h1>Class Information</h1>
     </div>
     <div class="header-right">
+        <select name="lang" id="lang" onchange="changeLang(this.value)">
+            <option value="en" <?php if($lang=='en') echo 'selected'; ?>>EN</option>
+            <option value="ms" <?php if($lang=='ms') echo 'selected'; ?>>BM</option>
+            <option value="cn" <?php if($lang=='cn') echo 'selected'; ?>>中文</option>
+        </select>
         <a href="../logout.php"><?php echo $text['logout']; ?></a>
     </div>
 </div>
 
 <div class="details-container">
-    <div class="card" style="position: relative; padding-top: 20px;"> <a href="schedule.php?lang=<?php echo $lang; ?>" class="back-button" 
-           style="position: absolute; top: 20px; left: 20px; text-decoration: none; font-size: 24px; color: #333;">
-           &#8592;
-        </a>
+    <div class="card"> 
+        <a href="schedule.php" class="back-button">&#8592;</a>
         
         <h2 style="text-align: center; margin-top: 0;"><?php echo $text['cdetails']; ?></h2>
-        
-        <form action="update_classinfo.php" method="POST">
-        
-        <form action="update_classinfo.php" method="POST">
-            <input type="hidden" name="class_id" value="<?php echo $class['Class_ID']; ?>">
 
-            <table class="details-table">
-                <tr>
-                    <th><?php echo $text['cname']; ?></th>
-                    <td><input type="text" name="class_name" value="<?php echo htmlspecialchars($class['class_name']); ?>"></td>
-                </tr>
-                <tr>
-                    <th><?php echo $text['c_details_label']; ?></th>
-                    <td><textarea name="class_details"><?php echo htmlspecialchars($class['class_details']); ?></textarea></td>
-                </tr>
-                <tr>
-                    <th><?php echo $text['instructor']; ?></th>
-                    <td><?php echo $class['Full_name']; ?></td>
-                </tr>
-                <tr>
-                    <th><?php echo $text['date']; ?></th>
-                    <td><input type="date" name="date" value="<?php echo $class['Date']; ?>"></td>
-                </tr>
-                <tr>
-                    <th><?php echo $text['time'] ?? 'Time Slot'; ?></th>
-                    <td>
-                        <div style="display: flex; gap: 5px; align-items: center;">
-                            <input type="time" name="start_time" value="<?php echo $class['start_time']; ?>">
-                            <span>to</span>
-                            <input type="time" name="end_time" value="<?php echo $class['end_time']; ?>">
-                        </div>
-                    </td>
-                </tr>
-                <tr>
-                    <th><?php echo $text['status']; ?></th>
-                    <td>
-                        <select name="status">
-                            <option value="Ongoing" <?php if($class['Status']=='Ongoing') echo 'selected'; ?>><?php echo $text['ongoing']; ?></option>
-                            <option value="Completed" <?php if($class['Status']=='Completed') echo 'selected'; ?>><?php echo $text['completed']; ?></option>
-                            <option value="Canceled" <?php if($class['Status']=='Canceled') echo 'selected'; ?>><?php echo $text['canceled']; ?></option>
-                        </select>
-                    </td>
-                </tr>
+        <table class="details-table">
+            <tr>
+                <th><?php echo $text['cname']; ?></th>
+                <td class="view-data"><?php echo htmlspecialchars($class['Class_Name']); ?></td>
+            </tr>
+            <tr>
+                <th><?php echo $text['c_details_label']; ?></th>
+                <td><?php echo nl2br(htmlspecialchars($class['Class_Details'])); ?></td>
+            </tr>
+            <tr>
+                <th><?php echo $text['instructor']; ?></th>
+                <td class="view-data"><?php echo implode(", ", $coach_list); ?></td>
+            </tr>
+            <tr>
+                <th>Level</th>
+                <td><span class="status-pill level-<?php echo strtolower($class['Level']); ?>"><?php echo $class['Level']; ?></span></td>
+            </tr>
+            <tr>
+                <th><?php echo $text['date']; ?></th>
+                <td class="view-data"><?php echo date('d M Y', strtotime($class['Date'])); ?></td>
+            </tr>
+            <tr>
+                <th>Time Slot</th>
+                <td class="view-data">
+                    <?php echo date("h:i A", strtotime($class['start_time'])) . " to " . date("h:i A", strtotime($class['end_time'])); ?>
+                </td>
+            </tr>
+            <tr>
+                <th><?php echo $text['status']; ?></th>
+                <td><span class="status-pill status-<?php echo strtolower($class['Status']); ?>"><?php echo $class['Status']; ?></span></td>
+            </tr>
+        </table>
+
+        <h3 class="section-title">Students Attending</h3>
+            <table class="student-table">
+                <thead>
+                    <tr>
+                        <th style="width: 50px;">No.</th> <th>Student Name</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php if ($students_res->num_rows > 0): ?>
+                        <?php 
+                        $i = 1; // Initialize the counter 
+                        while($stu = $students_res->fetch_assoc()): 
+                        ?>
+                            <tr>
+                                <td>#<?php echo $i++; ?>.</td> <td><?php echo htmlspecialchars($stu['Name']); ?></td>
+                            </tr>
+                        <?php endwhile; ?>
+                    <?php else: ?>
+                        <tr>
+                            <td colspan="2" style="text-align: center; color: #999;">No students enrolled yet.</td>
+                        </tr>
+                    <?php endif; ?>
+                </tbody>
             </table>
 
-            <div class="action-bar">
-                <a href="schedule.php" class="btn btn-back"><?php echo $text['back']; ?></a>
-                <button type="submit" class="btn btn-save"><?php echo $text['save']; ?></button>
-                
-                <?php if (isset($_GET['id'])): ?>
-                    <button type="button" onclick="confirmDelete(<?php echo $_GET['id']; ?>)" class="btn delete-btn" style="border: none; cursor: pointer;  background-color: #dc3545; color: white; border-radius: 4px;">
-                        <?php echo $text['delete'] ?? 'Delete'; ?>
-                    </button>
-                <?php endif; ?>
-            </div>
-        </form>
+        <div class="action-bar" style="margin-top: 30px;">
+            <a href="schedule.php" class="btn btn-back"><?php echo $text['back']; ?></a>
+            
+            <?php if ($user_role === 'Admin'): ?>
+                <a href="edit_classinfo.php?id=<?php echo $class_id; ?>" class="btn btn-edit" style="background-color: #ffc107; color: black; padding: 10px 15px; border-radius: 4px; text-decoration: none; font-weight: bold;">
+                    Edit Class
+                </a>
+            <?php endif; ?>
+
+            <a href="make_announcement.php?id=<?php echo $class_id; ?>" class="btn-action btn-announcement" style="text-decoration: none; background-color: #007bff; color: white; padding: 10px 15px; border-radius: 4px; font-weight: bold;">
+                <?php echo ($has_announcement) ? "View Announcement" : "Make Announcement"; ?>
+            </a>
+        </div>
     </div>
 </div>
 
 <script>
-function confirmDelete(id) {
-    if (confirm("Are you sure you want to delete this class?")) {
-        window.location.href = "schedule.php?delete_id=" + id;
+    function changeLang(lang) { 
+        const urlParams = new URLSearchParams(window.location.search);
+        urlParams.set('lang', lang);
+        window.location.search = urlParams.toString();
     }
-}
-function w3_open() { document.getElementById("mySidebar").classList.add("active"); }
-function w3_close() { document.getElementById("mySidebar").classList.remove("active"); }
+    function w3_open() { document.getElementById("mySidebar").classList.add("active"); }
+    function w3_close() { document.getElementById("mySidebar").classList.remove("active"); }
 </script>
 </body>
 </html>
