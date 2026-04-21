@@ -63,7 +63,7 @@ $children_result = $stmt_children->get_result();
     </div>
 
     <div class="details-container">
-        <div class="card">
+        
             <a href="parentlist.php" class="back-button" title="Back">&#8592;</a>
             
             
@@ -130,7 +130,6 @@ $children_result = $stmt_children->get_result();
 
 </table>
 
-        </div>
     </div>
 
     <script>

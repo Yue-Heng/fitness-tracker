@@ -19,7 +19,7 @@ $user_id   = $user_data['Staff_ID'];
 
 $class_id = isset($_GET['id']) ? intval($_GET['id']) : 0;
 
-$query = "SELECT c.Class_ID, c.class_name, c.class_details, c.Date, c.start_time, c.end_time, c.Status, s.Full_name 
+$query = "SELECT c.Class_ID, c.class_name, c.class_details, c.Date, c.start_time, c.end_time, c.Status, c.Level, s.Full_name 
           FROM class c 
           LEFT JOIN staff s ON c.Staff_ID = s.Staff_ID 
           WHERE c.Class_ID = ?";
@@ -112,6 +112,15 @@ $has_announcement = $ann_stmt->get_result()->num_rows > 0;
                         <small style="color: #666;">Update coaches for this class.</small>
                     </td>
                 </tr>
+                <tr>
+                <th>Level</th>
+                <td>
+                    <select name="level" required>
+                        <option value="Beginner" <?php if($class['Level'] == 'Beginner') echo 'selected'; ?>>Beginner</option>
+                        <option value="Advanced" <?php if($class['Level'] == 'Advanced') echo 'selected'; ?>>Advanced</option>
+                    </select>
+                </td>
+            </tr>
                 <tr>
                     <th><?php echo $text['date']; ?></th>
                     <td><input type="date" name="date" value="<?php echo $class['Date']; ?>"></td>

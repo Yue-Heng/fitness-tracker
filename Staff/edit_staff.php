@@ -78,6 +78,13 @@ if (!$row) {
         <h1><?php echo $text['edit_profile']; ?></h1> 
     </div>
     <div class="header-right">
+        <div class="dropdown-wrapper">
+                <select name="lang" id="lang" onchange="changeLang(this.value)">
+                    <option value="en" <?php if($lang=='en') echo 'selected'; ?>>EN</option>
+                    <option value="ms" <?php if($lang=='ms') echo 'selected'; ?>>BM</option>
+                    <option value="cn" <?php if($lang=='cn') echo 'selected'; ?>>中文</option>
+                </select>
+            </div>
         <a href="../logout.php"><?php echo $text['logout']; ?></a>
     </div>
 </div>
@@ -122,6 +129,9 @@ if (!$row) {
 </div>
 
 <script>
+     function changeLang(lang) { 
+        window.location.href = 'edit_staff.php?id=<?php echo urlencode($staff_id); ?>&lang=' + lang; 
+    }
 function w3_open() { document.getElementById("mySidebar").classList.add("active"); }
 function w3_close() { document.getElementById("mySidebar").classList.remove("active"); }
 </script>

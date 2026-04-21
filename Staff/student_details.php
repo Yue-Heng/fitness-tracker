@@ -181,7 +181,7 @@ if (!$student) {
             </button>
             
             <a href="edit_student.php?id=<?php echo $student['Stud_ID']; ?>" class="btn btn-save" style="text-decoration: none; padding: 10px 15px; border-radius: 4px; display: inline-block;">
-                <?php echo $text['edit_info'] ?? 'Edit Info'; ?>v
+                <?php echo $text['edit_info'] ?? 'Edit Info'; ?>
             </a>
         </div>
     </div>

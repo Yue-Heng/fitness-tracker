@@ -1,47 +1,37 @@
 <?php
 include('../db_connect.php');
 
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $id = $_POST['class_id'];
-    $name = $_POST['class_name'];
-    $details = $_POST['class_details'];
-    $level = $_POST['level']; // New
-    $capacity = $_POST['capacity']; // New
+if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+    $class_id = intval($_POST['class_id']);
+    $class_name = $_POST['class_name'];
+    $class_details = $_POST['class_details'];
     $date = $_POST['date'];
-    $stime = $_POST['start_time'];
-    $etime = $_POST['end_time'];
+    $start_time = $_POST['start_time'];
+    $end_time = $_POST['end_time'];
     $status = $_POST['status'];
+    $level = $_POST['level']; 
+
+    // Update the main class table
+    $stmt = $conn->prepare("UPDATE class SET class_name=?, class_details=?, Date=?, start_time=?, end_time=?, Status=?, Level=? WHERE Class_ID=?");
+    $stmt->bind_param("sssssssi", $class_name, $class_details, $date, $start_time, $end_time, $status, $level, $class_id);
     
-    // Array of coach IDs from checkboxes
-    $selected_coaches = isset($_POST['instructor_ids']) ? $_POST['instructor_ids'] : [];
-
-    // 1. Update the 'class' table including Level and Capacity
-    $sql = "UPDATE class SET class_name=?, class_details=?, Level=?, Capacity=?, Date=?, start_time=?, end_time=?, Status=? WHERE Class_ID=?";
-    $stmt = $conn->prepare($sql);
-    $stmt->bind_param("sssissssi", $name, $details, $level, $capacity, $date, $stime, $etime, $status, $id);
-
     if ($stmt->execute()) {
-        
-        // 2. Update Coaches in the bridge table
-        // First, remove old assignments for this class
-        $delete_coaches = $conn->prepare("DELETE FROM class_coaches WHERE Class_ID = ?");
-        $delete_coaches->bind_param("i", $id);
-        $delete_coaches->execute();
+        // --- Logic for updating coaches (class_coaches table) ---
+        // 1. Delete old assignments
+        $del = $conn->prepare("DELETE FROM class_coaches WHERE Class_ID = ?");
+        $del->bind_param("i", $class_id);
+        $del->execute();
 
-        // Second, insert the new selection
-        if (!empty($selected_coaches)) {
-            $bridge_sql = "INSERT INTO class_coaches (Class_ID, Staff_ID) VALUES (?, ?)";
-            $bridge_stmt = $conn->prepare($bridge_sql);
-            foreach ($selected_coaches as $coach_id) {
-                $bridge_stmt->bind_param("ii", $id, $coach_id);
-                $bridge_stmt->execute();
+        // 2. Insert new assignments
+        if (!empty($_POST['instructor_ids'])) {
+            foreach ($_POST['instructor_ids'] as $coach_id) {
+                $ins = $conn->prepare("INSERT INTO class_coaches (Class_ID, Staff_ID) VALUES (?, ?)");
+                $ins->bind_param("ii", $class_id, $coach_id);
+                $ins->execute();
             }
         }
 
-        echo "<script>
-                alert('Class and coach assignments updated successfully!');
-                window.location.href='schedule.php';
-              </script>";
+        echo "<script>alert('Update successful'); window.location.href='schedule.php';</script>";
     } else {
         echo "Error updating record: " . $conn->error;
     }

@@ -12,18 +12,15 @@ include('../db_connect.php');
 if (isset($_GET['delete_id'])) {
     $delete_id = intval($_GET['delete_id']);
 
-    // 1. Delete bridge table records first (to avoid Foreign Key errors)
-    // Delete Coach Assignments
+    // 1. Delete bridge table records first
     $del_coaches = $conn->prepare("DELETE FROM class_coaches WHERE Class_ID = ?");
     $del_coaches->bind_param("i", $delete_id);
     $del_coaches->execute();
 
-    // Delete Student Enrollments
     $del_enroll = $conn->prepare("DELETE FROM class_enrollment WHERE Class_ID = ?");
     $del_enroll->bind_param("i", $delete_id);
     $del_enroll->execute();
     
-    // Delete associated Announcements (optional, but recommended)
     $del_ann = $conn->prepare("DELETE FROM announcement WHERE Class_ID = ?");
     $del_ann->bind_param("i", $delete_id);
     $del_ann->execute();
@@ -48,16 +45,7 @@ $user_data = $stmt->get_result()->fetch_assoc();
 $user_role = $user_data['Role'];
 $user_id   = $user_data['Staff_ID'];
 
-// Date handling
 $month = isset($_GET['month']) ? $_GET['month'] : date('Y-m');
-// Updated query to fetch Coach Names and Level
-$sql = "SELECT c.*, GROUP_CONCAT(s.Full_name SEPARATOR ', ') as Coaches
-            FROM class c
-            LEFT JOIN class_coaches cc ON c.Class_ID = cc.Class_ID
-            LEFT JOIN staff s ON cc.Staff_ID = s.Staff_ID
-            GROUP BY c.Class_ID
-            ORDER BY c.Date ASC, c.start_time ASC";
-$result = mysqli_query($conn, $sql);
 $start = date('Y-m-01', strtotime($month));
 $end = date('Y-m-t', strtotime($month));
 $today = date('Y-m-d');
@@ -67,9 +55,6 @@ $sql_update = "UPDATE class SET Status='Completed' WHERE Date < '$today' AND Sta
 mysqli_query($conn, $sql_update);
 
 // 2. Generate missing classes for the month based on Wushu rules
-$current = $start;
-
-// First, fetch all active Coach IDs into an array once
 $coach_query = "SELECT Staff_ID FROM staff WHERE Role = 'Coach'";
 $coach_res = mysqli_query($conn, $coach_query);
 $all_coach_ids = [];
@@ -77,9 +62,9 @@ while($c_row = mysqli_fetch_assoc($coach_res)) {
     $all_coach_ids[] = $c_row['Staff_ID'];
 }
 
+$current = $start;
 while ($current <= $end) {
     $dayName = date('l', strtotime($current));
-    
     $levels_to_create = [];
     if (in_array($dayName, ['Tuesday', 'Friday'])) {
         $levels_to_create = ['Beginner', 'Advanced'];
@@ -93,45 +78,30 @@ while ($current <= $end) {
         
         if (mysqli_num_rows($checkResult) == 0) {
             $newStatus = ($current < $today) ? 'Completed' : 'Ongoing';
-            $className = "Wushu (" . $lvl . ")";
-
+            $className = "Wushu";
             $sql_insert = "INSERT INTO class (Class_Name, Level, Date, start_time, end_time, Status, Capacity)
                            VALUES ('$className', '$lvl', '$current', '20:00:00', '22:00:00', '$newStatus', 20)";
 
             if (mysqli_query($conn, $sql_insert)) {
                 $new_class_id = mysqli_insert_id($conn);
-
-                // --- RANDOM COACH ASSIGNMENT ---
                 if (!empty($all_coach_ids)) {
-                    // Pick a random number of coaches (e.g., between 1 and 2)
-                    // but not exceeding the total number of coaches available
                     $max_to_assign = min(count($all_coach_ids), 2); 
                     $num_coaches = rand(1, $max_to_assign);
-                    
-                    // Shuffle the array and pick the first N coaches
                     $temp_coaches = $all_coach_ids;
                     shuffle($temp_coaches);
                     $assigned_coaches = array_slice($temp_coaches, 0, $num_coaches);
-
                     foreach ($assigned_coaches as $coach_id) {
-                        $coach_sql = "INSERT INTO class_coaches (Class_ID, Staff_ID) VALUES ($new_class_id, $coach_id)";
-                        mysqli_query($conn, $coach_sql);
+                        mysqli_query($conn, "INSERT INTO class_coaches (Class_ID, Staff_ID) VALUES ($new_class_id, $coach_id)");
                     }
                 }
-                // -------------------------------
-
-                // Auto-enroll students
-                $enroll_query = "INSERT INTO class_enrollment (Stud_ID, Class_ID)
-                                 SELECT Stud_ID, $new_class_id FROM student WHERE Level = '$lvl'";
-                mysqli_query($conn, $enroll_query);
+                mysqli_query($conn, "INSERT INTO class_enrollment (Stud_ID, Class_ID) SELECT Stud_ID, $new_class_id FROM student WHERE Level = '$lvl'");
             }
         }
     }
     $current = date('Y-m-d', strtotime($current . ' +1 day'));
 }
 
-// 3. Fetch classes with Announcement status
-// 3. Fetch classes with BOTH Coach names and Announcement status
+// 3. Fetch all classes for the view
 $sql = "SELECT c.*, 
                GROUP_CONCAT(s.Full_name SEPARATOR ', ') as Coaches,
                a.Class_ID as Has_Announcement 
@@ -197,14 +167,15 @@ $result = mysqli_query($conn, $sql);
             <th><?php echo $text['date']; ?></th>
             <th><?php echo $text['cname']; ?></th>
             <th><?php echo $text['status']; ?></th>
-            <th><?php echo $text['coaches'] ?? 'Coaches'; ?></th> <th><?php echo $text['attendance']; ?></th> </tr>
+            <th><?php echo $text['coaches'] ?? 'Coaches'; ?></th> 
+            <th><?php echo $text['attendance']; ?></th> 
+        </tr>
     </thead>
     <tbody>
         <?php while($row = mysqli_fetch_assoc($result)): 
-            $levelColor = ($row['Level'] == 'Advanced') ? '#dc3545' : '#28a745';
             $statusClass = 'status-' . strtolower($row['Status']);
+            $levelClass = 'level-' . strtolower($row['Level']);
             
-            // Logic for the 7-day Lock
             $classDate = new DateTime($row['Date']);
             $todayDate = new DateTime(date('Y-m-d'));
             $interval = $todayDate->diff($classDate);
@@ -219,16 +190,16 @@ $result = mysqli_query($conn, $sql);
             </td>
             
             <td>
-                <div style="margin-bottom: 5px;">
+                <div style="margin-bottom: 8px;">
                     <?php if (!$isLocked): ?>
-                        <a href="class_details.php?id=<?php echo $row['Class_ID']; ?>" style="text-decoration: none; font-weight: bold; color: #007bff;">
+                        <a href="class_details.php?id=<?php echo $row['Class_ID']; ?>" style="text-decoration: none; font-weight: bold; color: #000;">
                             <?php echo htmlspecialchars($row['Class_Name']); ?>
                         </a>
                     <?php else: ?>
                         <span style="font-weight: bold; color: #555;"><?php echo htmlspecialchars($row['Class_Name']); ?></span>
                     <?php endif; ?>
                 </div>
-                <span style="background-color: <?php echo $levelColor; ?>; color: white; padding: 2px 8px; border-radius: 10px; font-size: 0.7em; text-transform: uppercase; font-weight: bold;">
+                <span class="status-pill <?php echo $levelClass; ?>" style="font-size: 0.7em; padding: 2px 8px;">
                     <?php echo $row['Level']; ?>
                 </span>
             </td>
@@ -254,7 +225,7 @@ $result = mysqli_query($conn, $sql);
 
             <td>
                 <?php if (!$isLocked): ?>
-                    <a href="mark_attendance.php?id=<?php echo $row['Class_ID']; ?>" class="btn-action btn-attendance" style="background: #28a745; color: white; padding: 6px 12px; border-radius: 4px; text-decoration: none; font-size: 0.85em; display: inline-block;">
+                    <a href="mark_attendance.php?id=<?php echo $row['Class_ID']; ?>" class="btn-action btn-attendance">
                         <?php echo $text['attendance']; ?>
                     </a>
                 <?php else: ?>

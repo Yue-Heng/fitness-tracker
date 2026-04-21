@@ -62,6 +62,13 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             <h1>Admin: Manage Status</h1>
         </div>
         <div class="header-right">
+            <div class="dropdown-wrapper">
+                <select name="lang" id="lang" onchange="changeLang(this.value)">
+                    <option value="en" <?php if($lang=='en') echo 'selected'; ?>>EN</option>
+                    <option value="ms" <?php if($lang=='ms') echo 'selected'; ?>>BM</option>
+                    <option value="cn" <?php if($lang=='cn') echo 'selected'; ?>>中文</option>
+                </select>
+            </div>
             <a href="../logout.php"><?php echo $text['logout']; ?></a>
         </div>
     </div>
@@ -142,6 +149,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     </div>
 
     <script>
+        function changeLang(lang) { 
+        window.location.href = 'edit_student.php?id=<?php echo urlencode($stud_id); ?>&lang=' + lang; 
+    }
         function w3_open() { document.getElementById("mySidebar").classList.add("active"); }
         function w3_close() { document.getElementById("mySidebar").classList.remove("active"); }
     </script>

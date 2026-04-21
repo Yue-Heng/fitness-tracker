@@ -22,14 +22,14 @@ if (!$user_data) {
 $user_id = $user_data['Parent_ID'] ?? 0; 
 
 // 1. Count Total Registered Children
-$stmt_child = $conn->prepare("SELECT COUNT(*) as total FROM student WHERE User_ID = ?");
+$stmt_child = $conn->prepare("SELECT COUNT(*) as total FROM student WHERE Parent_ID = ?");
 $stmt_child->bind_param("i", $user_id);
 $stmt_child->execute();
 $total_children = $stmt_child->get_result()->fetch_assoc()['total'];
 
 // 2. Attendance Stats
 $stmt_att = $conn->prepare("SELECT (SUM(CASE WHEN Status = 'Present' THEN 1 ELSE 0 END) / COUNT(*)) * 100 as avg_attendance 
-                            FROM attendance a JOIN student s ON a.Stud_ID = s.Stud_ID WHERE s.User_ID = ?");
+                            FROM attendance a JOIN student s ON a.Stud_ID = s.Stud_ID WHERE s.Parent_ID = ?");
 $stmt_att->bind_param("i", $user_id);
 $stmt_att->execute();
 $attendance_res = $stmt_att->get_result()->fetch_assoc();
@@ -39,7 +39,7 @@ $attendance_pct = ($attendance_res['avg_attendance']) ? round($attendance_res['a
 $stmt_class = $conn->prepare("SELECT MIN(c.Date) as next_date FROM class c 
                               JOIN class_enrollment ce ON c.Class_ID = ce.Class_ID 
                               JOIN student s ON ce.Stud_ID = s.Stud_ID 
-                              WHERE s.User_ID = ? AND c.Date >= CURDATE()");
+                              WHERE s.Parent_ID = ? AND c.Date >= CURDATE()");
 $stmt_class->bind_param("i", $user_id);
 $stmt_class->execute();
 $next_class_date = $stmt_class->get_result()->fetch_assoc()['next_date'] ?? null;

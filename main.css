@@ -29,6 +29,12 @@
     gap: 10px;
 }
 
+.header h1 {
+    font-size: 22px;
+    margin: 0;
+    font-weight: 600;
+}
+
 .dropdown-wrapper {
     position: relative;
     display: inline-block;
@@ -305,46 +311,4 @@ body{
     }
 
     /* Updated Table Styles */
-    table { 
-        width: 90%; 
-        margin: 20px auto; 
-        border-collapse: collapse; 
-        border: 2px solid #000; /* Outer border of the table */
-    }
-
-    table a{
-        color: #000;
-    }
-    
-    th, td { 
-        border: 1px solid #000; /* Inner grid lines */
-        padding: 12px; 
-        text-align: left; 
-    }
-    
-    th, td{ 
-        background-color: #f4f4f4; 
-    }
-
-    .controls-container { 
-        width: 90%; 
-        margin: 0 auto; 
-        display: flex; 
-        justify-content: space-between; 
-        align-items: center; 
-    }
-
-    .limit-selector { 
-        padding: 5px; 
-        border-radius: 4px; 
-        margin: 0 5px; 
-        border: 1px solid #000; /* Optional: adds black border to the dropdown too */
-    }
-
-.action-bar {
-    display: flex;
-    justify-content: flex-end; 
-    gap: 10px; 
-    margin-top: 20px;
-    padding-right: 80px;
-}
+  
