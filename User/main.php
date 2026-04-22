@@ -98,15 +98,17 @@ header("Cache-Control: no-cache, no-store, must-revalidate");
         <span style="font-size: 1.2rem; font-weight: bold; margin-left: 15px;"><?php echo $text['home']; ?></span> 
     </div>
 
-    <div class="header-right" style="display: flex; align-items: center; gap: 20px;">
-        <select name="lang" id="lang" onchange="changeLang(this.value)" style="padding: 5px; border-radius: 5px;">
-            <option value="en" <?php if($lang=='en') echo 'selected'; ?>>EN</option>
-            <option value="ms" <?php if($lang=='ms') echo 'selected'; ?>>BM</option>
-            <option value="cn" <?php if($lang=='cn') echo 'selected'; ?>>中文</option>
-        </select>
-        <a href="../logout.php" class="logout-link"><?php echo $text['logout']; ?></a>
+    <div class="header-right">
+            <div class="dropdown-wrapper">
+                <select name="lang" id="lang" onchange="changeLang(this.value)">
+                    <option value="en" <?php if($lang=='en') echo 'selected'; ?>>EN</option>
+                    <option value="ms" <?php if($lang=='ms') echo 'selected'; ?>>BM</option>
+                    <option value="cn" <?php if($lang=='cn') echo 'selected'; ?>>中文</option>
+                </select>
+            </div>
+            <a href="../logout.php"><?php echo $text['logout']; ?></a>
+        </div>
     </div>
-</div>
 
 <div class="content-container">
     <div class="welcome-banner">

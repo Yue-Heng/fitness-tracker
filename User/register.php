@@ -8,6 +8,7 @@ if (!isset($_SESSION['user_id'])) {
     header("Location: login.php");
     exit();
 }
+$user_id = $_SESSION['user_id'];
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $parent_id       = $_SESSION['user_id'];
@@ -121,20 +122,7 @@ $class_list = $conn->query("SELECT Class_ID, Class_Name FROM class WHERE Status 
             <textarea name="hstatus" rows="2" placeholder="Allergies, medical conditions..."></textarea>
         </div>
 
-        <div class="section-title">Step 2: Class Selection</div>
-        <div class="form-group">
-            <label>Which class is the child joining?</label>
-            <select name="class_id" required>
-                <option value="" disabled selected>-- Select Class --</option>
-                <?php while($row = $class_list->fetch_assoc()): ?>
-                    <option value="<?php echo $row['Class_ID']; ?>">
-                        <?php echo htmlspecialchars($row['Class_Name']); ?>
-                    </option>
-                <?php endwhile; ?>
-            </select>
-        </div>
-
-        <div class="section-title">Step 3: Emergency Contact</div>
+        <div class="section-title">Step 2: Emergency Contact</div>
         <div class="form-group">
             <label>Contact Person Name</label>
             <input type="text" name="emergency_name" required>

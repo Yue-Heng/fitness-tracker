@@ -30,10 +30,12 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         if ($is_valid) {
             $_SESSION['user'] = $username;
             $_SESSION['user_id'] = $row['Parent_ID'];
-            $_SESSION['role'] = 'parent'; // Specifically set role to parent
+            $_SESSION['Parent_ID'] = $row['Parent_ID']; // ADD THIS LINE
+            $_SESSION['role'] = 'parent';
 
             header("Location: User/main.php?lang=$lang");
             exit();
+
         }
     } 
 

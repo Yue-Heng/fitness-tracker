@@ -1,0 +1,210 @@
+<?php
+session_start();
+include '../db_connect.php'; 
+require '../lang.php'; 
+
+if (!isset($_SESSION['user_id'])) {
+    header("Location: login.php");
+    exit();
+}
+
+$user_id = $_SESSION['user_id'];
+
+// 1. Fetch Students
+$student_query = "SELECT Name, Level FROM student WHERE Parent_ID = ?";
+$stmt = $conn->prepare($student_query);
+$stmt->bind_param("i", $user_id);
+$stmt->execute();
+$students = $stmt->get_result();
+
+$events = [];
+
+// 2. Map Classes to Events
+while($student = $students->fetch_assoc()) {
+    $level = $student['Level'];
+    $name = $student['Name'];
+    
+    $class_query = "SELECT * FROM class WHERE Level = ? AND Status NOT IN ('Canceled', 'Completed')";
+    $stmt_c = $conn->prepare($class_query);
+    $stmt_c->bind_param("s", $level);
+    $stmt_c->execute();
+    $class_res = $stmt_c->get_result();
+    
+    // Update your loop to include 'id'
+    while($row = $class_res->fetch_assoc()) {
+        $events[] = [
+            'id'    => $row['Class_ID'], // Added Class_ID
+            'title' => "[" . $level . "] " . $name . ": " . $row['Class_Name'],
+            'start' => $row['Date'] . 'T' . $row['start_time'],
+            'end'   => $row['Date'] . 'T' . $row['end_time'],
+            'backgroundColor' => ($level == 'Advanced' ? '#4f46e5' : '#10b981'),
+            'borderColor' => 'transparent',
+            'textColor' => '#ffffff'
+        ];
+    }
+}
+?>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Class Schedule Calendar</title>
+    <link rel="stylesheet" href="../main.css">
+    <link rel="stylesheet" href="user.css">
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js"></script>
+    <style>
+        /* --- INTEGRATED CSS FROM USER.CSS --- */
+        
+       .calendar-main-wrapper { 
+            width: 96% !important; 
+            max-width: 1600px !important; 
+            margin: 80px auto 20px auto !important; /* Increased top margin for header clearance */
+            position: relative;
+            z-index: 1;
+        }
+
+        .calendar-card {
+            width: 100%;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            box-sizing: border-box;
+        }
+
+        #calendar {
+            width: 100%;
+        }
+
+        /* FullCalendar Customization */
+        .fc { font-family: inherit; }
+
+        .fc-toolbar-title {
+            font-size: 1.4rem !important;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .fc-button-primary {
+            background-color: #28a745 !important;
+            border-color: #28a745 !important;
+        }
+
+        .fc-button-primary:hover {
+            background-color: #218838 !important;
+        }
+
+        .fc-event {
+            cursor: pointer;
+            padding: 2px 5px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+        }
+
+        /* Vertical thickness of rows */
+        .fc .fc-timegrid-slot {
+            height: 3.5em !important; /* This is making each 30-min block very tall */
+        }
+
+        /* Month view cell height */
+        .fc .fc-daygrid-day-frame {
+            min-height: 100px;
+        }
+
+        .legend {
+            margin-top: 20px;
+            display: flex;
+            gap: 20px;
+            padding: 15px;
+            border-top: 1px solid #eee;
+        }
+        
+        .fc-event-title {
+            font-weight: 600;
+            padding: 2px;
+        }
+    </style>
+</head>
+<body>
+
+<?php include 'sidebar.php'; ?>
+
+    <div class="header">
+        <div class="header-left">
+            <button class="open-btn" onclick="w3_open()">☰</button>
+            <h1><?php echo $text['schedule']; ?></h1>
+        </div>
+        <div class="header-right">
+            <div class="dropdown-wrapper">
+                <select name="lang" id="lang" onchange="changeLang(this.value)">
+                    <option value="en" <?php if($lang=='en') echo 'selected'; ?>>EN</option>
+                    <option value="ms" <?php if($lang=='ms') echo 'selected'; ?>>BM</option>
+                    <option value="cn" <?php if($lang=='cn') echo 'selected'; ?>>中文</option>
+                </select>
+            </div>
+            <a href="../logout.php"><?php echo $text['logout']; ?></a>
+        </div>
+    </div>
+
+
+<div class="calendar-main-wrapper">
+    <div class="calendar-card">
+        <div id="calendar"></div>
+        
+        <div class="legend">
+            <div class="legend-item">
+                <span style="background: #10b981; width:12px; height:12px; border-radius:50%; display:inline-block; margin-right:5px;"></span> Beginner
+            </div>
+            <div class="legend-item">
+                <span style="background: #4f46e5; width:12px; height:12px; border-radius:50%; display:inline-block; margin-right:5px;"></span> Advanced
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var calendarEl = document.getElementById('calendar');
+    var calendar = new FullCalendar.Calendar(calendarEl, {
+        initialView: 'timeGridWeek',
+        contentHeight: 'auto', 
+        expandRows: true,
+        handleWindowResize: true,
+        allDaySlot: false,
+        slotMinTime: '08:00:00', 
+        slotMaxTime: '23:00:00', 
+        slotDuration: '00:30:00',
+        headerToolbar: {
+            left: 'prev,next today',
+            center: 'title',
+            right: 'dayGridMonth,timeGridWeek'
+        },
+        events: <?php echo json_encode($events); ?>,
+        eventDisplay: 'block',
+        eventTimeFormat: { 
+            hour: 'numeric',
+            minute: '2-digit',
+            meridiem: 'short'
+        },
+        eventDidMount: function(info) {
+            info.el.style.border = 'none';
+        },
+        // Add this property inside your FullCalendar.Calendar options
+        eventClick: function(info) {
+            window.location.href = 'class_detail.php?id=' + info.event.id;
+        },
+    });
+    calendar.render();
+});
+ function changeLang(lang) { 
+        const urlParams = new URLSearchParams(window.location.search);
+        urlParams.set('lang', lang);
+        window.location.href = 'schedule.php?' + urlParams.toString();
+    }
+function w3_open() { document.getElementById("mySidebar").classList.add("active"); }
+function w3_close() { document.getElementById("mySidebar").classList.remove("active"); }
+</script>
+
+</body>
+</html>

@@ -7,8 +7,11 @@
   align-items: center;            
   background-color: lightcoral;
   color: white;
-  padding: 0px 10px;
-  height: 100px;
+  padding: 0px 20px;
+  height: 70px;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
 }
 
 .header a {
@@ -26,9 +29,8 @@
 .header-left {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 15px;
 }
-
 .header h1 {
     font-size: 22px;
     margin: 0;
@@ -68,9 +70,10 @@
     font-size: 12px;
 }
 
-body{
-    margin:0;
+body {
+    margin: 0;
     background-color: lightgrey;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
 /* Sidebar */
@@ -88,7 +91,7 @@ body{
     /* Smooth animation */
     transition: transform 0.3s ease;
 
-    z-index: 1000;
+    z-index: 2000; /* Higher than header to overlap it */
     padding-top: 20px;
 }
 
@@ -101,7 +104,7 @@ body{
 .sidebar a {
     display: block;
     color: white;
-    padding: 10px 20px;
+    padding: 15px 25px; /* Better touch targets */
     text-decoration: none;
 }
 
@@ -119,11 +122,14 @@ body{
 }
 
 .open-btn {
-    font-size: 20px;
+    font-size: 24px; /* Slightly larger for visibility */
     cursor: pointer;
     background: none;
     border: none;
+    color: white; /* Crucial fix: ensures the hamburger icon is visible */
     margin-right: 10px;
+    display: flex;
+    align-items: center;
 }
 
 
@@ -134,7 +140,7 @@ body{
     gap: 15px;
 }
 
-/*login*/
+/*login styles maintained from original */
 .container {
     display: flex;
     justify-content: center;
@@ -156,14 +162,13 @@ body{
     margin-bottom: 25px;
 }
 
-/* Inputs & Buttons */
 .login-box input {
     width: 100%;
     padding: 10px;
     margin: 10px 0;
     border: 1px solid #ccc;
     border-radius: 5px;
-    box-sizing: border-box; /* Crucial for width alignment */
+    box-sizing: border-box; 
 }
 
 .login-box button {
@@ -182,7 +187,6 @@ body{
     background: #a94444;
 }
 
-/* Dropdown Custom Arrow Logic */
 .form-group {
     text-align: left;
     margin-top: 10px;
@@ -196,18 +200,18 @@ body{
 }
 
 .select-wrapper {
-    position: relative; /* This keeps the arrow INSIDE the box */
+    position: relative; 
     width: 100%;
     padding-bottom: 10px;
 }
 
 .select-wrapper::after {
-    content: "\25BC"; /* Unicode for down arrow */
+    content: "\25BC"; 
     position: absolute;
     right: 15px;
     top: 50%;
     transform: translateY(-50%);
-    pointer-events: none; /* Allows clicks to pass through to the select */
+    pointer-events: none; 
     color: #555;
     font-size: 10px;
 }
@@ -225,7 +229,6 @@ body{
     cursor: pointer;
 }
 
-/* Misc Elements */
 .back-button {
     position: absolute;
     top: 10px;
@@ -251,44 +254,43 @@ body{
     font-size: 13px;
 }
 
-    /* Popup overlay */
-    .popup-overlay {
-        position: fixed;
-        top: 0; left: 0;
-        width: 100%; height: 100%;
-        background: rgba(0,0,0,0.5);
-        display: none;
-        justify-content: center;
-        align-items: center;
-    }
+/* Popup and Add Button styles maintained */
+.popup-overlay {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.5);
+    display: none;
+    justify-content: center;
+    align-items: center;
+}
 
-    /* Popup box */
-    .popup-box {
-        background: white;
-        padding: 30px;
-        border-radius: 10px;
-        text-align: center;
-        width: 300px;
-        animation: fadeIn 0.3s ease;
-    }
+.popup-box {
+    background: white;
+    padding: 30px;
+    border-radius: 10px;
+    text-align: center;
+    width: 300px;
+    animation: fadeIn 0.3s ease;
+}
 
-    .popup-box h2 {
-        color: green;
-        margin-bottom: 10px;
-    }
+.popup-box h2 {
+    color: green;
+    margin-bottom: 10px;
+}
 
-    .popup-box button {
-        margin: 10px;
-        padding: 8px 15px;
-        border: none;
-        border-radius: 5px;
-        cursor: pointer;
-    }
+.popup-box button {
+    margin: 10px;
+    padding: 8px 15px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
 
-    .btn-back {
-        background-color: gray;
-        color: white;
-    }
+.btn-back {
+    background-color: gray;
+    color: white;
+}
 
 .btn-add {
     display: inline-block !important;
@@ -305,10 +307,7 @@ body{
     opacity: 0.9;
 }
 
-    @keyframes fadeIn {
-        from { transform: scale(0.8); opacity: 0; }
-        to { transform: scale(1); opacity: 1; }
-    }
-
-    /* Updated Table Styles */
-  
+@keyframes fadeIn {
+    from { transform: scale(0.8); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}

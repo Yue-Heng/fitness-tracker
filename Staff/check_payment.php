@@ -1,5 +1,6 @@
 <?php
 session_start();
+// Check if the user is logged in as staff/admin
 if (!isset($_SESSION['user'])) {
     header("Location: ../index.php");
     exit();
@@ -8,12 +9,45 @@ if (!isset($_SESSION['user'])) {
 require '../lang.php';
 include('../db_connect.php');
 
-// --- 1. MONTH NAVIGATION LOGIC ---
-// Get month and year from URL, default to current month if not set
+$message = "";
+
+// --- 1. HANDLE STATUS UPDATE (FIXED FOR MULTIPLE STUDENTS) ---
+if (isset($_GET['approve_id'])) {
+    $payment_id = intval($_GET['approve_id']);
+    
+    $conn->begin_transaction();
+
+    try {
+        // 1. Update the Payment record status to 'Approved'
+        $stmt1 = $conn->prepare("UPDATE payment SET Status = 'Approved' WHERE Payment_ID = ?");
+        $stmt1->bind_param("i", $payment_id);
+        $stmt1->execute();
+        
+        // 2. Fetch the Stud_ID string (e.g., "1,2") for this payment
+        $res = $conn->query("SELECT Stud_ID FROM payment WHERE Payment_ID = $payment_id");
+        if ($p_row = $res->fetch_assoc()) {
+            $stud_id_string = $p_row['Stud_ID'];
+
+            // 3. Update ALL students whose ID is found within that string
+            // FIND_IN_SET looks for the ID inside the comma-separated list
+            $sql_update_students = "UPDATE student SET Monthly_Status = 'Paid' WHERE FIND_IN_SET(Stud_ID, ?)";
+            $stmt2 = $conn->prepare($sql_update_students);
+            $stmt2->bind_param("s", $stud_id_string);
+            $stmt2->execute();
+        }
+        
+        $conn->commit();
+        $message = "<div class='alert success'>Payment approved and all selected students marked as Paid.</div>";
+    } catch (Exception $e) {
+        $conn->rollback();
+        $message = "<div class='alert error'>Update failed: " . $e->getMessage() . "</div>";
+    }
+}
+
+// --- 2. NAVIGATION & DATE LOGIC ---
 $view_month = isset($_GET['month']) ? (int)$_GET['month'] : (int)date('m');
 $view_year  = isset($_GET['year']) ? (int)$_GET['year'] : (int)date('Y');
 
-// Calculate previous and next month links
 $prev_month = ($view_month == 1) ? 12 : $view_month - 1;
 $prev_year  = ($view_month == 1) ? $view_year - 1 : $view_year;
 $next_month = ($view_month == 12) ? 1 : $view_month + 1;
@@ -21,8 +55,8 @@ $next_year  = ($view_month == 12) ? $view_year + 1 : $view_year;
 
 $month_name = date("F", mktime(0, 0, 0, $view_month, 10));
 
-// --- 2. FETCH UNPAID STUDENTS ---
-// We check who is 'Unpaid' in the student table
+// --- 3. FETCH UNPAID STUDENTS ---
+// Only shows students who are currently marked 'Unpaid'
 $sql_unpaid = "SELECT s.Stud_ID, s.Name, s.Monthly_Status, p.Full_Name AS Parent_Name, p.Phone_Number 
                FROM student s
                LEFT JOIN parent p ON s.Parent_ID = p.Parent_ID
@@ -30,12 +64,11 @@ $sql_unpaid = "SELECT s.Stud_ID, s.Name, s.Monthly_Status, p.Full_Name AS Parent
                ORDER BY s.Name ASC";
 $result_unpaid = $conn->query($sql_unpaid);
 
-// --- 3. FETCH PAYMENT HISTORY FOR SELECTED MONTH ---
-// We pull records from the 'payment' table
-$sql_history = "SELECT py.Amount, py.Date, s.Name AS Student_Name, p.Full_Name AS Parent_Name
+// --- 4. FETCH PAYMENT HISTORY FOR SELECTED MONTH ---
+// Includes both Pending and Approved payments
+$sql_history = "SELECT py.*, p.Full_Name AS Parent_Name
                 FROM payment py
-                JOIN student s ON py.Stud_ID = s.Stud_ID
-                LEFT JOIN parent p ON s.Parent_ID = p.Parent_ID
+                LEFT JOIN parent p ON py.Parent_ID = p.Parent_ID
                 WHERE MONTH(py.Date) = ? AND YEAR(py.Date) = ?
                 ORDER BY py.Date DESC";
 $stmt_hist = $conn->prepare($sql_history);
@@ -48,30 +81,26 @@ $result_history = $stmt_hist->get_result();
 <html lang="<?php echo $lang; ?>">
 <head>
     <meta charset="UTF-8">
-    <title>Payment Tracking</title>
+    <title>Admin - Payment Tracking</title>
     <link rel="stylesheet" href="../main.css">
     <link rel="stylesheet" href="staff.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <style>
-        .month-nav {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: #fff;
-            padding: 15px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        }
-        .nav-btn {
-            text-decoration: none;
-            padding: 8px 15px;
-            background: #007bff;
-            color: white;
-            border-radius: 4px;
-        }
-        .history-section { margin-top: 40px; border-top: 2px solid #eee; padding-top: 20px; }
-        .status-badge { padding: 5px 10px; border-radius: 20px; background-color: #dc3545; color: white; font-size: 0.85em; }
-        .paid-badge { background-color: #28a745; }
+        .month-nav { display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 20px; border-radius: 12px; margin-bottom: 25px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .nav-btn { text-decoration: none; padding: 10px 20px; background: #f1f5f9; color: #475569; border-radius: 8px; font-weight: bold; transition: 0.3s; }
+        .nav-btn:hover { background: #e2e8f0; }
+        
+        .status-badge { padding: 6px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: bold; text-transform: uppercase; }
+        .status-Unpaid { background: #fee2e2; color: #dc2626; }
+        .status-Pending { background: #fef3c7; color: #92400e; }
+        .status-Approved { background: #dcfce7; color: #166534; }
+
+        .btn-approve { background: #10b981; color: white; padding: 6px 12px; border-radius: 6px; text-decoration: none; font-size: 0.8rem; font-weight: bold; }
+        .btn-view { background: #64748b; color: white; padding: 6px 12px; border-radius: 6px; text-decoration: none; font-size: 0.8rem; }
+        
+        .alert { padding: 15px; border-radius: 8px; margin-bottom: 20px; font-weight: bold; }
+        .success { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+        .error { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
     </style>
 </head>
 <body>
@@ -81,7 +110,7 @@ $result_history = $stmt_hist->get_result();
 <div class="header">
     <div class="header-left">
         <button class="open-btn" onclick="w3_open()">☰</button>
-        <h1>Payment Overview</h1>
+        <h1>Payment Management</h1>
     </div>
     <div class="header-right">
             <div class="dropdown-wrapper">
@@ -96,66 +125,88 @@ $result_history = $stmt_hist->get_result();
 </div>
 
 <div class="details-container">
+    <?php echo $message; ?>
+
     <div class="month-nav">
-        <a href="?month=<?php echo $prev_month; ?>&year=<?php echo $prev_year; ?>" class="nav-btn">❮ Previous</a>
-        <h2 style="margin:0;"><?php echo "$month_name $view_year"; ?></h2>
-        <a href="?month=<?php echo $next_month; ?>&year=<?php echo $next_year; ?>" class="nav-btn">Next ❯</a>
+        <a href="?month=<?php echo $prev_month; ?>&year=<?php echo $prev_year; ?>" class="nav-btn"><i class="fas fa-chevron-left"></i> Previous</a>
+        <h2 style="margin:0; color: #1e293b;"><?php echo "$month_name $view_year"; ?></h2>
+        <a href="?month=<?php echo $next_month; ?>&year=<?php echo $next_year; ?>" class="nav-btn">Next <i class="fas fa-chevron-right"></i></a>
     </div>
 
-    <div class="card">
-        <h3><?php echo $text['pending_payments'] ?? 'Unpaid Students (Current Status)'; ?></h3>
-        <table class="details-table" style="width:100%">
+    <div class="card" style="margin-bottom: 30px;">
+        <h3><i class="fas fa-exclamation-circle" style="color: #ef4444;"></i> Currently Unpaid Students</h3>
+        <table class="details-table" style="width:100%; border-collapse: collapse;">
             <thead>
-                <tr>
-                    <th>Student</th>
-                    <th>Parent</th>
-                    <th>Contact</th>
-                    <th>Status</th>
+                <tr style="text-align:left; background: #f8fafc; color: #64748b;">
+                    <th style="padding: 15px;">STUDENT</th>
+                    <th>PARENT</th>
+                    <th>CONTACT</th>
+                    <th>STATUS</th>
                 </tr>
             </thead>
             <tbody>
                 <?php if ($result_unpaid->num_rows > 0): ?>
                     <?php while($row = $result_unpaid->fetch_assoc()): ?>
-                        <tr>
-                            <td><?php echo htmlspecialchars($row['Name']); ?></td>
+                        <tr style="border-bottom: 1px solid #f1f5f9;">
+                            <td style="padding: 15px;"><strong><?php echo htmlspecialchars($row['Name']); ?></strong></td>
                             <td><?php echo htmlspecialchars($row['Parent_Name'] ?? 'N/A'); ?></td>
                             <td><?php echo htmlspecialchars($row['Phone_Number'] ?? 'N/A'); ?></td>
-                            <td><span class="status-badge">UNPAID</span></td>
+                            <td><span class="status-badge status-Unpaid">Unpaid</span></td>
                         </tr>
                     <?php endwhile; ?>
                 <?php else: ?>
-                    <tr><td colspan="4" style="text-align:center;">All students have cleared their payments!</td></tr>
+                    <tr><td colspan="4" style="text-align:center; padding:30px; color: #64748b;">All payments for the current month are cleared!</td></tr>
                 <?php endif; ?>
             </tbody>
         </table>
+    </div>
 
-        <div class="history-section">
-            <h3>Payment History for <?php echo "$month_name $view_year"; ?></h3>
-            <table class="details-table" style="width:100%">
-                <thead style="background:#f9f9f9;">
-                    <tr>
-                        <th>Date</th>
-                        <th>Student</th>
-                        <th>Amount</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php if ($result_history->num_rows > 0): ?>
-                        <?php while($row = $result_history->fetch_assoc()): ?>
-                            <tr>
-                                <td><?php echo date("d M Y", strtotime($row['Date'])); ?></td>
-                                <td><?php echo htmlspecialchars($row['Student_Name']); ?></td>
-                                <td>RM <?php echo number_format($row['Amount'], 2); ?></td>
-                                <td><span class="status-badge paid-badge">PAID</span></td>
-                            </tr>
-                        <?php endwhile; ?>
-                    <?php else: ?>
-                        <tr><td colspan="4" style="text-align:center;">No payment records found for this month.</td></tr>
-                    <?php endif; ?>
-                </tbody>
-            </table>
-        </div>
+    <div class="card">
+        <h3><i class="fas fa-file-invoice-dollar" style="color: #10b981;"></i> Payment Submissions</h3>
+        <table class="details-table" style="width:100%; border-collapse: collapse;">
+            <thead>
+                <tr style="text-align:left; background: #f8fafc; color: #64748b;">
+                    <th style="padding: 15px;">DATE</th>
+                    <th>PARENT / STUDENT IDS</th>
+                    <th>AMOUNT</th>
+                    <th>RECEIPT</th>
+                    <th>ACTION</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php if ($result_history->num_rows > 0): ?>
+                    <?php while($row = $result_history->fetch_assoc()): ?>
+                        <tr style="border-bottom: 1px solid #f1f5f9;">
+                            <td style="padding: 15px;"><?php echo date("d M Y", strtotime($row['Date'])); ?></td>
+                            <td>
+                                <strong><?php echo htmlspecialchars($row['Parent_Name'] ?? 'Unknown'); ?></strong><br>
+                                <small style="color:#64748b;">IDs: <?php echo $row['Stud_ID']; ?></small>
+                            </td>
+                            <td><strong>RM <?php echo number_format($row['Amount'], 2); ?></strong></td>
+                            <td>
+                                <?php if($row['Receipt_Image']): ?>
+                                    <a href="<?php echo $row['Receipt_Image']; ?>" target="_blank" class="btn-view"><i class="fas fa-eye"></i> View</a>
+                                <?php else: ?>
+                                    <span style="color:#cbd5e1;">No File</span>
+                                <?php endif; ?>
+                            </td>
+                            <td style="white-space: nowrap; width: 150px;"> <?php if($row['Status'] == 'Pending'): ?>
+                                    <a href="?approve_id=<?php echo $row['Payment_ID']; ?>&month=<?php echo $view_month; ?>&year=<?php echo $view_year; ?>" 
+                                    class="btn-approve" 
+                                    onclick="return confirm('Confirm receipt of RM <?php echo $row['Amount']; ?>?')">
+                                    <i class="fas fa-check"></i> Approve
+                                    </a>
+                                <?php else: ?>
+                                    <span class="status-badge status-Approved">Approved</span>
+                                <?php endif; ?>
+                            </td>
+                        </tr>
+                    <?php endwhile; ?>
+                <?php else: ?>
+                    <tr><td colspan="5" style="text-align:center; padding:30px; color: #64748b;">No payment history found for this period.</td></tr>
+                <?php endif; ?>
+            </tbody>
+        </table>
     </div>
 </div>
 

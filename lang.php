@@ -293,7 +293,7 @@ switch ($lang) {
             "edit_info" =>"Edit info",
             "cpayment" => "Check Payment",
             "adashboard" =>"Admin Dashboard",
-           
+            "childdet" => "My Child's Details",
         ];
 }
 ?>
