@@ -98,6 +98,7 @@ $students = $stmt->get_result();
     <meta charset="UTF-8">
     <link rel="stylesheet" href="../main.css">
     <link rel="stylesheet" href="staff.css">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
     <title><?php echo $text['markattn']; ?> - <?php echo htmlspecialchars($class_name); ?></title>
     <style>
         .attendance-table th { color: #000; padding: 15px; text-align: center; border-bottom: 2px solid #333; }
@@ -114,6 +115,9 @@ $students = $stmt->get_result();
 <div class="header">
     <div class="header-left">
         <button class="open-btn" onclick="w3_open()">☰</button>
+        <a href="main.php" class="home-link">
+        <span class="material-symbols-outlined">home</span>
+    </a>
         <h1><?php echo $text['markattn']; ?></h1>
     </div>
     <div class="header-right">

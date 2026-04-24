@@ -18,26 +18,35 @@ if (isset($_GET['approve_id'])) {
     $conn->begin_transaction();
 
     try {
-        // 1. Update the Payment record status to 'Approved'
+        // 1. Update the Payment record status to 'Paid' (or 'Approved' based on your CSS)
         $stmt1 = $conn->prepare("UPDATE payment SET Status = 'Approved' WHERE Payment_ID = ?");
         $stmt1->bind_param("i", $payment_id);
         $stmt1->execute();
-        
-        // 2. Fetch the Stud_ID string (e.g., "1,2") for this payment
-        $res = $conn->query("SELECT Stud_ID FROM payment WHERE Payment_ID = $payment_id");
-        if ($p_row = $res->fetch_assoc()) {
-            $stud_id_string = $p_row['Stud_ID'];
 
-            // 3. Update ALL students whose ID is found within that string
-            // FIND_IN_SET looks for the ID inside the comma-separated list
-            $sql_update_students = "UPDATE student SET Monthly_Status = 'Paid' WHERE FIND_IN_SET(Stud_ID, ?)";
-            $stmt2 = $conn->prepare($sql_update_students);
-            $stmt2->bind_param("s", $stud_id_string);
+        // 2. Fetch IDs and Month from the payment record
+        $res = $conn->query("SELECT Stud_ID, Month_Year FROM payment WHERE Payment_ID = $payment_id");
+        if ($p_row = $res->fetch_assoc()) {
+            $stud_id_string = $p_row['Stud_ID']; // e.g., "1,3,4"
+            $month_year = $p_row['Month_Year'];
+
+            // 3. CORRECTED UPDATE: Use FIND_IN_SET correctly
+            // The column name (Stud_ID) must be the FIRST argument
+            // The variable string ($stud_id_string) must be the SECOND argument
+            $sql_billing = "UPDATE billing SET Status = 'Paid' 
+                            WHERE FIND_IN_SET(Stud_ID, ?) AND Month_Year = ?";
+            $stmt2 = $conn->prepare($sql_billing);
+            $stmt2->bind_param("ss", $stud_id_string, $month_year);
             $stmt2->execute();
+
+            // 4. ALSO UPDATE the main student table if you use 'Monthly_Status' there
+            $sql_student = "UPDATE student SET Monthly_Status = 'Paid' WHERE FIND_IN_SET(Stud_ID, ?)";
+            $stmt3 = $conn->prepare($sql_student);
+            $stmt3->bind_param("s", $stud_id_string);
+            $stmt3->execute();
         }
         
         $conn->commit();
-        $message = "<div class='alert success'>Payment approved and all selected students marked as Paid.</div>";
+        $message = "<div class='alert success'>Payment approved. All linked students are now marked as Paid.</div>";
     } catch (Exception $e) {
         $conn->rollback();
         $message = "<div class='alert error'>Update failed: " . $e->getMessage() . "</div>";
@@ -48,12 +57,14 @@ if (isset($_GET['approve_id'])) {
 $view_month = isset($_GET['month']) ? (int)$_GET['month'] : (int)date('m');
 $view_year  = isset($_GET['year']) ? (int)$_GET['year'] : (int)date('Y');
 
-$prev_month = ($view_month == 1) ? 12 : $view_month - 1;
-$prev_year  = ($view_month == 1) ? $view_year - 1 : $view_year;
-$next_month = ($view_month == 12) ? 1 : $view_month + 1;
-$next_year  = ($view_month == 12) ? $view_year + 1 : $view_year;
-
 $month_name = date("F", mktime(0, 0, 0, $view_month, 10));
+
+// Generate a list of months for the dropdown
+$months = [
+    1 => "January", 2 => "February", 3 => "March", 4 => "April", 
+    5 => "May", 6 => "June", 7 => "July", 8 => "August", 
+    9 => "September", 10 => "October", 11 => "November", 12 => "December"
+];
 
 // --- 3. FETCH UNPAID STUDENTS ---
 // Only shows students who are currently marked 'Unpaid'
@@ -85,6 +96,7 @@ $result_history = $stmt_hist->get_result();
     <link rel="stylesheet" href="../main.css">
     <link rel="stylesheet" href="staff.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
     <style>
         .month-nav { display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 20px; border-radius: 12px; margin-bottom: 25px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
         .nav-btn { text-decoration: none; padding: 10px 20px; background: #f1f5f9; color: #475569; border-radius: 8px; font-weight: bold; transition: 0.3s; }
@@ -110,6 +122,9 @@ $result_history = $stmt_hist->get_result();
 <div class="header">
     <div class="header-left">
         <button class="open-btn" onclick="w3_open()">☰</button>
+        <a href="main.php" class="home-link">
+        <span class="material-symbols-outlined">home</span>
+    </a>
         <h1>Payment Management</h1>
     </div>
     <div class="header-right">
@@ -128,10 +143,35 @@ $result_history = $stmt_hist->get_result();
     <?php echo $message; ?>
 
     <div class="month-nav">
-        <a href="?month=<?php echo $prev_month; ?>&year=<?php echo $prev_year; ?>" class="nav-btn"><i class="fas fa-chevron-left"></i> Previous</a>
-        <h2 style="margin:0; color: #1e293b;"><?php echo "$month_name $view_year"; ?></h2>
-        <a href="?month=<?php echo $next_month; ?>&year=<?php echo $next_year; ?>" class="nav-btn">Next <i class="fas fa-chevron-right"></i></a>
+    <div style="display: flex; gap: 10px; align-items: center;">
+        <i class="fas fa-calendar-alt" style="color: #64748b; font-size: 1.2rem;"></i>
+        
+        <select id="select_month" class="nav-btn" style="border: 1px solid #e2e8f0; cursor: pointer;">
+            <?php foreach ($months as $num => $name): ?>
+                <option value="<?php echo $num; ?>" <?php if($view_month == $num) echo 'selected'; ?>>
+                    <?php echo $name; ?>
+                </option>
+            <?php endforeach; ?>
+        </select>
+
+        <select id="select_year" class="nav-btn" style="border: 1px solid #e2e8f0; cursor: pointer;">
+            <?php 
+                $currentYear = (int)date('Y');
+                for($y = $currentYear - 2; $y <= $currentYear + 1; $y++): 
+            ?>
+                <option value="<?php echo $y; ?>" <?php if($view_year == $y) echo 'selected'; ?>>
+                    <?php echo $y; ?>
+                </option>
+            <?php endfor; ?>
+        </select>
     </div>
+
+    <h2 style="margin:0; color: #1e293b;"><?php echo "$month_name $view_year"; ?></h2>
+    
+    <button type="button" onclick="updateView()" class="btn-approve" style="padding: 10px 20px;">
+        Go <i class="fas fa-sync-alt"></i>
+    </button>
+</div>
 
     <div class="card" style="margin-bottom: 30px;">
         <h3><i class="fas fa-exclamation-circle" style="color: #ef4444;"></i> Currently Unpaid Students</h3>
@@ -169,7 +209,6 @@ $result_history = $stmt_hist->get_result();
                     <th style="padding: 15px;">DATE</th>
                     <th>PARENT / STUDENT IDS</th>
                     <th>AMOUNT</th>
-                    <th>RECEIPT</th>
                     <th>ACTION</th>
                 </tr>
             </thead>
@@ -183,13 +222,6 @@ $result_history = $stmt_hist->get_result();
                                 <small style="color:#64748b;">IDs: <?php echo $row['Stud_ID']; ?></small>
                             </td>
                             <td><strong>RM <?php echo number_format($row['Amount'], 2); ?></strong></td>
-                            <td>
-                                <?php if($row['Receipt_Image']): ?>
-                                    <a href="<?php echo $row['Receipt_Image']; ?>" target="_blank" class="btn-view"><i class="fas fa-eye"></i> View</a>
-                                <?php else: ?>
-                                    <span style="color:#cbd5e1;">No File</span>
-                                <?php endif; ?>
-                            </td>
                             <td style="white-space: nowrap; width: 150px;"> <?php if($row['Status'] == 'Pending'): ?>
                                     <a href="?approve_id=<?php echo $row['Payment_ID']; ?>&month=<?php echo $view_month; ?>&year=<?php echo $view_year; ?>" 
                                     class="btn-approve" 
@@ -211,6 +243,17 @@ $result_history = $stmt_hist->get_result();
 </div>
 
 <script>
+    function updateView() {
+    const month = document.getElementById('select_month').value;
+    const year = document.getElementById('select_year').value;
+    // Redirect to the same page with new parameters
+    window.location.href = `check_payment.php?month=${month}&year=${year}`;
+}
+
+// Optional: If you want it to update automatically when the dropdown changes
+document.getElementById('select_month').addEventListener('change', updateView);
+document.getElementById('select_year').addEventListener('change', updateView);
+
 function changeLang(l) { window.location.href = 'check_payment.php?lang=' + l; }
 function w3_open() { document.getElementById("mySidebar").classList.add("active"); }
 </script>

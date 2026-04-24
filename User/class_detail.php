@@ -4,7 +4,7 @@ include '../db_connect.php';
 require '../lang.php'; 
 
 if (!isset($_SESSION['user_id'])) {
-    header("Location: login.php");
+    header("Location: index.php");
     exit();
 }
 
@@ -41,6 +41,7 @@ $coaches_res = $stmt_coach->get_result();
     <link rel="stylesheet" href="../main.css">
     <link rel="stylesheet" href="user.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
     <style>
         .detail-card {
             background: white;
@@ -123,6 +124,9 @@ $coaches_res = $stmt_coach->get_result();
 <div class="header">
     <div class="header-left">
         <button class="open-btn" onclick="w3_open()">☰</button>
+        <a href="main.php" class="home-link">
+        <span class="material-symbols-outlined">home</span>
+    </a>
         <h1>Class Information</h1>
     </div>
 </div>

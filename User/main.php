@@ -9,7 +9,7 @@ if (!isset($_SESSION['user'])) {
 }
 
 $session_user = $_SESSION['user'];
-$stmt = $conn->prepare("SELECT Parent_ID, Username FROM parent WHERE Username = ?");
+$stmt = $conn->prepare("SELECT Parent_ID, Username, Full_Name FROM parent WHERE Username = ?");
 $stmt->bind_param("s", $session_user);
 $stmt->execute();
 $user_data = $stmt->get_result()->fetch_assoc();
@@ -43,6 +43,16 @@ $stmt_class = $conn->prepare("SELECT MIN(c.Date) as next_date FROM class c
 $stmt_class->bind_param("i", $user_id);
 $stmt_class->execute();
 $next_class_date = $stmt_class->get_result()->fetch_assoc()['next_date'] ?? null;
+
+// 4. Fetch Oldest Announcements First
+$announcements = [];
+// Sorting by Date ASC shows the oldest records first based on the timestamp
+$result_ann = $conn->query("SELECT Annonce_ID, Title, Content, Date FROM announcement ORDER BY Date ASC LIMIT 5");
+if ($result_ann) {
+    while ($row = $result_ann->fetch_assoc()) {
+        $announcements[] = $row;
+    }
+}
 
 header("Cache-Control: no-cache, no-store, must-revalidate");
 ?>
@@ -112,39 +122,64 @@ header("Cache-Control: no-cache, no-store, must-revalidate");
 
 <div class="content-container">
     <div class="welcome-banner">
-        <h2><?php echo $text['welcome']; ?>, <?php echo htmlspecialchars($user_data['Username']); ?>!</h2>
+        <h2><?php echo $text['welcome']; ?>, <?php echo htmlspecialchars($user_data['Full_Name']); ?>!</h2>
         <p>You have <strong><?php echo $total_children; ?></strong> children currently enrolled in the academy.</p>
     </div>
 
     <div class="stats-grid">
-        <div class="stat-card">
-            <h3>Attendance Rate</h3>
-            <div class="value"><?php echo $attendance_pct; ?>%</div>
-            <p style="color: #888; font-size: 0.8rem;">Average across all children</p>
-        </div>
-
-        <div class="stat-card">
-            <h3>Registered Children</h3>
-            <div class="value"><?php echo $total_children; ?></div>
-            <p style="color: #888; font-size: 0.8rem;">Active Students</p>
-        </div>
-
-        <div class="stat-card">
-            <h3>Next Scheduled Class</h3>
-            <div class="value">
-                <?php echo ($next_class_date) ? date("D, d M", strtotime($next_class_date)) : "None"; ?>
+        <a href="attendance_history.php" class="stat-link">
+            <div class="stat-card">
+                <h3>Attendance Rate</h3>
+                <div class="value"><?php echo $attendance_pct; ?>%</div>
+                <p style="color: #888; font-size: 0.8rem;">Average across all children</p>
             </div>
-            <p style="color: #888; font-size: 0.8rem;">Upcoming Session</p>
-        </div>
+        </a>
+
+        <a href="child_details.php" class="stat-link">
+            <div class="stat-card">
+                <h3>Registered Children</h3>
+                <div class="value"><?php echo $total_children; ?></div>
+                <p style="color: #888; font-size: 0.8rem;">Active Students</p>
+            </div>
+        </a>
+
+        <a href="schedule.php" class="stat-link">
+            <div class="stat-card">
+                <h3>Next Scheduled Class</h3>
+                <div class="value">
+                    <?php echo ($next_class_date) ? date("D, d M", strtotime($next_class_date)) : "None"; ?>
+                </div>
+                <p style="color: #888; font-size: 0.8rem;">Upcoming Session</p>
+            </div>
+        </a>
     </div>
 
     <div class="announcement-section">
-        <h3 style="margin-bottom: 15px; color: #444;">Latest Announcements</h3>
-        <div style="background: #eee; height: 200px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #888; border: 2px dashed #ccc;">
-            Announcements & Image Slider Area
+        <h3 style="margin-bottom: 15px; color: #444;">Announcements</h3>
+        <div style="display: flex; flex-direction: column; gap: 15px;">
+            <?php if (!empty($announcements)): ?>
+                <?php foreach ($announcements as $ann): ?>
+                    <div style="background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); border-left: 5px solid #28a745;">
+                        <h4 style="margin: 0 0 5px 0; color: #333;"><?php echo htmlspecialchars($ann['Title']); ?></h4>
+                        <p style="margin: 0; color: #666; font-size: 0.9rem;">
+                            <?php 
+                                // Show a snippet of the content
+                                echo htmlspecialchars(substr($ann['Content'], 0, 150)) . '...'; 
+                            ?>
+                        </p>
+                        <div style="margin-top: 10px; display: flex; justify-content: space-between; align-items: center;">
+                            <small style="color: #aaa;"><?php echo date("d M Y", strtotime($ann['Date'])); ?></small>
+                            <a href="announcement_details.php?id=<?php echo $ann['Annonce_ID']; ?>" style="color: var(--primary); font-weight: bold; text-decoration: none; font-size: 0.85rem;">View Details →</a>
+                        </div>
+                    </div>
+                <?php endforeach; ?>
+            <?php else: ?>
+                <div style="background: #eee; height: 100px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #888; border: 2px dashed #ccc;">
+                    No announcements found.
+                </div>
+            <?php endif; ?>
         </div>
     </div>
-</div>
 
 <script>
     function w3_open() { document.getElementById("mySidebar").classList.add("active"); }

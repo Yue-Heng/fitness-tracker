@@ -69,6 +69,7 @@ $has_announcement = $ann_stmt->get_result()->num_rows > 0;
     <title>View Class Details</title>
     <link rel="stylesheet" href="../main.css">
     <link rel="stylesheet" href="staff.css">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
     <style>
         .view-data { font-weight: bold; color: #333; }
         .student-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
@@ -84,6 +85,9 @@ $has_announcement = $ann_stmt->get_result()->num_rows > 0;
 <div class="header">
     <div class="header-left">
         <button class="open-btn" onclick="w3_open()">☰</button>
+        <a href="main.php" class="home-link">
+        <span class="material-symbols-outlined">home</span>
+    </a>
         <h1>Class Information</h1>
     </div>
     <div class="header-right">

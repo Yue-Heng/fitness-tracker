@@ -35,7 +35,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             VALUES ('$fullname', '$username', '$hashed_password', '$gender', '$role', '$number', '$email')";
 
     if (mysqli_query($conn, $sql)) {
-        header("Location: login.php?lang=$lang&signup=success");
+        header("Location: index.php?lang=$lang&signup=success");
         exit();
     } else {
         echo "Error: " . mysqli_error($conn);
@@ -57,7 +57,7 @@ mysqli_close($conn);
     <div class="login-box">
 
         <!-- Back button -->
-        <a href="login.php?lang=<?php echo $lang; ?>" class="back-button">&#8592;</a>
+        <a href="index.php?lang=<?php echo $lang; ?>" class="back-button">&#8592;</a>
 
         <h2><?php echo $text['ssignup']; ?></h2>
 
@@ -106,7 +106,7 @@ mysqli_close($conn);
 
         <p class="signup-text">
             <?php echo $text['slogin']; ?>
-            <a href="login.php?lang=<?php echo $lang; ?>">
+            <a href="index.php?lang=<?php echo $lang; ?>">
                 <?php echo $text['slink']; ?>
             </a>
         </p>

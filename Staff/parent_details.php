@@ -40,6 +40,7 @@ $children_result = $stmt_children->get_result();
     <title><?php echo $text['parent_details'] ?? 'Parent Profile'; ?> - <?php echo htmlspecialchars($parent['Full_Name']); ?></title>
     <link rel="stylesheet" href="../main.css">
     <link rel="stylesheet" href="staff.css">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
 </head>
 <body>
     <?php include 'sidebar.php'; ?>
@@ -47,6 +48,9 @@ $children_result = $stmt_children->get_result();
     <div class="header">
         <div class="header-left">
             <button class="open-btn" onclick="w3_open()">☰</button>
+            <a href="main.php" class="home-link">
+        <span class="material-symbols-outlined">home</span>
+    </a>
             <h1><?php echo $text['parent_details'] ?? 'Parent Profile'; ?></h1>
         </div>
 

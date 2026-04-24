@@ -5,7 +5,7 @@ require '../lang.php';
 
 // Security: Ensure parent is logged in
 if (!isset($_SESSION['user_id'])) {
-    header("Location: login.php");
+    header("Location: index.php");
     exit();
 }
 $user_id = $_SESSION['user_id'];
@@ -20,7 +20,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $emergency_name  = $_POST['emergency_name'];
     $emergency_phone = $_POST['emergency_phone'];
     $relationship    = $_POST['relationship'];
-    $selected_class  = $_POST['class_id']; // New: Captured from dropdown
 
     // Calculate Age automatically
     $birthDate = new DateTime($dob);
@@ -28,19 +27,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $age       = $birthDate->diff($today)->y;
 
     // 1. Insert into student table
-    $stmt = $conn->prepare("INSERT INTO student (User_ID, Name, Age, Gender, School, DOB, HStatus, Emergency_Name, Emergency_Phone, Relationship) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+    $stmt = $conn->prepare("INSERT INTO student (Parent_ID, Name, Age, Gender, School, DOB, HStatus, Emergency_Name, Emergency_Phone, Relationship) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
     $stmt->bind_param("isisssssss", $parent_id, $name, $age, $gender, $school, $dob, $hstatus, $emergency_name, $emergency_phone, $relationship);
 
     if ($stmt->execute()) {
         $new_student_id = $conn->insert_id;
-
-        // 2. ENROLLMENT LOGIC: Link student to the chosen class
-        // This ensures they appear in the attendance list for the specific class selected
-        if (!empty($selected_class)) {
-            $enroll_stmt = $conn->prepare("INSERT INTO class_enrollment (Stud_ID, Class_ID) VALUES (?, ?)");
-            $enroll_stmt->bind_param("ii", $new_student_id, $selected_class);
-            $enroll_stmt->execute();
-        }
 
         header("Location: register_success.php");
         exit();
@@ -61,6 +52,7 @@ $class_list = $conn->query("SELECT Class_ID, Class_Name FROM class WHERE Status 
     <title>Register Child</title>
     <link rel="stylesheet" href="../main.css">
     <link rel="stylesheet" href="user.css">
+        <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
     <style>
         body { background-color: #f4f7f6; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
         .form-container { max-width: 650px; margin: 40px auto; padding: 30px; background: #fff; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
@@ -81,6 +73,9 @@ $class_list = $conn->query("SELECT Class_ID, Class_Name FROM class WHERE Status 
 <div class="header">
      <div class="header-left">
         <button class="open-btn" onclick="w3_open()">☰</button>
+        <a href="main.php" class="home-link">
+        <span class="material-symbols-outlined">home</span>
+    </a>
         <h1><?php echo $text['register'] ?? 'Register Child'; ?></h1> 
     </div>
 </div>

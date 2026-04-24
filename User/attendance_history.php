@@ -4,7 +4,7 @@ include '../db_connect.php';
 require '../lang.php';
 
 if (!isset($_SESSION['user_id'])) {
-    header("Location: login.php");
+    header("Location: index.php");
     exit();
 }
 
@@ -31,6 +31,7 @@ $summary_result = $stmt->get_result();
     <title><?php echo $text['checkattn']; ?></title>
     <link rel="stylesheet" href="../main.css">
     <link rel="stylesheet" href="user.css">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
     <style>
         .summary-table { width: 100%; border-collapse: collapse; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.08); }
         .summary-table th, .summary-table td { padding: 18px; text-align: left; border-bottom: 1px solid #f1f5f9; }
@@ -55,6 +56,9 @@ $summary_result = $stmt->get_result();
 <div class="header">
     <div class="header-left">
         <button class="open-btn" onclick="w3_open()">☰</button>
+        <a href="main.php" class="home-link">
+        <span class="material-symbols-outlined">home</span>
+    </a>
         <h1><?php echo $text['checkattn']; ?></h1>
     </div>
     <div class="header-right">

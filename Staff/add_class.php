@@ -82,6 +82,7 @@ $coaches_res = $conn->query("SELECT Staff_ID, Full_name FROM staff WHERE Role = 
     <title>Add New Class</title>
     <link rel="stylesheet" href="../main.css">
     <link rel="stylesheet" href="staff.css">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
     <style>
         /* Add lines below categories */
         .details-table tr {
@@ -135,6 +136,9 @@ $coaches_res = $conn->query("SELECT Staff_ID, Full_name FROM staff WHERE Role = 
 <div class="header">
     <div class="header-left">
         <button class="open-btn" onclick="w3_open()">☰</button>
+        <a href="main.php" class="home-link">
+        <span class="material-symbols-outlined">home</span>
+    </a>
         <h1><?php echo $text['add_class'] ?? 'Add New Class'; ?></h1>
     </div>
     <div class="header-right">

@@ -48,6 +48,7 @@ function toggleOrder($current_col, $target_col, $current_order) {
     <title><?php echo $text['viewslist'] ?? 'Student List'; ?></title>
     <link rel="stylesheet" href="../main.css">
     <link rel="stylesheet" href="staff.css">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
 </head>
 
 <body>
@@ -56,6 +57,9 @@ function toggleOrder($current_col, $target_col, $current_order) {
     <div class="header">
         <div class="header-left">
             <button class="open-btn" onclick="w3_open()">☰</button>
+            <a href="main.php" class="home-link">
+        <span class="material-symbols-outlined">home</span>
+    </a>
             <h1><?php echo $text['viewslist'] ?? 'Student List'; ?></h1>
         </div>
         <div class="header-right">

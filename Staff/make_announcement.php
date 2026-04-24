@@ -94,6 +94,7 @@ $existing_ann = $stmt->get_result()->fetch_assoc();
 <head>
     <link rel="stylesheet" href="../main.css">
     <link rel="stylesheet" href="staff.css">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
     <title><?php echo $text['makeann']; ?></title>
     <style>
         .btn-delete { background-color: #ff4d4d; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; }
@@ -104,6 +105,9 @@ $existing_ann = $stmt->get_result()->fetch_assoc();
     <?php include 'sidebar.php'; ?>
     <div class="header">
         <div class="header-left">
+            <a href="main.php" class="home-link">
+                <span class="material-symbols-outlined">home</span>
+             </a>
             <button class="open-btn" onclick="w3_open()">☰</button>
             <h1><?php echo $text['makeann']; ?></h1>
         </div>

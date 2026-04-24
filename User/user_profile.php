@@ -42,22 +42,19 @@ if (!$row) {
 <html>
 <head>
     <link rel="stylesheet" href="../main.css">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
     <title><?php echo $row['Full_name']; ?></title>
 </head>
 <body>
 
-    <div id="mySidebar" class="sidebar">
-    <button onclick="w3_close()" class="close-btn">&times;</button>
-
-    <a href="main.php"><?php echo $text['home']; ?></a>
-    <a href="user_profile.php?id=<?php echo $user_id; ?>"><?php echo $text['profile']; ?></a>
-    <a href="schedule.php"><?php echo $text['schedule']; ?></a>
-    <a href="#"><?php echo $text['testing']; ?></a>
-</div>
+     <?php include 'sidebar.php'; ?>
 
     <div class="header">
         <div class="header-left">
             <button class="open-btn" onclick="w3_open()">☰</button>
+            <a href="main.php" class="home-link">
+        <span class="material-symbols-outlined">home</span>
+    </a>
             <h1><?php echo $text['userinfo']; ?></h1> 
         </div>
 

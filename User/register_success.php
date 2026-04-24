@@ -1,7 +1,7 @@
 <?php
 session_start();
 if (!isset($_SESSION['user_id'])) {
-    header("Location: login.php");
+    header("Location: index.php");
     exit();
 }
 ?>
@@ -32,7 +32,7 @@ if (!isset($_SESSION['user_id'])) {
     <h2>Registration Saved!</h2>
     <p>Your child has been successfully registered. Would you like to add another child or return to the main page?</p>
     
-    <a href="register_child.php" class="btn btn-primary">+ Register Another Child</a>
+    <a href="register.php" class="btn btn-primary">+ Register Another Child</a>
     <a href="main.php" class="btn btn-outline">Go to Main Page</a>
 </div>
 

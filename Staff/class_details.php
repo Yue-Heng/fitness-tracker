@@ -58,6 +58,7 @@ $has_announcement = $ann_stmt->get_result()->num_rows > 0;
     <title>Edit Class</title>
     <link rel="stylesheet" href="../main.css">
     <link rel="stylesheet" href="staff.css">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
 </head>
 <body>
 
@@ -66,6 +67,9 @@ $has_announcement = $ann_stmt->get_result()->num_rows > 0;
 <div class="header">
     <div class="header-left">
         <button class="open-btn" onclick="w3_open()">☰</button>
+        <a href="main.php" class="home-link">
+        <span class="material-symbols-outlined">home</span>
+    </a>
         <h1>Edit Class Info</h1>
     </div>
     <div class="header-right">
@@ -82,9 +86,7 @@ $has_announcement = $ann_stmt->get_result()->num_rows > 0;
 
 <div class="details-container">
     <div class="card"> 
-        <a href="schedule.php?lang=<?php echo $lang; ?>" class="back-button" title="Back">
-           &#8592;
-        </a>
+        <a href="javascript:void(0);" onclick="history.back();" class="back-button" title="Back">&#8592;</a>
         
         <h2 style="text-align: center; margin-top: 0;"><?php echo $text['cdetails']; ?></h2>
         
@@ -154,7 +156,7 @@ $has_announcement = $ann_stmt->get_result()->num_rows > 0;
             </table>
 
             <div class="action-bar">
-                <a href="schedule.php" class="btn btn-back"><?php echo $text['back']; ?></a>
+                <a href="javascript:void(0);" onclick="history.back();" class="btn btn-back"><?php echo $text['back']; ?></a>
                 <button type="submit" class="btn btn-save"><?php echo $text['save']; ?></button>
                 <a href="make_announcement.php?id=<?php echo $class_id; ?>" class="btn-action btn-announcement" style="text-decoration: none; background-color: #ffc107; color: black; padding: 10px 15px; border-radius: 4px; font-weight: bold;">
     <?php echo ($has_announcement) ? $text['editann'] : $text['makeann']; ?>

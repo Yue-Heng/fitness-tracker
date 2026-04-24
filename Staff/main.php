@@ -9,45 +9,41 @@ if (!isset($_SESSION['user'])) {
 
 $session_user = $_SESSION['user'];
 
-// Fetch user details
+// 1. Fetch user details and verify Admin role
 $stmt = $conn->prepare("SELECT Staff_ID, Role, Full_name FROM staff WHERE Username = ?");
 $stmt->bind_param("s", $session_user);
 $stmt->execute();
 $user_data = $stmt->get_result()->fetch_assoc();
 
-$user_role = $user_data['Role'];
-$user_id   = $user_data['Staff_ID'];
+if (!$user_data || $user_data['Role'] !== 'Admin') {
+    header("Location: main.php");
+    exit();
+}
+
 $full_name = $user_data['Full_name'];
 
-// --- DASHBOARD DATA QUERIES ---
+// --- DATA QUERIES ---
+
+// 2. Financial Metrics
+$revenue_res = $conn->query("SELECT SUM(Amount) as total FROM payment WHERE MONTH(Date) = MONTH(CURRENT_DATE()) AND YEAR(Date) = YEAR(CURRENT_DATE())");
+$total_revenue = $revenue_res->fetch_assoc()['total'] ?? 0;
+
+$paid_count = $conn->query("SELECT COUNT(*) as total FROM student WHERE Monthly_Status = 'Paid'")->fetch_assoc()['total'];
+$unpaid_count = $conn->query("SELECT COUNT(*) as total FROM student WHERE Monthly_Status = 'Unpaid'")->fetch_assoc()['total'];
+
+// 3. Operational Stats
 $staff_count = $conn->query("SELECT COUNT(*) as total FROM staff WHERE Role = 'Coach'")->fetch_assoc()['total'];
 $student_count = $conn->query("SELECT COUNT(*) as total FROM student")->fetch_assoc()['total'];
 
-// New query for unpaid count
-$unpaid_count = $conn->query("SELECT COUNT(*) as total FROM student WHERE Monthly_Status = 'Unpaid'")->fetch_assoc()['total'];
+// 4. Recent Transactions
+$recent_payments = $conn->query("SELECT p.Amount, p.Date, s.Name FROM payment p JOIN student s ON p.Stud_ID = s.Stud_ID ORDER BY p.Date DESC LIMIT 5");
 
-// Upcoming Classes Query
-$upcoming_classes_query = "
-    SELECT c.Class_ID, c.Class_Name, c.Date, c.start_time, c.Level, 
-           GROUP_CONCAT(s.Full_name SEPARATOR ', ') as Coach_Names
-    FROM class c
-    LEFT JOIN class_coaches cc ON c.Class_ID = cc.Class_ID
-    LEFT JOIN staff s ON cc.Staff_ID = s.Staff_ID
-    WHERE c.Date >= CURDATE() AND c.Status != 'Canceled'
-    GROUP BY c.Class_ID
-    ORDER BY c.Date ASC, c.start_time ASC 
-    LIMIT 3";
+// 5. Upcoming Classes
+$upcoming_classes_query = "SELECT c.Class_ID, c.Class_Name, c.Date, c.start_time, c.Level FROM class c WHERE c.Date >= CURDATE() AND c.Status != 'Canceled' ORDER BY c.Date ASC LIMIT 3";
 $upcoming_classes_res = $conn->query($upcoming_classes_query);
 
-// --- NEW: Unpaid Students Query ---
-$unpaid_students_query = "
-    SELECT s.Stud_ID, s.Name, p.Full_Name as Parent_Name, p.Phone_Number
-    FROM student s
-    LEFT JOIN parent p ON s.Parent_ID = p.Parent_ID
-    WHERE s.Monthly_Status = 'Unpaid'
-    ORDER BY s.Name ASC 
-    LIMIT 5";
-$unpaid_res = $conn->query($unpaid_students_query);
+// 6. Unpaid Students
+$unpaid_res = $conn->query("SELECT s.Stud_ID, s.Name, p.Phone_Number FROM student s LEFT JOIN parent p ON s.Parent_ID = p.Parent_ID WHERE s.Monthly_Status = 'Unpaid' LIMIT 5");
 
 require '../lang.php';
 ?>
@@ -57,54 +53,28 @@ require '../lang.php';
 <head>
     <link rel="stylesheet" href="../main.css">
     <link rel="stylesheet" href="staff.css">
-    <title><?php echo $text['home']; ?></title>
+    <title>Admin Dashboard</title>
     <style>
-        .level-badge {
-            display: inline-block;
-            padding: 2px 8px;
-            border-radius: 10px;
-            font-size: 0.7em;
-            color: white;
-            text-transform: uppercase;
-            margin-left: 10px;
-            vertical-align: middle;
-        }
-        /* Custom red card for unpaid alerts */
-        .stat-card.red { background-color: #dc3545; color: white; }
-        .unpaid-item:hover { background-color: #fff5f5 !important; }
-        /* Standardize the row container */
-.class-item, .unpaid-item {
-    display: flex;
-    justify-content: space-between; 
-    align-items: center;
-    padding: 15px 25px; /* Increased horizontal padding for breathing room */
-}
+        .admin-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 20px; margin-bottom: 30px; }
+        .report-card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); transition: 0.3s; }
+        
+        /* Merged Revenue & Status Style */
+        .financial-flex { display: flex; justify-content: space-between; align-items: center; }
+        .rev-section { border-right: 1px solid #eee; padding-right: 20px; flex: 1; }
+        .status-section { padding-left: 20px; flex: 1; }
+        .rev-text { font-size: 2.2em; font-weight: bold; color: #28a745; margin: 5px 0; }
+        
+        /* Individual Management Cards */
+        .management-card { text-align: center; text-decoration: none; color: inherit; display: block; }
+        .management-card:hover { transform: translateY(-5px); }
+        .count-text { font-size: 2.5em; font-weight: bold; margin: 10px 0; display: block; }
+        .coach-color { color: #007bff; }
+        .student-color { color: #6f42c1; }
 
-/* Left Section: Name and Badge */
-.item-left {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    flex: 1; /* Takes up proportional space */
-    min-width: 250px;
-}
-
-/* Middle Section: Coach or Parent Name */
-.item-middle {
-    flex: 1;
-    text-align: left;
-    color: #666;
-    font-size: 0.9em;
-}
-
-/* Right Section: Time or Phone Number */
-.item-right {
-    flex: 0 0 200px; /* Fixed width so all times/phones line up vertically */
-    text-align: right;
-    font-weight: 500;
-    border-left: 1px solid #eee;
-    padding-left: 20px;
-}
+        .modern-table { width: 100%; border-collapse: separate; border-spacing: 0 10px; }
+        .modern-table td { padding: 15px; background: #fff; border-top: 1px solid #eee; border-bottom: 1px solid #eee; }
+        .amt-badge { font-weight: bold; color: #28a745; background: #e8f5e9; padding: 5px 12px; border-radius: 6px; }
+        .unpaid-item { border-left: 5px solid #dc3545; display: flex; justify-content: space-between; padding: 15px; margin-bottom: 10px; background: #fff; text-decoration: none; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
     </style>
 </head>
 <body>
@@ -112,119 +82,91 @@ require '../lang.php';
 <?php include 'sidebar.php'; ?>
 
 <div class="header">
-     <div class="header-left">
+    <div class="header-left">
         <button class="open-btn" onclick="w3_open()">☰</button>
-        <h1><?php echo $text['home']; ?></h1> 
+        <h1>Admin Overview</h1>
     </div>
-
     <div class="header-right">
-        <div class="dropdown-wrapper">
-            <select name="lang" id="lang" onchange="changeLang(this.value)">
-                <option value="en" <?php if($lang=='en') echo 'selected'; ?>>EN</option>
-                <option value="ms" <?php if($lang=='ms') echo 'selected'; ?>>BM</option>
-                <option value="cn" <?php if($lang=='cn') echo 'selected'; ?>>中文</option>
-            </select>
+            <div class="dropdown-wrapper">
+                <select name="lang" id="lang" onchange="changeLang(this.value)">
+                    <option value="en" <?php if($lang=='en') echo 'selected'; ?>>EN</option>
+                    <option value="ms" <?php if($lang=='ms') echo 'selected'; ?>>BM</option>
+                    <option value="cn" <?php if($lang=='cn') echo 'selected'; ?>>中文</option>
+                </select>
+            </div>
+            <a href="../logout.php"><?php echo $text['logout']; ?></a>
         </div>
-        <a href="../logout.php"><?php echo $text['logout']; ?></a>
-    </div>
 </div>
 
 <div class="dashboard-container">
     <div class="welcome-banner">
-        <h2><?php echo $text['welcome']; ?>, <?php echo htmlspecialchars($full_name); ?></h2>
+        <h2>Welcome Back, <?php echo htmlspecialchars($full_name); ?></h2>
     </div>
-    
-    <div class="stats-grid">
-        <a href="staff.php" style="text-decoration: none; color: inherit;">
-            <div class="stat-card blue">
-                <h3><?php echo $staff_count; ?></h3>
-                <p>Total Staff</p>
+
+    <div class="admin-grid">
+        <a href="check_payment.php" style="text-decoration: none; color: inherit;" class="report-card">
+            <h3 style="margin-top:0;">Monthly Financial Summary</h3>
+            <div class="financial-flex">
+                <div class="rev-section">
+                    <small>Total Revenue</small>
+                    <div class="rev-text">RM <?php echo number_format($total_revenue, 2); ?></div>
+                </div>
+                <div class="status-section">
+                    <div style="color: #28a745;">✅ Paid: <strong><?php echo $paid_count; ?></strong></div>
+                    <div style="color: #dc3545; margin-top: 10px;">❌ Unpaid: <strong><?php echo $unpaid_count; ?></strong></div>
+                </div>
             </div>
         </a>
-        <a href="studentlist.php" style="text-decoration: none; color: inherit;">
-            <div class="stat-card green">
-                <h3><?php echo $student_count; ?></h3>
-                <p>Active Students</p>
-            </div>
+
+        <a href="staff.php" class="report-card management-card">
+            <h3>Coaches</h3>
+            <span class="count-text coach-color"><?php echo $staff_count; ?></span>
+            <small>Manage Staff &rarr;</small>
+        </a>
+
+        <a href="studentlist.php" class="report-card management-card">
+            <h3>Active Students</h3>
+            <span class="count-text student-color"><?php echo $student_count; ?></span>
+            <small>Manage Enrollment &rarr;</small>
         </a>
     </div>
 
-    <div class="upcoming-section">
-        <div style="display: flex; justify-content: space-between; align-items: center;">
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+        <div class="upcoming-section">
             <h3>Upcoming Classes</h3>
-            <a href="schedule.php" style="font-size: 0.85em; color: #dc3545; text-decoration: none; font-weight: bold;">View All &rarr;</a>
+            <?php while($row = $upcoming_classes_res->fetch_assoc()): ?>
+                <a href="class_details.php?id=<?php echo $row['Class_ID']; ?>" class="unpaid-item" style="border-left-color: #28a745;">
+                    <span><strong><?php echo htmlspecialchars($row['Class_Name']); ?></strong></span>
+                    <span style="color: #666;"><?php echo date('d M, h:i A', strtotime($row['Date'] . ' ' . $row['start_time'])); ?></span>
+                </a>
+            <?php endwhile; ?>
         </div>
-        <div class="class-list">
-            <?php if ($upcoming_classes_res && $upcoming_classes_res->num_rows > 0): ?>
-                <?php while($row = $upcoming_classes_res->fetch_assoc()): 
-                    $levelColor = ($row['Level'] == 'Advanced') ? '#dc3545' : '#28a745';
-                ?>
-                    <a href="class_details.php?id=<?php echo $row['Class_ID']; ?>" class="class-item-link" style="text-decoration: none;">
-                        <div class="class-item" style="border-left: 5px solid <?php echo $levelColor; ?>;">
-                                <div class="item-left">
-                                    <span class="class-name" style="font-weight: bold; font-size: 1.1em; color: #333;">
-                                        <?php echo htmlspecialchars($row['Class_Name']); ?>
-                                    </span>
-                                    <span class="level-badge" style="background-color: <?php echo $levelColor; ?>;">
-                                        <?php echo $row['Level']; ?>
-                                    </span>
-                                </div>
 
-                                <div class="item-middle">
-                                    <strong>Coach:</strong> <?php echo $row['Coach_Names'] ? htmlspecialchars($row['Coach_Names']) : 'Pending'; ?>
-                                </div>
-
-                                <div class="item-right" style="color: #444;">
-                                    <?php echo date('d M Y, h:i A', strtotime($row['Date'] . ' ' . $row['start_time'])); ?>
-                                </div>
-                            </div>
-                    </a>
-                <?php endwhile; ?>
-            <?php else: ?>
-                <p class="no-data">No upcoming classes scheduled.</p>
-            <?php endif; ?>
+        <div class="upcoming-section">
+            <h3>Fee Alerts</h3>
+            <?php while($row = $unpaid_res->fetch_assoc()): ?>
+                <a href="student_details.php?id=<?php echo $row['Stud_ID']; ?>" class="unpaid-item">
+                    <span><strong><?php echo htmlspecialchars($row['Name']); ?></strong></span>
+                    <span style="color: #dc3545; font-weight: bold;">📞 <?php echo htmlspecialchars($row['Phone_Number']); ?></span>
+                </a>
+            <?php endwhile; ?>
         </div>
     </div>
-
-    <div class="upcoming-section" style="margin-top: 30px;">
-        <div style="display: flex; justify-content: space-between; align-items: center;">
-            <h3>Unpaid Monthly Fees</h3>
-            <a href="check_payment.php" style="font-size: 0.85em; color: #dc3545; text-decoration: none; font-weight: bold;">View All &rarr;</a>
-        </div>
-        <div class="class-list">
-            <?php if ($unpaid_res && $unpaid_res->num_rows > 0): ?>
-                <?php while($row = $unpaid_res->fetch_assoc()): ?>
-                    <a href="student_details.php?id=<?php echo $row['Stud_ID']; ?>" style="text-decoration: none;">
-                        <div class="class-item unpaid-item" style="border-left: 5px solid #dc3545;">
-                            <div class="item-left">
-                                <span style="font-weight: bold; color: #333; font-size: 1.1em;">
-                                    <?php echo htmlspecialchars($row['Name']); ?>
-                                </span>
-                            </div>
-
-                            <div class="item-middle">
-                                Parent: <?php echo htmlspecialchars($row['Parent_Name'] ?? 'N/A'); ?>
-                            </div>
-
-                            <div class="item-right" style="color: #dc3545; font-weight: bold;">
-                                📞 <?php echo htmlspecialchars($row['Phone_Number'] ?? 'No Contact'); ?>
-                            </div>
-                        </div>
-                    </a>
-                <?php endwhile; ?>
-            <?php else: ?>
-                <p style="color: #28a745; font-weight: bold;">✅ All payments are up to date!</p>
-            <?php endif; ?>
-        </div>
+    <div class="report-card" style="margin-bottom: 30px;">
+        <h3>Recent Transactions</h3>
+        <table class="modern-table">
+            <?php while($row = $recent_payments->fetch_assoc()): ?>
+                <tr>
+                    <td><strong><?php echo date('d M', strtotime($row['Date'])); ?></strong></td>
+                    <td><?php echo htmlspecialchars($row['Name']); ?></td>
+                    <td style="text-align: right;"><span class="amt-badge">+ RM <?php echo number_format($row['Amount'], 2); ?></span></td>
+                </tr>
+            <?php endwhile; ?>
+        </table>
     </div>
-
 </div>
 
-<script>
-function changeLang(lang) { window.location.href = 'main.php?lang=' + lang; }
-function w3_open() { document.getElementById("mySidebar").classList.add("active"); }
-function w3_close() { document.getElementById("mySidebar").classList.remove("active"); }
-</script>
+<script>function w3_open() { document.getElementById("mySidebar").classList.add("active"); }</script>
 
 </body>
 </html>

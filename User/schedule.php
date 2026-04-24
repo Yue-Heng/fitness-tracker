@@ -4,7 +4,7 @@ include '../db_connect.php';
 require '../lang.php'; 
 
 if (!isset($_SESSION['user_id'])) {
-    header("Location: login.php");
+    header("Location: index.php");
     exit();
 }
 
@@ -53,6 +53,7 @@ while($student = $students->fetch_assoc()) {
     <link rel="stylesheet" href="../main.css">
     <link rel="stylesheet" href="user.css">
     <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
     <style>
         /* --- INTEGRATED CSS FROM USER.CSS --- */
         
@@ -133,6 +134,9 @@ while($student = $students->fetch_assoc()) {
     <div class="header">
         <div class="header-left">
             <button class="open-btn" onclick="w3_open()">☰</button>
+            <a href="main.php" class="home-link">
+        <span class="material-symbols-outlined">home</span>
+    </a>
             <h1><?php echo $text['schedule']; ?></h1>
         </div>
         <div class="header-right">
@@ -172,7 +176,7 @@ document.addEventListener('DOMContentLoaded', function() {
         expandRows: true,
         handleWindowResize: true,
         allDaySlot: false,
-        slotMinTime: '08:00:00', 
+        slotMinTime: '19:00:00', 
         slotMaxTime: '23:00:00', 
         slotDuration: '00:30:00',
         headerToolbar: {
