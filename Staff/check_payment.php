@@ -92,7 +92,7 @@ $result_history = $stmt_hist->get_result();
 <html lang="<?php echo $lang; ?>">
 <head>
     <meta charset="UTF-8">
-    <title>Admin - Payment Tracking</title>
+    <title><?php echo $text['ptrack'];  ?></title>
     <link rel="stylesheet" href="../main.css">
     <link rel="stylesheet" href="staff.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
@@ -123,9 +123,9 @@ $result_history = $stmt_hist->get_result();
     <div class="header-left">
         <button class="open-btn" onclick="w3_open()">☰</button>
         <a href="main.php" class="home-link">
-        <span class="material-symbols-outlined">home</span>
+        <span class="material-symbols-outlined"><?php echo $text['home'];  ?></span>
     </a>
-        <h1>Payment Management</h1>
+        <h1><?php echo $text['pmanage'];  ?></h1>
     </div>
     <div class="header-right">
             <div class="dropdown-wrapper">
@@ -169,19 +169,19 @@ $result_history = $stmt_hist->get_result();
     <h2 style="margin:0; color: #1e293b;"><?php echo "$month_name $view_year"; ?></h2>
     
     <button type="button" onclick="updateView()" class="btn-approve" style="padding: 10px 20px;">
-        Go <i class="fas fa-sync-alt"></i>
+        <?php echo $text['go'];  ?> <i class="fas fa-sync-alt"></i>
     </button>
 </div>
 
     <div class="card" style="margin-bottom: 30px;">
-        <h3><i class="fas fa-exclamation-circle" style="color: #ef4444;"></i> Currently Unpaid Students</h3>
+        <h3><i class="fas fa-exclamation-circle" style="color: #ef4444;"></i><?php echo $text['curr_unpaid'];  ?></h3>
         <table class="details-table" style="width:100%; border-collapse: collapse;">
             <thead>
                 <tr style="text-align:left; background: #f8fafc; color: #64748b;">
-                    <th style="padding: 15px;">STUDENT</th>
-                    <th>PARENT</th>
-                    <th>CONTACT</th>
-                    <th>STATUS</th>
+                    <th style="padding: 15px;"><?php echo $text['student'];  ?></th>
+                    <th><?php echo $text['parent'];  ?></th>
+                    <th><?php echo $text['contact'];  ?></th>
+                    <th><?php echo $text['status'];  ?></th>
                 </tr>
             </thead>
             <tbody>
@@ -191,25 +191,25 @@ $result_history = $stmt_hist->get_result();
                             <td style="padding: 15px;"><strong><?php echo htmlspecialchars($row['Name']); ?></strong></td>
                             <td><?php echo htmlspecialchars($row['Parent_Name'] ?? 'N/A'); ?></td>
                             <td><?php echo htmlspecialchars($row['Phone_Number'] ?? 'N/A'); ?></td>
-                            <td><span class="status-badge status-Unpaid">Unpaid</span></td>
+                            <td><span class="status-badge status-Unpaid"><?php echo $text['unpaid'];  ?></span></td>
                         </tr>
                     <?php endwhile; ?>
                 <?php else: ?>
-                    <tr><td colspan="4" style="text-align:center; padding:30px; color: #64748b;">All payments for the current month are cleared!</td></tr>
+                    <tr><td colspan="4" style="text-align:center; padding:30px; color: #64748b;"><?php echo $text['clear_pay'];  ?></td></tr>
                 <?php endif; ?>
             </tbody>
         </table>
     </div>
 
     <div class="card">
-        <h3><i class="fas fa-file-invoice-dollar" style="color: #10b981;"></i> Payment Submissions</h3>
+        <h3><i class="fas fa-file-invoice-dollar" style="color: #10b981;"></i> <?php echo $text['pay_subm'];  ?></h3>
         <table class="details-table" style="width:100%; border-collapse: collapse;">
             <thead>
                 <tr style="text-align:left; background: #f8fafc; color: #64748b;">
-                    <th style="padding: 15px;">DATE</th>
-                    <th>PARENT / STUDENT IDS</th>
-                    <th>AMOUNT</th>
-                    <th>ACTION</th>
+                    <th style="padding: 15px;"><?php echo $text['date'];  ?></th>
+                    <th><?php echo $text['p/s_id'];  ?></th>
+                    <th><?php echo $text['amount'];  ?></th>
+                    <th><?php echo $text['action'];  ?></th>
                 </tr>
             </thead>
             <tbody>
@@ -226,16 +226,16 @@ $result_history = $stmt_hist->get_result();
                                     <a href="?approve_id=<?php echo $row['Payment_ID']; ?>&month=<?php echo $view_month; ?>&year=<?php echo $view_year; ?>" 
                                     class="btn-approve" 
                                     onclick="return confirm('Confirm receipt of RM <?php echo $row['Amount']; ?>?')">
-                                    <i class="fas fa-check"></i> Approve
+                                    <i class="fas fa-check"></i> <?php echo $text['approve'];  ?>
                                     </a>
                                 <?php else: ?>
-                                    <span class="status-badge status-Approved">Approved</span>
+                                    <span class="status-badge status-Approved"><?php echo $text['approved'];  ?></span>
                                 <?php endif; ?>
                             </td>
                         </tr>
                     <?php endwhile; ?>
                 <?php else: ?>
-                    <tr><td colspan="5" style="text-align:center; padding:30px; color: #64748b;">No payment history found for this period.</td></tr>
+                    <tr><td colspan="5" style="text-align:center; padding:30px; color: #64748b;"><?php echo $text['no_paym'];  ?>.</td></tr>
                 <?php endif; ?>
             </tbody>
         </table>

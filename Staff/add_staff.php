@@ -108,11 +108,11 @@ mysqli_close($conn);
 
 <div id="popup" class="popup-overlay" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); justify-content: center; align-items: center; z-index: 1000;">
     <div class="popup-box" style="background: white; padding: 30px; border-radius: 8px; text-align: center;">
-        <h2><?php echo $text['success'] ?? 'Success!'; ?></h2>
-        <p><?php echo $text['success_msg'] ?? 'Coach added successfully.'; ?></p>
+        <h2><?php echo $text['success'] ; ?></h2>
+        <p><?php echo $text['add_success_msg']; ?></p>
 
-        <button class="btn-back" onclick="goMain()" style="padding: 10px 20px; cursor: pointer;">Back to List</button>
-        <button class="btn-add" onclick="addMore()" style="padding: 10px 20px; cursor: pointer; background: #28a745; color: white; border: none;">Add Another</button>
+        <button class="btn-back" onclick="goMain()" style="padding: 10px 20px; cursor: pointer;"><?php echo $text['back'];  ?></button>
+        <button class="btn-add" onclick="addMore()" style="padding: 10px 20px; cursor: pointer; background: #28a745; color: white; border: none;"><?php echo $text['add'];  ?></button>
     </div>
 </div>
 

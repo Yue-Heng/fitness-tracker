@@ -84,7 +84,7 @@ require '../lang.php';
 <div class="header">
     <div class="header-left">
         <button class="open-btn" onclick="w3_open()">☰</button>
-        <h1>Admin Overview</h1>
+        <h1><?php echo $text['adminoverview'];  ?></h1>
     </div>
     <div class="header-right">
             <div class="dropdown-wrapper">
@@ -100,40 +100,40 @@ require '../lang.php';
 
 <div class="dashboard-container">
     <div class="welcome-banner">
-        <h2>Welcome Back, <?php echo htmlspecialchars($full_name); ?></h2>
+        <h2><?php echo $text['welcome']; ?> <?php echo htmlspecialchars($full_name); ?></h2>
     </div>
 
     <div class="admin-grid">
         <a href="check_payment.php" style="text-decoration: none; color: inherit;" class="report-card">
-            <h3 style="margin-top:0;">Monthly Financial Summary</h3>
+            <h3 style="margin-top:0;"><?php echo $text['financialsum']; ?></h3>
             <div class="financial-flex">
                 <div class="rev-section">
-                    <small>Total Revenue</small>
+                    <small><?php echo $text['totalrev']; ?></small>
                     <div class="rev-text">RM <?php echo number_format($total_revenue, 2); ?></div>
                 </div>
                 <div class="status-section">
-                    <div style="color: #28a745;">✅ Paid: <strong><?php echo $paid_count; ?></strong></div>
-                    <div style="color: #dc3545; margin-top: 10px;">❌ Unpaid: <strong><?php echo $unpaid_count; ?></strong></div>
+                    <div style="color: #28a745;">✅ <?php echo $text['paid']; ?>: <strong><?php echo $paid_count; ?></strong></div>
+                    <div style="color: #dc3545; margin-top: 10px;">❌ <?php echo $text['unpaid']; ?>: <strong><?php echo $unpaid_count; ?></strong></div>
                 </div>
             </div>
         </a>
 
         <a href="staff.php" class="report-card management-card">
-            <h3>Coaches</h3>
+            <h3><?php echo $text['coaches']; ?></h3>
             <span class="count-text coach-color"><?php echo $staff_count; ?></span>
-            <small>Manage Staff &rarr;</small>
+            <small><?php echo $text['managestaff']; ?> &rarr;</small>
         </a>
 
         <a href="studentlist.php" class="report-card management-card">
-            <h3>Active Students</h3>
+            <h3><?php echo $text['activestud']; ?></h3>
             <span class="count-text student-color"><?php echo $student_count; ?></span>
-            <small>Manage Enrollment &rarr;</small>
+            <small><?php echo $text['manageenroll']; ?> &rarr;</small>
         </a>
     </div>
 
     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
         <div class="upcoming-section">
-            <h3>Upcoming Classes</h3>
+            <h3><?php echo $text['upcomingclass']; ?> </h3>
             <?php while($row = $upcoming_classes_res->fetch_assoc()): ?>
                 <a href="class_details.php?id=<?php echo $row['Class_ID']; ?>" class="unpaid-item" style="border-left-color: #28a745;">
                     <span><strong><?php echo htmlspecialchars($row['Class_Name']); ?></strong></span>
@@ -143,7 +143,7 @@ require '../lang.php';
         </div>
 
         <div class="upcoming-section">
-            <h3>Fee Alerts</h3>
+            <h3><?php echo $text['outstandingfees']; ?> </h3>
             <?php while($row = $unpaid_res->fetch_assoc()): ?>
                 <a href="student_details.php?id=<?php echo $row['Stud_ID']; ?>" class="unpaid-item">
                     <span><strong><?php echo htmlspecialchars($row['Name']); ?></strong></span>
@@ -153,7 +153,7 @@ require '../lang.php';
         </div>
     </div>
     <div class="report-card" style="margin-bottom: 30px;">
-        <h3>Recent Transactions</h3>
+        <h3><?php echo $text['recenttrans']; ?> </h3>
         <table class="modern-table">
             <?php while($row = $recent_payments->fetch_assoc()): ?>
                 <tr>
@@ -166,7 +166,14 @@ require '../lang.php';
     </div>
 </div>
 
-<script>function w3_open() { document.getElementById("mySidebar").classList.add("active"); }</script>
+<script>
+function changeLang(lang) { 
+    const urlParams = new URLSearchParams(window.location.search);
+    urlParams.set('lang', lang);
+    window.location.search = urlParams.toString();
+}
+function w3_open() { document.getElementById("mySidebar").classList.add("active"); }
+</script>
 
 </body>
 </html>

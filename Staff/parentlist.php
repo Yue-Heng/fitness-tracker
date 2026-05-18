@@ -50,9 +50,6 @@ function toggleOrder($current_col, $target_col, $current_order) {
             <a href="main.php" class="home-link">
         <span class="material-symbols-outlined">home</span>
     </a>
-            <a href="main.php" class="home-btn" title="Go to Home">
-        <i class="fa fa-home"></i> 🏠
-    </a>
             <h1><?php echo $text['parent_list'] ?? 'Parent Directory'; ?></h1>
         </div>
 

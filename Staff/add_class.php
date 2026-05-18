@@ -79,7 +79,7 @@ $coaches_res = $conn->query("SELECT Staff_ID, Full_name FROM staff WHERE Role = 
 <html lang="<?php echo $lang; ?>">
 <head>
     <meta charset="UTF-8">
-    <title>Add New Class</title>
+    <title><?php echo $text['add_class'];  ?></title>
     <link rel="stylesheet" href="../main.css">
     <link rel="stylesheet" href="staff.css">
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
@@ -137,7 +137,7 @@ $coaches_res = $conn->query("SELECT Staff_ID, Full_name FROM staff WHERE Role = 
     <div class="header-left">
         <button class="open-btn" onclick="w3_open()">☰</button>
         <a href="main.php" class="home-link">
-        <span class="material-symbols-outlined">home</span>
+        <span class="material-symbols-outlined"><?php echo $text['home'];  ?></span>
     </a>
         <h1><?php echo $text['add_class'] ?? 'Add New Class'; ?></h1>
     </div>
@@ -156,12 +156,12 @@ $coaches_res = $conn->query("SELECT Staff_ID, Full_name FROM staff WHERE Role = 
 <div class="details-container">
     <div class="card"> 
         <a href="schedule.php" class="back-button" style="text-decoration: none; font-size: 24px; color: #333;">&#8592;</a>
-        <h2 style="text-align: center;">Create New Entry</h2>
+        <h2 style="text-align: center;"><?php echo $text['new_entry'];  ?></h2>
         
         <form action="add_class.php" method="POST">
             <table class="details-table" style="width: 100%; border-collapse: collapse;">
                 <tr>
-                    <th>Class Name</th>
+                    <th><?php echo $text['cname'];  ?></th>
                     <td>
                         <input type="text" name="class_name" placeholder="e.g. Wushu Training" class="<?php echo isset($errors['class_name']) ? 'input-error' : ''; ?>" value="<?php echo htmlspecialchars($_POST['class_name'] ?? ''); ?>">
                         <?php if(isset($errors['class_name'])) echo "<span class='error-msg'>{$errors['class_name']}</span>"; ?>
@@ -169,17 +169,17 @@ $coaches_res = $conn->query("SELECT Staff_ID, Full_name FROM staff WHERE Role = 
                 </tr>
                 
                 <tr>
-                    <th>Level</th>
+                    <th><?php echo $text['level'];  ?></th>
                     <td>
                         <select name="level">
-                            <option value="Beginner" <?php echo (($_POST['level'] ?? '') == 'Beginner') ? 'selected' : ''; ?>>Beginner</option>
-                            <option value="Advanced" <?php echo (($_POST['level'] ?? '') == 'Advanced') ? 'selected' : ''; ?>>Advanced</option>
+                            <option value="Beginner" <?php echo (($_POST['level'] ?? '') == 'Beginner') ? 'selected' : ''; ?>><?php echo $text['beginner'];  ?></option>
+                            <option value="Advanced" <?php echo (($_POST['level'] ?? '') == 'Advanced') ? 'selected' : ''; ?>><?php echo $text['advanced'];  ?></option>
                         </select>
                     </td>
                 </tr>
 
                 <tr>
-                    <th>Student Limit</th>
+                    <th><?php echo $text['limit'];  ?></th>
                     <td>
                         <input type="number" name="capacity" class="<?php echo isset($errors['capacity']) ? 'input-error' : ''; ?>" value="<?php echo htmlspecialchars($_POST['capacity'] ?? '20'); ?>">
                         <?php if(isset($errors['capacity'])) echo "<span class='error-msg'>{$errors['capacity']}</span>"; ?>
@@ -187,7 +187,7 @@ $coaches_res = $conn->query("SELECT Staff_ID, Full_name FROM staff WHERE Role = 
                 </tr>
 
                 <tr>
-                    <th>Instructor</th>
+                    <th><?php echo $text['instructor'];  ?></th>
                     <td>
                         <div class="coach-grid">
                             <?php while($coach = $coaches_res->fetch_assoc()): ?>
@@ -202,43 +202,43 @@ $coaches_res = $conn->query("SELECT Staff_ID, Full_name FROM staff WHERE Role = 
                 </tr>
                 
                 <tr>
-                    <th>Time Slot</th>
+                    <th><?php echo $text['time'];  ?></th>
                     <td>
                         <div style="display: flex; gap: 10px; align-items: center;">
                             <input type="time" name="start_time" value="<?php echo $_POST['start_time'] ?? '20:00'; ?>" style="width: auto;">
-                            <span>to</span>
+                            <span><?php echo $text['to'];  ?></span>
                             <input type="time" name="end_time" value="<?php echo $_POST['end_time'] ?? '22:00'; ?>" style="width: auto;">
                         </div>
                     </td>
                 </tr>
 
                 <tr>
-                    <th>Date</th>
+                    <th><?php echo $text['date'];  ?></th>
                     <td>
                         <input type="date" name="date" value="<?php echo $_POST['date'] ?? date('Y-m-d'); ?>">
                     </td>
                 </tr>
 
                 <tr>
-                    <th>Status</th>
+                    <th><?php echo $text['status'];  ?></th>
                     <td>
                         <select name="status">
-                            <option value="Ongoing">Ongoing</option>
-                            <option value="Completed">Completed</option>
-                            <option value="Canceled">Canceled</option>
+                            <option value="Ongoing"><?php echo $text['ongoing'];  ?></option>
+                            <option value="Completed"><?php echo $text['completed'];  ?></option>
+                            <option value="Canceled"><?php echo $text['cancelled'];  ?></option>
                         </select>
                     </td>
                 </tr>
 
                 <tr>
-                    <th>Description</th>
+                    <th><?php echo $text['description'];  ?></th>
                     <td><textarea name="class_details" rows="3"><?php echo htmlspecialchars($_POST['class_details'] ?? ''); ?></textarea></td>
                 </tr>
             </table>
 
             <div class="action-bar" style="margin-top: 20px; display: flex; justify-content: flex-end; gap: 10px;">
-                <a href="schedule.php" class="btn btn-back" style="background-color: #6c757d; color: white; padding: 10px 25px; text-decoration: none; border-radius: 4px; font-weight: bold;">Back</a>
-                <button type="submit" class="btn add-btn" style="background-color: #28a745; color: white; padding: 10px 25px; border: none; border-radius: 4px; font-weight: bold; cursor: pointer;">Add New Class</button>
+                <a href="schedule.php" class="btn btn-back" style="background-color: #6c757d; color: white; padding: 10px 25px; text-decoration: none; border-radius: 4px; font-weight: bold;"><?php echo $text['back'];  ?></a>
+                <button type="submit" class="btn add-btn" style="background-color: #28a745; color: white; padding: 10px 25px; border: none; border-radius: 4px; font-weight: bold; cursor: pointer;"><?php echo $text['add_class'];  ?></button>
             </div>
         </form>
     </div>

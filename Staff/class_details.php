@@ -55,7 +55,7 @@ $has_announcement = $ann_stmt->get_result()->num_rows > 0;
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Edit Class</title>
+    <title><?php echo $text['edit_class'];  ?></title>
     <link rel="stylesheet" href="../main.css">
     <link rel="stylesheet" href="staff.css">
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
@@ -68,9 +68,9 @@ $has_announcement = $ann_stmt->get_result()->num_rows > 0;
     <div class="header-left">
         <button class="open-btn" onclick="w3_open()">☰</button>
         <a href="main.php" class="home-link">
-        <span class="material-symbols-outlined">home</span>
+        <span class="material-symbols-outlined"><?php echo $text['home'];  ?></span>
     </a>
-        <h1>Edit Class Info</h1>
+        <h1><?php echo $text['edit_class'];  ?></h1>
     </div>
     <div class="header-right">
             <div class="dropdown-wrapper">
@@ -115,17 +115,17 @@ $has_announcement = $ann_stmt->get_result()->num_rows > 0;
                                     </label>
                                 <?php endwhile; ?>
                             <?php else: ?>
-                                <p style="color: red;">No coaches found.</p>
+                                <p style="color: red;"><?php echo $text['no_found'];  ?>.</p>
                             <?php endif; ?>
                             </div>
                     </td>
                 </tr>
                 <tr>
-                <th>Level</th>
+                <th><?php echo $text['level'];  ?></th>
                 <td>
                     <select name="level" required>
-                        <option value="Beginner" <?php if($class['Level'] == 'Beginner') echo 'selected'; ?>>Beginner</option>
-                        <option value="Advanced" <?php if($class['Level'] == 'Advanced') echo 'selected'; ?>>Advanced</option>
+                        <option value="Beginner" <?php if($class['Level'] == 'Beginner') echo 'selected'; ?>><?php echo $text['beginner'];  ?></option>
+                        <option value="Advanced" <?php if($class['Level'] == 'Advanced') echo 'selected'; ?>><?php echo $text['advanced'];  ?></option>
                     </select>
                 </td>
             </tr>
@@ -138,7 +138,7 @@ $has_announcement = $ann_stmt->get_result()->num_rows > 0;
                     <td>
                         <div style="display: flex; gap: 5px; align-items: center;">
                             <input type="time" name="start_time" value="<?php echo $class['start_time']; ?>">
-                            <span>to</span>
+                            <span><?php echo $text['to'];  ?></span>
                             <input type="time" name="end_time" value="<?php echo $class['end_time']; ?>">
                         </div>
                     </td>
@@ -163,7 +163,7 @@ $has_announcement = $ann_stmt->get_result()->num_rows > 0;
 </a>
                 <?php if (isset($_GET['id'])): ?>
                     <button type="button" onclick="confirmDelete(<?php echo $_GET['id']; ?>)" class="btn delete-btn" style="border: none; cursor: pointer;  background-color: #dc3545; color: white; border-radius: 4px;">
-                        <?php echo $text['delete'] ?? 'Delete'; ?>
+                        <?php echo $text['delete']; ?>
                     </button>
                 <?php endif; ?>
             </div>
