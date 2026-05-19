@@ -116,7 +116,7 @@ $students = $stmt->get_result();
     <div class="header-left">
         <button class="open-btn" onclick="w3_open()">☰</button>
         <a href="main.php" class="home-link">
-        <span class="material-symbols-outlined">home</span>
+        <span class="material-symbols-outlined"><?php echo $text['home']; ?></span>
     </a>
         <h1><?php echo $text['markattn']; ?></h1>
     </div>
@@ -180,7 +180,7 @@ $students = $stmt->get_result();
 
         <div style="margin-top: 20px; display: flex; gap: 10px;">
             <a href="schedule.php" class="dash-btn" style="background: #6c757d;"><?php echo $text['back']; ?></a>
-            <button type="submit" class="dash-btn" style="background: #28a745;"><?php echo $text['save'] ?? 'Save Attendance'; ?></button>
+            <button type="submit" class="dash-btn" style="background: #28a745;"><?php echo $text['save'] ; ?></button>
         </div>
     </div>
 </form>

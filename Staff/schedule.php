@@ -133,7 +133,7 @@ $result = mysqli_query($conn, $sql);
         <div class="header-left">
             <button class="open-btn" onclick="w3_open()">☰</button>
             <a href="main.php" class="home-link">
-        <span class="material-symbols-outlined">home</span>
+        <span class="material-symbols-outlined"><?php echo $text['home']; ?></span>
     </a>
             <h1><?php echo $text['cschedule']; ?></h1>
         </div>
@@ -223,7 +223,7 @@ $result = mysqli_query($conn, $sql);
                         ?>
                     </div>
                 <?php else: ?>
-                    <i style="color: #999;">Unassigned</i>
+                    <i style="color: #999;"><?php echo $text['Unassigned']; ?></i>
                 <?php endif; ?>
             </td>
 
@@ -233,7 +233,7 @@ $result = mysqli_query($conn, $sql);
                         <?php echo $text['attendance']; ?>
                     </a>
                 <?php else: ?>
-                    <span style="color: #999; font-size: 0.85em;"><i>Locked</i></span>
+                    <span style="color: #999; font-size: 0.85em;"><i><?php echo $text['lock']; ?></i></span>
                 <?php endif; ?>
             </td>
         </tr>

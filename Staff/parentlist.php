@@ -48,9 +48,9 @@ function toggleOrder($current_col, $target_col, $current_order) {
         <div class="header-left">
             <button class="open-btn" onclick="w3_open()">☰</button>
             <a href="main.php" class="home-link">
-        <span class="material-symbols-outlined">home</span>
+        <span class="material-symbols-outlined"><?php echo $text['home']; ?></span>
     </a>
-            <h1><?php echo $text['parent_list'] ?? 'Parent Directory'; ?></h1>
+            <h1><?php echo $text['viewplist'] ; ?></h1>
         </div>
 
         <div class="header-right">
@@ -70,11 +70,11 @@ function toggleOrder($current_col, $target_col, $current_order) {
         <form method="GET" action="parentlist.php" style="margin-bottom: 20px; display: flex; justify-content: center; align-items: center; gap: 15px;">
             <div style="display: flex; align-items: center; gap: 10px;">
                 <input type="text" name="search" class="search-input" placeholder="Search parent or phone..." value="<?php echo htmlspecialchars($search); ?>">
-                <button type="submit" class="btn btn-save" style="padding: 8px 15px;">Search</button>
+                <button type="submit" class="btn btn-save" style="padding: 8px 15px;"><?php echo $text['search']; ?></button>
             </div>
 
             <div style="margin-left: auto;">
-                <span>Show: </span>
+                <span><?php echo $text['show']; ?>: </span>
                 <select onchange="location.href='?limit='+this.value" class="limit-selector">
                     <option value="10" <?php if($limit == 10) echo 'selected'; ?>>10</option>
                     <option value="25" <?php if($limit == 25) echo 'selected'; ?>>25</option>
@@ -104,7 +104,7 @@ function toggleOrder($current_col, $target_col, $current_order) {
                     </tr>
                     <?php endwhile; ?>
                 <?php else: ?>
-                    <tr><td colspan="4" style="text-align: center; padding: 20px; color: #999;">No parents found.</td></tr>
+                    <tr><td colspan="4" style="text-align: center; padding: 20px; color: #999;"><?php echo $text['nop']; ?>.</td></tr>
                 <?php endif; ?>
             </tbody>
         </table>

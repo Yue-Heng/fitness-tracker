@@ -106,7 +106,7 @@ $existing_ann = $stmt->get_result()->fetch_assoc();
     <div class="header">
         <div class="header-left">
             <a href="main.php" class="home-link">
-                <span class="material-symbols-outlined">home</span>
+                <span class="material-symbols-outlined"><?php echo $text['home']; ?></span>
              </a>
             <button class="open-btn" onclick="w3_open()">☰</button>
             <h1><?php echo $text['makeann']; ?></h1>

@@ -22,6 +22,17 @@ if (!$user_data || $user_data['Role'] !== 'Admin') {
 
 $full_name = $user_data['Full_name'];
 
+// --- AUTOMATIC MONTHLY RESET ---
+// If today is the 1st day of the month, reset all students to 'Unpaid'
+if (date('d') === '01') {
+    $conn->query("UPDATE student SET Monthly_Status = 'Unpaid' WHERE Monthly_Status = 'Paid'");
+}
+
+// --- TWO WEEKS CONDITION ---
+// Day of the month without leading zeros (1 to 31). 15 means 14 days (2 weeks) have passed.
+$current_day_of_month = (int)date('j');
+$show_outstanding_fees = ($current_day_of_month >= 15);
+
 // --- DATA QUERIES ---
 
 // 2. Financial Metrics
@@ -42,8 +53,11 @@ $recent_payments = $conn->query("SELECT p.Amount, p.Date, s.Name FROM payment p 
 $upcoming_classes_query = "SELECT c.Class_ID, c.Class_Name, c.Date, c.start_time, c.Level FROM class c WHERE c.Date >= CURDATE() AND c.Status != 'Canceled' ORDER BY c.Date ASC LIMIT 3";
 $upcoming_classes_res = $conn->query($upcoming_classes_query);
 
-// 6. Unpaid Students
-$unpaid_res = $conn->query("SELECT s.Stud_ID, s.Name, p.Phone_Number FROM student s LEFT JOIN parent p ON s.Parent_ID = p.Parent_ID WHERE s.Monthly_Status = 'Unpaid' LIMIT 5");
+// 6. Unpaid Students (Only query if we are actually going to display it)
+$unpaid_res = null;
+if ($show_outstanding_fees) {
+    $unpaid_res = $conn->query("SELECT s.Stud_ID, s.Name, p.Phone_Number FROM student s LEFT JOIN parent p ON s.Parent_ID = p.Parent_ID WHERE s.Monthly_Status = 'Unpaid' LIMIT 5");
+}
 
 require '../lang.php';
 ?>
@@ -53,7 +67,7 @@ require '../lang.php';
 <head>
     <link rel="stylesheet" href="../main.css">
     <link rel="stylesheet" href="staff.css">
-    <title>Admin Dashboard</title>
+    <title><?php echo $text['addash']; ?></title>
     <style>
         .admin-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 20px; margin-bottom: 30px; }
         .report-card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); transition: 0.3s; }
@@ -75,6 +89,11 @@ require '../lang.php';
         .modern-table td { padding: 15px; background: #fff; border-top: 1px solid #eee; border-bottom: 1px solid #eee; }
         .amt-badge { font-weight: bold; color: #28a745; background: #e8f5e9; padding: 5px 12px; border-radius: 6px; }
         .unpaid-item { border-left: 5px solid #dc3545; display: flex; justify-content: space-between; padding: 15px; margin-bottom: 10px; background: #fff; text-decoration: none; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        
+        /* Dynamic Grid Layout Adjustments */
+        .middle-grid { display: grid; gap: 20px; }
+        .grid-2-col { grid-template-columns: 1fr 1fr; }
+        .grid-1-col { grid-template-columns: 1fr; }
     </style>
 </head>
 <body>
@@ -131,7 +150,7 @@ require '../lang.php';
         </a>
     </div>
 
-    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+    <div class="middle-grid <?php echo $show_outstanding_fees ? 'grid-2-col' : 'grid-1-col'; ?>">
         <div class="upcoming-section">
             <h3><?php echo $text['upcomingclass']; ?> </h3>
             <?php while($row = $upcoming_classes_res->fetch_assoc()): ?>
@@ -142,17 +161,20 @@ require '../lang.php';
             <?php endwhile; ?>
         </div>
 
-        <div class="upcoming-section">
-            <h3><?php echo $text['outstandingfees']; ?> </h3>
-            <?php while($row = $unpaid_res->fetch_assoc()): ?>
-                <a href="student_details.php?id=<?php echo $row['Stud_ID']; ?>" class="unpaid-item">
-                    <span><strong><?php echo htmlspecialchars($row['Name']); ?></strong></span>
-                    <span style="color: #dc3545; font-weight: bold;">📞 <?php echo htmlspecialchars($row['Phone_Number']); ?></span>
-                </a>
-            <?php endwhile; ?>
-        </div>
+        <?php if ($show_outstanding_fees && $unpaid_res): ?>
+            <div class="upcoming-section">
+                <h3><?php echo $text['outstandingfees']; ?> </h3>
+                <?php while($row = $unpaid_res->fetch_assoc()): ?>
+                    <a href="student_details.php?id=<?php echo $row['Stud_ID']; ?>" class="unpaid-item">
+                        <span><strong><?php echo htmlspecialchars($row['Name']); ?></strong></span>
+                        <span style="color: #dc3545; font-weight: bold;">📞 <?php echo htmlspecialchars($row['Phone_Number']); ?></span>
+                    </a>
+                <?php endwhile; ?>
+            </div>
+        <?php endif; ?>
     </div>
-    <div class="report-card" style="margin-bottom: 30px;">
+
+    <div class="report-card" style="margin-top: 20px; margin-bottom: 30px;">
         <h3><?php echo $text['recenttrans']; ?> </h3>
         <table class="modern-table">
             <?php while($row = $recent_payments->fetch_assoc()): ?>
