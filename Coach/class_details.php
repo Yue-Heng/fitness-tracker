@@ -66,7 +66,7 @@ $has_announcement = $ann_stmt->get_result()->num_rows > 0;
 <!DOCTYPE html>
 <html>
 <head>
-    <title>View Class Details</title>
+    <title><?php echo $text['cdetails']; ?></title>
     <link rel="stylesheet" href="../main.css">
     <link rel="stylesheet" href="staff.css">
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
@@ -86,9 +86,9 @@ $has_announcement = $ann_stmt->get_result()->num_rows > 0;
     <div class="header-left">
         <button class="open-btn" onclick="w3_open()">☰</button>
         <a href="main.php" class="home-link">
-        <span class="material-symbols-outlined">home</span>
+        <span class="material-symbols-outlined"><?php echo $text['home']; ?></span>
     </a>
-        <h1>Class Information</h1>
+        <h1><?php echo $text['cdetails']; ?></h1>
     </div>
     <div class="header-right">
         <select name="lang" id="lang" onchange="changeLang(this.value)">
@@ -120,7 +120,7 @@ $has_announcement = $ann_stmt->get_result()->num_rows > 0;
                 <td class="view-data"><?php echo implode(", ", $coach_list); ?></td>
             </tr>
             <tr>
-                <th>Level</th>
+                <th><?php echo $text['level']; ?></th>
                 <td><span class="status-pill level-<?php echo strtolower($class['Level']); ?>"><?php echo $class['Level']; ?></span></td>
             </tr>
             <tr>
@@ -128,7 +128,7 @@ $has_announcement = $ann_stmt->get_result()->num_rows > 0;
                 <td class="view-data"><?php echo date('d M Y', strtotime($class['Date'])); ?></td>
             </tr>
             <tr>
-                <th>Time Slot</th>
+                <th><?php echo $text['time']; ?></th>
                 <td class="view-data">
                     <?php echo date("h:i A", strtotime($class['start_time'])) . " to " . date("h:i A", strtotime($class['end_time'])); ?>
                 </td>
@@ -139,11 +139,11 @@ $has_announcement = $ann_stmt->get_result()->num_rows > 0;
             </tr>
         </table>
 
-        <h3 class="section-title">Students Attending</h3>
+        <h3 class="section-title"><?php echo $text['sattend']; ?></h3>
             <table class="student-table">
                 <thead>
                     <tr>
-                        <th style="width: 50px;">No.</th> <th>Student Name</th>
+                        <th style="width: 50px;">No.</th> <th><?php echo $text['sname']; ?></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -158,7 +158,7 @@ $has_announcement = $ann_stmt->get_result()->num_rows > 0;
                         <?php endwhile; ?>
                     <?php else: ?>
                         <tr>
-                            <td colspan="2" style="text-align: center; color: #999;">No students enrolled yet.</td>
+                            <td colspan="2" style="text-align: center; color: #999;"><?php echo $text['noenroll']; ?>.</td>
                         </tr>
                     <?php endif; ?>
                 </tbody>
@@ -169,7 +169,7 @@ $has_announcement = $ann_stmt->get_result()->num_rows > 0;
             
             <?php if ($user_role === 'Admin'): ?>
                 <a href="edit_classinfo.php?id=<?php echo $class_id; ?>" class="btn btn-edit" style="background-color: #ffc107; color: black; padding: 10px 15px; border-radius: 4px; text-decoration: none; font-weight: bold;">
-                    Edit Class
+                    <?php echo $text['edit_class']; ?>
                 </a>
             <?php endif; ?>
 

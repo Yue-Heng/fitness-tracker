@@ -61,9 +61,9 @@ if (!$student) {
         <div class="header-left">
             <button class="open-btn" onclick="w3_open()">☰</button>
             <a href="main.php" class="home-link">
-        <span class="material-symbols-outlined">home</span>
+        <span class="material-symbols-outlined"><?php echo $row['home']; ?></span>
     </a>
-            <h1>Student Profile</h1>
+            <h1><?php echo $row['sprofile']; ?></h1>
         </div>
         <div class="header-right">
             <div class="dropdown-wrapper">
@@ -85,28 +85,28 @@ if (!$student) {
         
         <table class="details-table">
             <tr>
-                <th><?php echo $text['studentid'] ?? 'Student ID'; ?></th>
+                <th><?php echo $text['studentid'] ; ?></th>
                 <td>#<?php echo htmlspecialchars($student['Stud_ID']); ?></td>
             </tr>
             <tr>
-                <th><?php echo $text['age'] ?? 'Age'; ?></th>
+                <th><?php echo $text['age'] ; ?></th>
                 <td><?php echo htmlspecialchars($student['Age']); ?></td>
             </tr>
             <tr>
-                <th><?php echo $text['gender'] ?? 'Gender'; ?></th>
+                <th><?php echo $text['gender'] ; ?></th>
                 <td><?php echo ($student['Gender'] == 'Male' ? $text['male'] : $text['female']); ?></td>
             </tr>
             <tr>
-                <th><?php echo $text['dob'] ?? 'Date of Birth'; ?></th>
+                <th><?php echo $text['dob'] ; ?></th>
                 <td><?php echo htmlspecialchars($student['DOB']); ?></td>
             </tr>
             <tr>
-                <th><?php echo $text['school'] ?? 'School'; ?></th>
+                <th><?php echo $text['school']; ?></th>
                 <td><?php echo htmlspecialchars($student['School']); ?></td>
             </tr>
 
             <tr>
-                    <th><?php echo $text['hstatus'] ?? 'Health Status'; ?></th>
+                    <th><?php echo $text['hstatus']; ?></th>
                     <td>
                         <?php 
                         $hstatus = trim($student['HStatus']);
@@ -120,7 +120,7 @@ if (!$student) {
                 </tr>
 
                 <tr>
-                    <th><?php echo $text['level'] ?? 'Level'; ?></th>
+                    <th><?php echo $text['level']; ?></th>
                     <td>
                         <?php 
                         $levelClass = (strtolower($student['Level']) == 'advanced') ? 'level-advanced' : 'level-beginner';
@@ -132,7 +132,7 @@ if (!$student) {
                 </tr>
 
                 <tr>
-                    <th><?php echo $text['MPayment'] ?? 'Monthly Payment'; ?></th>
+                    <th><?php echo $text['MPayment']; ?></th>
                     <td>
                         <?php 
                         $is_paid = (strtolower($student['Monthly_Status']) == 'paid');
@@ -143,10 +143,10 @@ if (!$student) {
                     </td>
                 </tr>
             <tr style="border-top: 2px solid #eee;">
-    <th colspan="2" style="padding-top: 20px; color: #007bff;"><?php echo $text['Ginfo'] ?? 'Guardian Information'; ?></th>
+    <th colspan="2" style="padding-top: 20px; color: #007bff;"><?php echo $text['Ginfo']; ?></th>
 </tr>
 <tr>
-    <th><?php echo $text['PName'] ?? 'Parent Name'; ?></th>
+    <th><?php echo $text['PName']; ?></th>
     <td>
         <?php if (!empty($student['Parent_ID'])): ?>
             <a href="parent_details.php?id=<?php echo urlencode($student['Parent_ID']); ?>" 
@@ -155,24 +155,24 @@ if (!$student) {
                 <span style="font-size: 0.8em;">&#10148;</span>
             </a>
         <?php else: ?>
-            <span style="color: #999; font-style: italic;"><?php echo $text['!found'] ?? 'No Data Found'; ?></span>
+            <span style="color: #999; font-style: italic;"><?php echo $text['!found']; ?></span>
         <?php endif; ?>
     </td>
 </tr>
 
             <tr style="border-top: 2px solid #eee;">
-                <th colspan="2" style="padding-top: 20px; color: #007bff;"><?php echo $text['EContact'] ?? 'Emergency Contact Information'; ?></th>
+                <th colspan="2" style="padding-top: 20px; color: #007bff;"><?php echo $text['EContact'] ; ?></th>
             </tr>
             <tr>
-                <th><?php echo $text['Contact'] ?? 'Contact Person'; ?></th>
+                <th><?php echo $text['Contact']; ?></th>
                 <td><?php echo htmlspecialchars($student['Emergency_Name'] ?? 'N/A'); ?></td>
             </tr>
             <tr>
-                <th><?php echo $text['Relationship'] ?? 'Relationship'; ?></th>
+                <th><?php echo $text['Relationship']; ?></th>
                 <td><?php echo htmlspecialchars($student['Relationship'] ?? 'N/A'); ?></td>
             </tr>
             <tr>
-                <th><?php echo $text['phone'] ?? 'Phone Number'; ?></th>
+                <th><?php echo $text['phone']; ?></th>
                 <td style="font-family: monospace; font-weight: bold;">
                     <?php echo htmlspecialchars($student['Emergency_Phone'] ?? 'N/A'); ?>
                 </td>

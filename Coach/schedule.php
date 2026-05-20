@@ -90,7 +90,7 @@ $result = $stmt_list->get_result();
         <div class="header-left">
             <button class="open-btn" onclick="w3_open()">☰</button>
             <a href="main.php" class="home-link">
-        <span class="material-symbols-outlined">home</span>
+        <span class="material-symbols-outlined"><?php echo $row['home']; ?></span>
     </a>
             <h1><?php echo $text['cschedule']; ?></h1>
         </div>
@@ -175,7 +175,7 @@ $result = $stmt_list->get_result();
                         <?php echo $text['attendance']; ?>
                     </a>
                 <?php else: ?>
-                    <span style="color: #999; font-size: 0.85em;"><i>Locked</i></span>
+                    <span style="color: #999; font-size: 0.85em;"><i><?php echo $row['lock']; ?></i></span>
                 <?php endif; ?>
             </td>
         </tr>

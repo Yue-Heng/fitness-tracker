@@ -107,7 +107,7 @@ $existing_ann = $stmt->get_result()->fetch_assoc();
         <div class="header-left">
             <button class="open-btn" onclick="w3_open()">☰</button>
             <a href="main.php" class="home-link">
-        <span class="material-symbols-outlined">home</span>
+        <span class="material-symbols-outlined"><?php echo $row['home']; ?></span>
     </a>
             <h1><?php echo $text['makeann']; ?></h1>
         </div>
@@ -145,9 +145,9 @@ $existing_ann = $stmt->get_result()->fetch_assoc();
                         <th><?php echo $text['status']; ?></th>
                         <td>
                             <select name="status">
-                                <option value="Ongoing" <?php if($class['Status']=='Ongoing') echo 'selected'; ?>>Ongoing</option>
-                                <option value="Completed" <?php if($class['Status']=='Completed') echo 'selected'; ?>>Completed</option>
-                                <option value="Canceled" <?php if($class['Status']=='Canceled') echo 'selected'; ?>>Canceled</option>
+                                <option value="Ongoing" <?php if($class['Status']=='Ongoing') echo 'selected'; ?>><?php echo $row['ongoing']; ?></option>
+                                <option value="Completed" <?php if($class['Status']=='Completed') echo 'selected'; ?>><?php echo $row['completed']; ?></option>
+                                <option value="Canceled" <?php if($class['Status']=='Canceled') echo 'selected'; ?>><?php echo $row['canceled']; ?></option>
                             </select>
                         </td>
                     </tr>
@@ -172,7 +172,7 @@ $existing_ann = $stmt->get_result()->fetch_assoc();
                     
                     <div>
                         <?php if ($existing_ann): ?>
-                            <button type="submit" name="delete_announcement" class="btn-delete" onclick="return confirm('Delete this announcement?')">Delete</button>
+                            <button type="submit" name="delete_announcement" class="btn-delete" onclick="return confirm('Delete this announcement?')"><?php echo $row['delete']; ?></button>
                         <?php endif; ?>
                         
                         <button type="submit" class="btn btn-save">

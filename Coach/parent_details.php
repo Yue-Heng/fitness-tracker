@@ -77,25 +77,25 @@ $children_result = $stmt_children->get_result();
                     <td><?php echo htmlspecialchars($parent['Full_Name']); ?></td>
                 </tr>
                 <tr>
-                    <th>Gender</th>
+                    <th><?php echo $row['gender']; ?></th>
                     <td><?php echo htmlspecialchars($parent['Gender']); ?></td>
                 </tr>
                 <tr>
-                    <th>Role</th>
+                    <th><?php echo $row['role']; ?></th>
                     <td><?php echo htmlspecialchars($parent['Role']); ?></td>
                 </tr>
                 <tr>
-                    <th>Email Address</th>
+                    <th><?php echo $row['email']; ?></th>
                     <td><?php echo htmlspecialchars($parent['Email']); ?></td>
                 </tr>
                 <tr>
-                    <th>Phone Number</th>
+                    <th><?php echo $row['phone']; ?></th>
                     <td style="font-weight: bold;"><?php echo htmlspecialchars($parent['Phone_Number']); ?></td>
                 </tr>
                 
                 <tr style="border-top: 2px solid #000 !important; border-bottom: none !important;">
                 <th colspan="2" style="padding-top: 20px; color: #000; border-bottom: none !important;">
-                    Linked Students (Children)
+                    <?php echo $row['linked']; ?>
                 </th>
                 <tr style="border-top: 2px solid #000 !important;">
                 <td colspan="2" style="padding: 0; border: none !important;"></td>
@@ -107,9 +107,9 @@ $children_result = $stmt_children->get_result();
                     <table style="width: 100%; border-collapse: collapse; border: none !important; margin: 0;">
                         <thead style="background: #f8f9fa; border-bottom: 2px solid #eee;">
                             <tr>
-                                <th style="padding: 10px; font-size: 0.85em; text-align: left; border: none !important;">ID</th>
-                                <th style="padding: 10px; font-size: 0.85em; text-align: left; border: none !important;">Student Name</th>
-                                <th style="padding: 10px; font-size: 0.85em; text-align: left; border: none !important;">Level</th>
+                                <th style="padding: 10px; font-size: 0.85em; text-align: left; border: none !important;"><?php echo $row['studentid']; ?></th>
+                                <th style="padding: 10px; font-size: 0.85em; text-align: left; border: none !important;"><?php echo $row['sname']; ?></th>
+                                <th style="padding: 10px; font-size: 0.85em; text-align: left; border: none !important;"><?php echo $row['level']; ?></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -130,7 +130,7 @@ $children_result = $stmt_children->get_result();
                                 <?php endwhile; ?>
                             <?php else: ?>
                                 <tr>
-                                    <td colspan="3" style="padding: 20px; text-align: center; color: #999; border: none !important;">No students linked.</td>
+                                    <td colspan="3" style="padding: 20px; text-align: center; color: #999; border: none !important;"><?php echo $row['nolinked']; ?>.</td>
                                 </tr>
                             <?php endif; ?>
                         </tbody>

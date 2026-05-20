@@ -116,7 +116,7 @@ $students = $stmt->get_result();
     <div class="header-left">
         <button class="open-btn" onclick="w3_open()">☰</button>
         <a href="main.php" class="home-link">
-        <span class="material-symbols-outlined">home</span>
+        <span class="material-symbols-outlined"><?php echo $row['home']; ?></span>
     </a>
         <h1><?php echo $text['markattn']; ?></h1>
     </div>
@@ -126,7 +126,7 @@ $students = $stmt->get_result();
     <div style="padding: 20px; max-width: 900px; margin: 0 auto;">
         <div style="background: white; padding: 20px; border-radius: 10px; margin-bottom: 20px; border-left: 5px solid #28a745; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
             <h2 style="margin: 0;"><?php echo htmlspecialchars($class_name); ?></h2>
-            <p style="margin: 5px 0 0; color: #666;">Class Date: <strong><?php echo date('d M Y', strtotime($db_class_date)); ?></strong></p>
+            <p style="margin: 5px 0 0; color: #666;"><?php echo $row['date']; ?>: <strong><?php echo date('d M Y', strtotime($db_class_date)); ?></strong></p>
         </div>
         
         <table class="attendance-table" style="width:100%; border-collapse: collapse; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
@@ -136,7 +136,7 @@ $students = $stmt->get_result();
             <th style="padding: 15px; text-align: center; color: #000 !important;">
                 <label style="cursor: pointer;">
                     <input type="checkbox" id="selectAllPresent" onclick="toggleAll(this)" style="transform: scale(1.2);"> 
-                    <?php echo $text['present']; ?> (All)
+                    <?php echo $text['present']; ?> (<?php echo $row['all']; ?>)
                 </label>
             </th>
             <th style="padding: 15px; text-align: center; color: #000 !important;"><?php echo $text['excused']; ?></th>

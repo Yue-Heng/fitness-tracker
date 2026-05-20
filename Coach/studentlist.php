@@ -45,7 +45,7 @@ function toggleOrder($current_col, $target_col, $current_order) {
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title><?php echo $text['viewslist'] ?? 'Student List'; ?></title>
+    <title><?php echo $text['viewslist'] ; ?></title>
     <link rel="stylesheet" href="../main.css">
     <link rel="stylesheet" href="staff.css">
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
@@ -58,9 +58,9 @@ function toggleOrder($current_col, $target_col, $current_order) {
         <div class="header-left">
             <button class="open-btn" onclick="w3_open()">☰</button>
             <a href="main.php" class="home-link">
-        <span class="material-symbols-outlined">home</span>
+        <span class="material-symbols-outlined"><?php echo $row['home']; ?></span>
     </a>
-            <h1><?php echo $text['viewslist'] ?? 'Student List'; ?></h1>
+            <h1><?php echo $text['viewslist']; ?></h1>
         </div>
         <div class="header-right">
             <div class="dropdown-wrapper">
@@ -99,23 +99,23 @@ function toggleOrder($current_col, $target_col, $current_order) {
                 <tr>
                     <th>
                         <a class="sort-link" href="?sort=Name&order=<?php echo toggleOrder($sort_col, 'Name', $sort_order); ?>">
-                            Name <span class="arrow"><?php echo ($sort_col == 'Name' ? ($sort_order == 'ASC' ? '▲' : '▼') : '↕'); ?></span>
+                            <?php echo $row['fullname']; ?> <span class="arrow"><?php echo ($sort_col == 'Name' ? ($sort_order == 'ASC' ? '▲' : '▼') : '↕'); ?></span>
                         </a>
                         
                     </th>
                     <th>
                         <a class="sort-link" href="?sort=Age&order=<?php echo toggleOrder($sort_col, 'Age', $sort_order); ?>">
-                            Age <span class="arrow"><?php echo ($sort_col == 'Age' ? ($sort_order == 'ASC' ? '▲' : '▼') : '↕'); ?></span>
+                            <?php echo $row['age']; ?> <span class="arrow"><?php echo ($sort_col == 'Age' ? ($sort_order == 'ASC' ? '▲' : '▼') : '↕'); ?></span>
                         </a>
                     </th>
                     <th>
                         <a class="sort-link" href="?sort=Gender&order=<?php echo toggleOrder($sort_col, 'Gender', $sort_order); ?>">
-                            Gender <span class="arrow"><?php echo ($sort_col == 'Gender' ? ($sort_order == 'ASC' ? '▲' : '▼') : '↕'); ?></span>
+                            <?php echo $row['gender']; ?> <span class="arrow"><?php echo ($sort_col == 'Gender' ? ($sort_order == 'ASC' ? '▲' : '▼') : '↕'); ?></span>
                         </a>
                     </th>
                     <th>
                         <a class="sort-link" href="?sort=Level&order=<?php echo toggleOrder($sort_col, 'Level', $sort_order); ?>">
-                            Level<span class="arrow"><?php echo ($sort_col == 'Level' ? ($sort_order == 'ASC' ? '▲' : '▼') : '↕'); ?></span>
+                            <?php echo $row['level']; ?><span class="arrow"><?php echo ($sort_col == 'Level' ? ($sort_order == 'ASC' ? '▲' : '▼') : '↕'); ?></span>
                             </a>
                     </th>
                 </tr>

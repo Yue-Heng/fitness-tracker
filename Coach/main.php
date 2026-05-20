@@ -95,21 +95,21 @@ require '../lang.php';
 <div class="dashboard-container">
     <div class="welcome-banner">
         <h2><?php echo $text['welcome']; ?>, <?php echo htmlspecialchars($full_name); ?></h2>
-        <p>Today is <?php echo date('l, d F Y'); ?></p>
+        <p><?php echo $text['today']; ?> <?php echo date('l, d F Y'); ?></p>
     </div>
 
     <div class="stats-grid">
     <a href="studentlist.php" style="text-decoration: none; color: inherit;">
         <div class="stat-card green">
             <h3><?php echo $student_count; ?></h3>
-            <p>Active Students</p>
+            <p><?php echo $text['activestud']; ?></p>
         </div>
     </a>
 
     <a href="schedule.php" style="text-decoration: none; color: inherit;">
         <div class="stat-card blue">
             <h3><?php echo $attendance_percent; ?>%</h3>
-            <p>Today's Attendance</p>
+            <p>T<?php echo $text['todayattn']; ?></p>
             <div style="background: rgba(255,255,255,0.3); height: 6px; border-radius: 4px; margin: 10px auto 0; width: 80%;">
                 <div style="background: white; height: 100%; width: <?php echo $attendance_percent; ?>%; border-radius: 4px;"></div>
             </div>
@@ -122,14 +122,14 @@ require '../lang.php';
             <a href="studentlist.php" title="View Students"><i class="fas fa-user-graduate" style="color: #2ecc71;"></i></a>
             <a href="staff_details.php?id=<?php echo $user_id; ?>" title="Profile"><i class="fas fa-user-cog" style="color: #e74c3c;"></i></a>
         </div>
-        <p style="color: #666; margin-top: 10px;">Quick Actions</p>
+        <p style="color: #666; margin-top: 10px;"><?php echo $text['qaction']; ?></p>
     </div>
 </div>
 
 <div class="dashboard-main-grid" style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin-top: 20px;">
     
     <div class="upcoming-section card-style">
-        <h3><i class="fas fa-calendar-alt"></i> <?php echo $text['upcoming_classes'] ?? 'My Schedule'; ?></h3>
+        <h3><i class="fas fa-calendar-alt"></i> <?php echo $text['upcomingclass']; ?></h3>
         <div class="class-list">
             <?php if ($upcoming_classes_res && $upcoming_classes_res->num_rows > 0): ?>
                 <?php while($row = $upcoming_classes_res->fetch_assoc()): 
@@ -149,24 +149,24 @@ require '../lang.php';
                     </a>
                 <?php endwhile; ?>
             <?php else: ?>
-                <p class="no-data">No upcoming classes scheduled.</p>
+                <p class="no-data"><?php echo $row['noupcoming']; ?>.</p>
             <?php endif; ?>
         </div>
     </div>
 
     <div class="announcement-section card-style">
-        <h3><i class="fas fa-bullhorn"></i> Recent Updates</h3>
+        <h3><i class="fas fa-bullhorn"></i> <?php echo $row['recentupdate']; ?></h3>
         <div class="ann-list">
             <?php if ($announcements_res->num_rows > 0): ?>
                 <?php while($ann = $announcements_res->fetch_assoc()): ?>
                     <div class="ann-item" style="border-bottom: 1px solid #f0f0f0; padding-bottom: 10px; margin-bottom: 10px;">
                         <small style="color: #c85a5a; font-weight: bold;"><?php echo date('d M', strtotime($ann['Date'])); ?> — <?php echo htmlspecialchars($ann['Class_Name']); ?></small>
                         <p style="margin: 5px 0; font-size: 0.95em;"><?php echo htmlspecialchars($ann['Title']); ?></p>
-                        <a href="class_details.php?id=<?php echo $ann['Class_ID']; ?>" class="view-link" style="font-size: 0.85em; color: #3498db; text-decoration: none;">View Details</a>
+                        <a href="class_details.php?id=<?php echo $ann['Class_ID']; ?>" class="view-link" style="font-size: 0.85em; color: #3498db; text-decoration: none;"><?php echo $row['viewdetails']; ?></a>
                     </div>
                 <?php endwhile; ?>
             <?php else: ?>
-                <p class="no-data">No recent announcements.</p>
+                <p class="no-data"><?php echo $row['noann']; ?>.</p>
             <?php endif; ?>
         </div>
     </div>

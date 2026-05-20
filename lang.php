@@ -31,7 +31,7 @@ $lang = $_SESSION['lang'];
 
 /* 3. Language text */
 switch ($lang) {
-    case 'ms':
+case 'ms':
         $text = [
             "home" => "Laman Utama",
             "login" => "Log Masuk",
@@ -182,6 +182,16 @@ switch ($lang) {
             "lock" => "Dikunci",
             "details" => "Butiran",
             "sprofile" => "Profil Murid",
+            "sattend" => "Murid yang Hadir",
+            "noenroll" => "Tiada murid yang mendaftar lagi",
+            "today" => "Hari ini ialah",
+            "todayattn" => "Kehadiran hari ini",
+            "qaction" => "Tindakan Pantas",
+            "noupcoming" => "Tiada kelas akan datang dijadualkan",
+            "recentupdate" => "Kemaskini Terkini",
+            "viewdetails" => "Lihat Butiran",
+            "noann" => "Tiada pengumuman terkini",
+            "all" => "Semua",
         ];
         break;
 
@@ -336,6 +346,16 @@ switch ($lang) {
             "lock" => "已锁定",
             "details" => "详情",
             "sprofile" => "学生个人资料",
+            "sattend" => "出席学生",
+            "noenroll" => "暂无学生报名",
+            "today" => "今天是",
+            "todayattn" => "今日出勤",
+            "qaction" => "快捷操作",
+            "noupcoming" => "暂无即将开始的课程计划",
+            "recentupdate" => "最新动态",
+            "viewdetails" => "查看详情",
+            "noann" => "暂无最新公告",
+            "all" => "全部",
         ];
         break;
 
@@ -490,6 +510,17 @@ switch ($lang) {
             "lock" => "Locked",
             "details" => "Details",
             "sprofile" => "Student Profile",
+            "sattend" => "Students Attending",
+            "noenroll" => "No students enrolled yet",
+            "today" => "Today is",
+            "todayattn" => "Today's attendance",
+            "qaction" =>"Quick Actions",
+            "noupcoming" => "No upcoming classes scheduled",
+            "recentupdate" =>"Recent Updates",
+            "viewdetails" => "View Details",
+            "noann" =>"No recent announcements",
+            "all" => "All",
+
         ];
 }
 ?>

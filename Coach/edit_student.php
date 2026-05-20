@@ -53,7 +53,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Edit Student Level - Admin</title>
+    <title><?php echo $text['edit_stud']; ?></title>
     <link rel="stylesheet" href="../main.css">
     <link rel="stylesheet" href="staff.css">
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
@@ -65,9 +65,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         <div class="header-left">
             <button class="open-btn" onclick="w3_open()">☰</button>
             <a href="main.php" class="home-link">
-        <span class="material-symbols-outlined">home</span>
+        <span class="material-symbols-outlined"><?php echo $text['home']; ?></span>
     </a>
-            <h1>Admin: Manage Status</h1>
+            <h1><?php echo $text['edit_stud']; ?></h1>
         </div>
         <div class="header-right">
             <div class="dropdown-wrapper">
@@ -86,7 +86,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             <a href="javascript:void(0);" onclick="history.back();" class="back-button" title="Back">&#8592;</a>    
             
             <h2 style="text-align: center; margin-bottom: 30px;">
-                Updating <?php echo htmlspecialchars($student['Name']); ?>
+                <?php echo $text['updating']; ?> <?php echo htmlspecialchars($student['Name']); ?>
             </h2>
 
             <?php if(isset($error)): ?>
@@ -98,11 +98,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 
                 <table class="details-table">
                     <tr>
-                        <th>Student ID</th>
+                        <th><?php echo $text['studentid']; ?></th>
                         <td>#<?php echo htmlspecialchars($student['Stud_ID']); ?></td>
                     </tr>
                     <tr>
-                        <th>Full Name</th>
+                        <th><?php echo $text['fullname']; ?></th>
                         <td>
                             <input type="text" value="<?php echo htmlspecialchars($student['Name']); ?>" 
                                    readonly style="background-color: #f8f9fa; border: 1px solid #eee; color: #666; cursor: not-allowed;">
@@ -110,36 +110,36 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                     </tr>
 
                     <tr style="background-color: #f0f7ff;">
-                        <th style="color: #007bff;">Student Level</th>
+                        <th style="color: #007bff;"><?php echo $text['level']; ?></th>
                         <td>
                             <select name="level" class="admin-select">
-                                <option value="Beginner" <?php if($student['Level'] == 'Beginner') echo 'selected'; ?>>Beginner</option>
-                                <option value="Advanced" <?php if($student['Level'] == 'Advanced') echo 'selected'; ?>>Advanced</option>
+                                <option value="Beginner" <?php if($student['Level'] == 'Beginner') echo 'selected'; ?>><?php echo $text['beginner']; ?></option>
+                                <option value="Advanced" <?php if($student['Level'] == 'Advanced') echo 'selected'; ?>><?php echo $text['advanced']; ?></option>
                             </select>
                         </td>
                     </tr>
 
                     <tr style="border-top: 2px solid #eee;">
                         <th colspan="2" style="padding-top: 20px; font-size: 0.85em; color: #888; font-style: italic;">
-                            Note: Emergency contacts and personal details are managed by parents.
+                            <?php echo $text['note1']; ?>
                         </th>
                     </tr>
                     <tr>
-                        <th>Parent/Contact</th>
+                        <th><?php echo $text['p/c']; ?></th>
                         <td style="color: #888;"><?php echo htmlspecialchars($student['Emergency_Name'] ?: 'N/A'); ?></td>
                     </tr>
                     <tr>
-                        <th>Phone</th>
+                        <th><?php echo $text['phone']; ?></th>
                         <td style="color: #888;"><?php echo htmlspecialchars($student['Emergency_Phone'] ?: 'N/A'); ?></td>
                     </tr>
                 </table>
 
                 <div class="action-bar">
                     <a href="javascript:void(0);" onclick="history.back();"  class="btn btn-cancel">
-                        Cancel
+                        <?php echo $text['cancel']; ?>
                     </a>
                     <button type="submit" class="btn btn-save">
-                        Save Changes
+                        <?php echo $text['save']; ?>
                     </button>
                 </div>
             </form>

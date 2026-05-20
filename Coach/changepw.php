@@ -77,7 +77,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['update_password'])) {
     <div class="header-left">
         <button class="open-btn" onclick="w3_open()">☰</button>
         <a href="main.php" class="home-link">
-        <span class="material-symbols-outlined">home</span>
+        <span class="material-symbols-outlined"><?php echo $text['home']; ?></span>
     </a>
         <h1><?php echo $text['cpassword']; ?></h1> 
     </div>
@@ -89,11 +89,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['update_password'])) {
                     <input type="hidden" name="id" value="<?php echo $_GET['id']; ?>">
                 <?php endif; ?>
                 
-                <select name="lang" onchange="this.form.submit()">
-                    <option value="en" <?php if($_SESSION['lang'] == 'en') echo 'selected'; ?>>English</option>
-                    <option value="ms" <?php if($_SESSION['lang'] == 'ms') echo 'selected'; ?>>Malay</option>
-                    <option value="zh" <?php if($_SESSION['lang'] == 'zh') echo 'selected'; ?>>Chinese</option>
-                </select>
+                <select name="lang" id="lang" onchange="changeLang(this.value)">
+                <option value="en" <?php if($lang=='en') echo 'selected'; ?>>EN</option>
+                <option value="ms" <?php if($lang=='ms') echo 'selected'; ?>>BM</option>
+                <option value="cn" <?php if($lang=='cn') echo 'selected'; ?>>中文</option>
+            </select>
             </form>
         </div>
         <a href="../logout.php"><?php echo $text['logout']; ?></a>
@@ -115,17 +115,17 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['update_password'])) {
 
         <form method="POST">
             <div class="form-group">
-                <label><?php echo $text['current_password'] ?? 'Current Password'; ?></label>
+                <label><?php echo $text['current_password']; ?></label>
                 <input type="password" name="current_password" required>
             </div>
 
             <div class="form-group">
-                <label><?php echo $text['new_password'] ?? 'New Password'; ?></label>
+                <label><?php echo $text['new_password']; ?></label>
                 <input type="password" name="new_password" required>
             </div>
 
             <div class="form-group">
-                <label><?php echo $text['confirm_password'] ?? 'Confirm New Password'; ?></label>
+                <label><?php echo $text['confirm_password'] ; ?></label>
                 <input type="password" name="confirm_password" required>
             </div>
 
