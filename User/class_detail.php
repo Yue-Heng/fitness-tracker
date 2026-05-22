@@ -37,7 +37,7 @@ $coaches_res = $stmt_coach->get_result();
 <html lang="<?php echo $lang; ?>">
 <head>
     <meta charset="UTF-8">
-    <title>Class Details</title>
+    <title><?php echo $text['cdetails']; ?></title>
     <link rel="stylesheet" href="../main.css">
     <link rel="stylesheet" href="user.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
@@ -125,9 +125,9 @@ $coaches_res = $stmt_coach->get_result();
     <div class="header-left">
         <button class="open-btn" onclick="w3_open()">☰</button>
         <a href="main.php" class="home-link">
-        <span class="material-symbols-outlined">home</span>
+        <span class="material-symbols-outlined"><?php echo $text['home']; ?></span>
     </a>
-        <h1>Class Information</h1>
+        <h1><?php echo $text['cdetails']; ?></h1>
     </div>
 </div>
 
@@ -138,7 +138,7 @@ $coaches_res = $stmt_coach->get_result();
         </h2>
         
         <div class="detail-item">
-            <span class="detail-label"><i class="far fa-calendar-alt"></i> Date & Time</span>
+            <span class="detail-label"><i class="far fa-calendar-alt"></i> <?php echo $text['d/t']; ?></span>
             <div class="detail-value">
                 <strong><?php echo date("l, d F Y", strtotime($class['Date'])); ?></strong><br>
                 <span style="color: #64748b;">
@@ -149,14 +149,14 @@ $coaches_res = $stmt_coach->get_result();
         </div>
 
         <div class="detail-item">
-            <span class="detail-label"><i class="fas fa-layer-group"></i> Difficulty Level</span>
+            <span class="detail-label"><i class="fas fa-layer-group"></i><?php echo $text['level']; ?></span>
             <div class="detail-value">
                 <span class="level-badge"><?php echo $class['Level']; ?></span>
             </div>
         </div>
 
         <div class="detail-item">
-            <span class="detail-label"><i class="fas fa-chalkboard-teacher"></i> Assigned Coaches</span>
+            <span class="detail-label"><i class="fas fa-chalkboard-teacher"></i> <?php echo $text['assigned']; ?></span>
             <ul class="coach-list">
                 <?php if($coaches_res->num_rows > 0): ?>
                     <?php while($coach = $coaches_res->fetch_assoc()): ?>
@@ -171,20 +171,20 @@ $coaches_res = $stmt_coach->get_result();
                         </li>
                     <?php endwhile; ?>
                 <?php else: ?>
-                    <p style="color: #94a3b8; font-style: italic; margin-top: 10px;">To be assigned...</p>
+                    <p style="color: #94a3b8; font-style: italic; margin-top: 10px;"><?php echo $text['tobeassign']; ?>...</p>
                 <?php endif; ?>
             </ul>
         </div>
 
         <div class="detail-item">
-            <span class="detail-label"><i class="fas fa-info-circle"></i> Description</span>
+            <span class="detail-label"><i class="fas fa-info-circle"></i> <?php echo $text['desc']; ?></span>
             <div class="detail-value" style="line-height: 1.7;">
                 <?php echo !empty($class['Class_Details']) ? nl2br(htmlspecialchars($class['Class_Details'])) : 'No additional details provided for this session.'; ?>
             </div>
         </div>
 
         <div class="detail-item" style="border-bottom: none;">
-            <span class="detail-label">Session Status</span>
+            <span class="detail-label"><?php echo $text['session']; ?></span>
             <div class="detail-value">
                 <span style="color: <?php echo ($class['Status'] == 'Active') ? '#10b981' : '#ef4444'; ?>; font-weight: bold;">
                     <i class="fas fa-circle" style="font-size: 0.7rem; vertical-align: middle;"></i> 
@@ -193,7 +193,7 @@ $coaches_res = $stmt_coach->get_result();
             </div>
         </div>
 
-        <a href="schedule.php" class="back-btn"><i class="fas fa-arrow-left"></i> Back to Schedule</a>
+        <a href="schedule.php" class="back-btn"><i class="fas fa-arrow-left"></i> <?php echo $text['back']; ?></a>
     </div>
 </div>
 

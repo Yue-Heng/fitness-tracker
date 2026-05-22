@@ -49,7 +49,7 @@ while($student = $students->fetch_assoc()) {
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Class Schedule Calendar</title>
+    <title><?php echo $text['calendar']; ?></title>
     <link rel="stylesheet" href="../main.css">
     <link rel="stylesheet" href="user.css">
     <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js"></script>
@@ -135,7 +135,7 @@ while($student = $students->fetch_assoc()) {
         <div class="header-left">
             <button class="open-btn" onclick="w3_open()">☰</button>
             <a href="main.php" class="home-link">
-        <span class="material-symbols-outlined">home</span>
+        <span class="material-symbols-outlined"><?php echo $text['home']; ?></span>
     </a>
             <h1><?php echo $text['schedule']; ?></h1>
         </div>
@@ -158,10 +158,10 @@ while($student = $students->fetch_assoc()) {
         
         <div class="legend">
             <div class="legend-item">
-                <span style="background: #10b981; width:12px; height:12px; border-radius:50%; display:inline-block; margin-right:5px;"></span> Beginner
+                <span style="background: #10b981; width:12px; height:12px; border-radius:50%; display:inline-block; margin-right:5px;"></span> <?php echo $text['beginner']; ?>
             </div>
             <div class="legend-item">
-                <span style="background: #4f46e5; width:12px; height:12px; border-radius:50%; display:inline-block; margin-right:5px;"></span> Advanced
+                <span style="background: #4f46e5; width:12px; height:12px; border-radius:50%; display:inline-block; margin-right:5px;"></span> <?php echo $text['advanced']; ?>
             </div>
         </div>
     </div>

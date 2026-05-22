@@ -57,7 +57,7 @@ $summary_result = $stmt->get_result();
     <div class="header-left">
         <button class="open-btn" onclick="w3_open()">☰</button>
         <a href="main.php" class="home-link">
-        <span class="material-symbols-outlined">home</span>
+        <span class="material-symbols-outlined"><?php echo $text['home']; ?></span>
     </a>
         <h1><?php echo $text['checkattn']; ?></h1>
     </div>
@@ -74,14 +74,14 @@ $summary_result = $stmt->get_result();
 </div>
 
 <div class="child-main-wrapper">
-    <h3 style="margin-bottom: 20px; color: #334155;">Attendance Overview</h3>
+    <h3 style="margin-bottom: 20px; color: #334155;"><?php echo $text['attnover']; ?></h3>
     
     <table class="summary-table">
         <thead>
             <tr>
-                <th>Student Name</th>
-                <th>Attendance Rate</th>
-                <th>Action</th>
+                <th><?php echo $text['sname']; ?></th>
+                <th><?php echo $text['attnrate']; ?></th>
+                <th><?php echo $text['action']; ?></th>
             </tr>
         </thead>
         <tbody>
@@ -93,13 +93,13 @@ $summary_result = $stmt->get_result();
                             <?php echo $child['percentage'] ?? 0; ?>%
                         </span>
                     </td>
-                    <td style="color: #10b981; font-size: 0.9rem;">View Details ↓</td>
+                    <td style="color: #10b981; font-size: 0.9rem;"><?php echo $text['viewdetails']; ?>↓</td>
                 </tr>
 
                 <tr id="details-<?php echo $child['Stud_ID']; ?>" class="details-row">
                     <td colspan="3">
                         <div class="details-container">
-                            <h4 style="margin-top:0;">Class History</h4>
+                            <h4 style="margin-top:0;"><?php echo $text['chistory']; ?></h4>
                             <?php
                             // Fetch specific details for this child
                             $det_query = "SELECT a.Date, a.Status, c.Class_Name 
@@ -115,9 +115,9 @@ $summary_result = $stmt->get_result();
                             if($details->num_rows > 0): ?>
                                 <table style="width:100%; border-collapse: collapse;">
                                     <tr style="border-bottom: 1px solid #eee; color: #64748b; font-size: 0.85rem;">
-                                        <th style="padding: 10px; text-align: left;">Date</th>
-                                        <th style="padding: 10px; text-align: left;">Class</th>
-                                        <th style="padding: 10px; text-align: left;">Status</th>
+                                        <th style="padding: 10px; text-align: left;"><?php echo $text['date']; ?></th>
+                                        <th style="padding: 10px; text-align: left;"><?php echo $text['cname']; ?></th>
+                                        <th style="padding: 10px; text-align: left;"><?php echo $text['status']; ?></th>
                                     </tr>
                                     <?php while($row = $details->fetch_assoc()): ?>
                                     <tr style="border-bottom: 1px solid #f9f9f9;">
@@ -130,7 +130,7 @@ $summary_result = $stmt->get_result();
                                     <?php endwhile; ?>
                                 </table>
                             <?php else: ?>
-                                <p style="color: #94a3b8; font-size: 0.9rem;">No records found for this student.</p>
+                                <p style="color: #94a3b8; font-size: 0.9rem;"><?php echo $text['norec']; ?>.</p>
                             <?php endif; ?>
                         </div>
                     </td>

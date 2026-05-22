@@ -46,7 +46,7 @@ if (!$announcement) {
 <html lang="<?php echo $lang; ?>">
 <head>
     <meta charset="UTF-8">
-    <title>Announcement Details</title>
+    <title><?php echo $text['anndetails']; ?></title>
     <link rel="stylesheet" href="../main.css">
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
     <style>
@@ -85,7 +85,7 @@ if (!$announcement) {
     <div class="header-left">
         <button class="open-btn" onclick="w3_open()">☰</button>
         <a href="main.php" class="home-link">
-        <span class="material-symbols-outlined">home</span>
+        <span class="material-symbols-outlined"><?php echo $text['home']; ?></span>
     </a>
         <span style="font-size: 1.2rem; font-weight: bold; margin-left: 15px;"><?php echo $text['anndetails']; ?></span> 
     </div>
@@ -103,34 +103,34 @@ if (!$announcement) {
     </div>
 
 <div class="details-card">
-    <a href="main.php" class="back-link">← Back to Dashboard</a>
+    <a href="main.php" class="back-link">← <?php echo $text['back']; ?></a>
     
     <div class="ann-title"><?php echo htmlspecialchars($announcement['Title']); ?></div>
     
     <table class="info-table">
         <tr class="info-row">
-            <td class="info-label">Posted By:</td>
+            <td class="info-label"><?php echo $text['postby']; ?></td>
             <td class="info-value"><?php echo htmlspecialchars($announcement['Staff_Name']); ?></td>
         </tr>
         <tr class="info-row">
-            <td class="info-label">Class / Level:</td>
+            <td class="info-label"><?php echo $text['cname']; ?> / <?php echo $text['level']; ?>:</td>
             <td class="info-value">
                 <?php echo htmlspecialchars($announcement['Class_Name']); ?> 
                 (<?php echo htmlspecialchars($announcement['Level']); ?>)
             </td>
         </tr>
         <<tr class="info-row">
-    <td class="info-label">Children Involved :</td>
+    <td class="info-label"><?php echo $text['involve']; ?>:</td>
     <td class="info-value"><?php echo htmlspecialchars($announcement['Student_Name'] ?: 'N/A'); ?></td>
 </tr>
         <tr class="info-row">
-            <td class="info-label">Date:</td>
+            <td class="info-label"><?php echo $text['date']; ?>:</td>
             <td class="info-value"><?php echo date("D, d M Y", strtotime($announcement['Date'])); ?></td>
         </tr>
     </table>
 
     <div class="content-container">
-        <span class="content-label">Content:</span>
+        <span class="content-label"><?php echo $text['anncont']; ?>:</span>
         <div class="message-text">
             <?php echo nl2br(htmlspecialchars($announcement['Content'])); ?>
         </div>

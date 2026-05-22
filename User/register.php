@@ -49,7 +49,7 @@ $class_list = $conn->query("SELECT Class_ID, Class_Name FROM class WHERE Status 
 <html>
 <head>
     <meta charset="UTF-8">
-    <title>Register Child</title>
+    <title><?php echo $text['regchild']; ?></title>
     <link rel="stylesheet" href="../main.css">
     <link rel="stylesheet" href="user.css">
         <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
@@ -74,72 +74,72 @@ $class_list = $conn->query("SELECT Class_ID, Class_Name FROM class WHERE Status 
      <div class="header-left">
         <button class="open-btn" onclick="w3_open()">☰</button>
         <a href="main.php" class="home-link">
-        <span class="material-symbols-outlined">home</span>
+        <span class="material-symbols-outlined"><?php echo $text['home']; ?></span>
     </a>
-        <h1><?php echo $text['register'] ?? 'Register Child'; ?></h1> 
+        <h1><?php echo $text['regchild']; ?></h1> 
     </div>
 </div>
 
 <div class="form-container">
-    <h2 style="text-align: center; color: #333;">Child Registration</h2>
+    <h2 style="text-align: center; color: #333;"><?php echo $text['childreg']; ?></h2>
     
     <?php if(isset($error)) echo "<p style='color:red;'>$error</p>"; ?>
 
     <form method="POST" action="">
-        <div class="section-title">Step 1: Child's Details</div>
+        <div class="section-title"><?php echo $text['step1']; ?></div>
         
         <div class="form-group">
-            <label>Full Name</label>
+            <label><?php echo $text['fullname']; ?></label>
             <input type="text" name="name" required placeholder="Full name of the child">
         </div>
 
         <div class="row">
             <div class="col">
-                <label>Date of Birth</label>
+                <label><?php echo $text['dob']; ?></label>
                 <input type="date" name="dob" required>
             </div>
             <div class="col">
-                <label>Gender</label>
+                <label><?php echo $text['gender']; ?></label>
                 <select name="gender" required>
-                    <option value="Male">Male</option>
-                    <option value="Female">Female</option>
+                    <option value="Male"><?php echo $text['male']; ?></option>
+                    <option value="Female"><?php echo $text['female']; ?></option>
                 </select>
             </div>
         </div>
 
         <div class="form-group">
-            <label>School Name</label>
+            <label><?php echo $text['schoolname']; ?></label>
             <input type="text" name="school" placeholder="e.g., SJKC ABC">
         </div>
 
         <div class="form-group">
-            <label>Health Status</label>
+            <label><?php echo $text['hstatus']; ?></label>
             <textarea name="hstatus" rows="2" placeholder="Allergies, medical conditions..."></textarea>
         </div>
 
-        <div class="section-title">Step 2: Emergency Contact</div>
+        <div class="section-title"><?php echo $text['step2']; ?></div>
         <div class="form-group">
-            <label>Contact Person Name</label>
+            <label><?php echo $text['contactpname']; ?></label>
             <input type="text" name="emergency_name" required>
         </div>
 
         <div class="row">
             <div class="col">
-                <label>Phone Number</label>
+                <label><?php echo $text['phone']; ?></label>
                 <input type="tel" name="emergency_phone" required>
             </div>
             <div class="col">
-                <label>Relationship</label>
+                <label><?php echo $text['relationship']; ?></label>
                 <select name="relationship" required>
-                    <option value="Father">Father</option>
-                    <option value="Mother">Mother</option>
-                    <option value="Guardian">Guardian</option>
-                    <option value="Other">Other</option>
+                    <option value="Father"><?php echo $text['father']; ?></option>
+                    <option value="Mother"><?php echo $text['mother']; ?></option>
+                    <option value="Guardian"><?php echo $text['guardian']; ?></option>
+                    <option value="Other"><?php echo $text['other']; ?></option>
                 </select>
             </div>
         </div>
 
-        <button type="submit" class="btn-submit">Complete Registration & Enroll</button>
+        <button type="submit" class="btn-submit"><?php echo $text['complete']; ?></button>
     </form>
 </div>
 

@@ -29,11 +29,11 @@ if (!isset($_SESSION['user_id'])) {
 
 <div class="card">
     <div class="icon">✓</div>
-    <h2>Registration Saved!</h2>
-    <p>Your child has been successfully registered. Would you like to add another child or return to the main page?</p>
+    <h2><?php echo $text['regsave']; ?>!</h2>
+    <p><?php echo $text['regsucc']; ?>?</p>
     
-    <a href="register.php" class="btn btn-primary">+ Register Another Child</a>
-    <a href="main.php" class="btn btn-outline">Go to Main Page</a>
+    <a href="register.php" class="btn btn-primary">+ <?php echo $text['regano']; ?></a>
+    <a href="main.php" class="btn btn-outline"><?php echo $text['main']; ?></a>
 </div>
 
 </body>

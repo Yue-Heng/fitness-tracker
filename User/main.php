@@ -123,39 +123,39 @@ header("Cache-Control: no-cache, no-store, must-revalidate");
 <div class="content-container">
     <div class="welcome-banner">
         <h2><?php echo $text['welcome']; ?>, <?php echo htmlspecialchars($user_data['Full_Name']); ?>!</h2>
-        <p>You have <strong><?php echo $total_children; ?></strong> children currently enrolled in the academy.</p>
+        <p><?php echo $text['youhave']; ?> <strong><?php echo $total_children; ?></strong> <?php echo $text['currenrolled']; ?>.</p>
     </div>
 
     <div class="stats-grid">
         <a href="attendance_history.php" class="stat-link">
             <div class="stat-card">
-                <h3>Attendance Rate</h3>
+                <h3><?php echo $text['attnrate']; ?></h3>
                 <div class="value"><?php echo $attendance_pct; ?>%</div>
-                <p style="color: #888; font-size: 0.8rem;">Average across all children</p>
+                <p style="color: #888; font-size: 0.8rem;"><?php echo $text['avgacross']; ?></p>
             </div>
         </a>
 
         <a href="child_details.php" class="stat-link">
             <div class="stat-card">
-                <h3>Registered Children</h3>
+                <h3><?php echo $text['registered']; ?></h3>
                 <div class="value"><?php echo $total_children; ?></div>
-                <p style="color: #888; font-size: 0.8rem;">Active Students</p>
+                <p style="color: #888; font-size: 0.8rem;"><?php echo $text['activestud']; ?></p>
             </div>
         </a>
 
         <a href="schedule.php" class="stat-link">
             <div class="stat-card">
-                <h3>Next Scheduled Class</h3>
+                <h3><?php echo $text['nextclass']; ?></h3>
                 <div class="value">
                     <?php echo ($next_class_date) ? date("D, d M", strtotime($next_class_date)) : "None"; ?>
                 </div>
-                <p style="color: #888; font-size: 0.8rem;">Upcoming Session</p>
+                <p style="color: #888; font-size: 0.8rem;"><?php echo $text['upcomingclass']; ?></p>
             </div>
         </a>
     </div>
 
     <div class="announcement-section">
-        <h3 style="margin-bottom: 15px; color: #444;">Announcements</h3>
+        <h3 style="margin-bottom: 15px; color: #444;"><?php echo $text['ann']; ?></h3>
         <div style="display: flex; flex-direction: column; gap: 15px;">
             <?php if (!empty($announcements)): ?>
                 <?php foreach ($announcements as $ann): ?>
@@ -169,13 +169,13 @@ header("Cache-Control: no-cache, no-store, must-revalidate");
                         </p>
                         <div style="margin-top: 10px; display: flex; justify-content: space-between; align-items: center;">
                             <small style="color: #aaa;"><?php echo date("d M Y", strtotime($ann['Date'])); ?></small>
-                            <a href="announcement_details.php?id=<?php echo $ann['Annonce_ID']; ?>" style="color: var(--primary); font-weight: bold; text-decoration: none; font-size: 0.85rem;">View Details →</a>
+                            <a href="announcement_details.php?id=<?php echo $ann['Annonce_ID']; ?>" style="color: var(--primary); font-weight: bold; text-decoration: none; font-size: 0.85rem;"><?php echo $text['viewdetails']; ?> →</a>
                         </div>
                     </div>
                 <?php endforeach; ?>
             <?php else: ?>
                 <div style="background: #eee; height: 100px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #888; border: 2px dashed #ccc;">
-                    No announcements found.
+                    <?php echo $text['noann']; ?>.
                 </div>
             <?php endif; ?>
         </div>

@@ -57,7 +57,7 @@ $history = $stmt_hist->get_result();
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Billing & Payments</title>
+    <title><?php echo $text['billnpay']; ?></title>
     <link rel="stylesheet" href="../main.css">
     <link rel="stylesheet" href="user.css">
         <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
@@ -94,9 +94,9 @@ $history = $stmt_hist->get_result();
     <div class="header-left">
         <button class="open-btn" onclick="w3_open()">☰</button>
         <a href="main.php" class="home-link">
-        <span class="material-symbols-outlined">home</span>
+        <span class="material-symbols-outlined"><?php echo $text['home']; ?></span>
     </a>
-        <h1>Billing & Payments</h1>
+        <h1><?php echo $text['billnpay']; ?></h1>
     </div>
     <div class="header-right">
             <div class="dropdown-wrapper">
@@ -116,11 +116,11 @@ $history = $stmt_hist->get_result();
     <div class="payment-grid">
         <div class="column">
             <div class="card" style="border-top: 6px solid #ef4444;">
-                <span style="color: #64748b; font-size: 0.8rem; font-weight: bold;">TOTAL OUTSTANDING</span>
+                <span style="color: #64748b; font-size: 0.8rem; font-weight: bold;"><?php echo $text['totalout']; ?></span>
                 <div style="font-size: 2.5rem; font-weight: bold;">RM <?php echo number_format($current_due, 2); ?></div>
                 
                 <div style="margin-top: 15px;">
-                    <span style="font-size: 0.75rem; color: #64748b; text-transform: uppercase;">Unpaid Breakdown</span>
+                    <span style="font-size: 0.75rem; color: #64748b; text-transform: uppercase;"><?php echo $text['unpaidbreak']; ?></span>
                     <?php 
                     $unpaid_bills->data_seek(0); 
                     if ($unpaid_bills->num_rows > 0): 
@@ -134,7 +134,7 @@ $history = $stmt_hist->get_result();
                             </div>
                         <?php endwhile; 
                     else: ?>
-                        <p style="color: #10b981; font-size: 0.85rem; margin-top: 5px;">All bills are settled! Great job.</p>
+                        <p style="color: #10b981; font-size: 0.85rem; margin-top: 5px;"><?php echo $text['billsettle']; ?>! </p>
                     <?php endif; ?>
                 </div>
             </div>
@@ -143,9 +143,9 @@ $history = $stmt_hist->get_result();
 
         <div class="column">
             <div class="card">
-                <h3><i class="fas fa-credit-card" style="color: #10b981;"></i> Payment Details</h3>
+                <h3><i class="fas fa-credit-card" style="color: #10b981;"></i> <?php echo $text['paydet']; ?></h3>
                 <form action="make_payment.php" method="POST">
-                    <label>Select Students to include in this payment</label>
+                    <label><?php echo $text['select']; ?></label>
                     <div class="student-selector">
                         <?php $students_list->data_seek(0);
                         while($s = $students_list->fetch_assoc()): ?>
@@ -159,26 +159,26 @@ $history = $stmt_hist->get_result();
 
                     <div style="display: flex; gap: 25px; margin-bottom: 15px;"> 
                         <div style="flex: 1;">
-                            <label style="display: block; margin-bottom: 5px;">Months</label>
+                            <label style="display: block; margin-bottom: 5px;"><?php echo $text['month']; ?></label>
                             <input type="number" name="months_paid" id="months_paid" value="1" min="1" oninput="calculateTotal()" style="width:100%; padding:10px; border:1px solid #ddd; border-radius:8px;">
                         </div>
                         <div style="flex: 2;">
-                            <label style="display: block; margin-bottom: 5px;">Total to Pay (RM)</label>
+                            <label style="display: block; margin-bottom: 5px;"><?php echo $text['totalpay']; ?> (RM)</label>
                             <input type="number" step="0.01" name="amount" id="total_amount" readonly style="width:100%; padding:10px; background:#f8fafc; border:1px solid #ddd; border-radius:8px; font-weight:bold;">
                         </div>
                     </div>
 
-                    <label style="margin-top:15px; display:block;">Select Intended Method</label>
+                    <label style="margin-top:15px; display:block;"><?php echo $text['selectmethod']; ?></label>
                     <select name="method" style="width:100%; padding:12px; margin-bottom:15px; border-radius:8px; border:1px solid #ddd;">
                         <option value="Online Transfer">FPX / Online Transfer</option>
                         <option value="TNG eWallet">TNG eWallet</option>
                     </select>
 
                     <button type="submit" name="submit_payment" class="btn-submit">
-                        I Have Paid RM <span id="btn_amt">0.00</span>
+                        <?php echo $text['havepaid']; ?> RM <span id="btn_amt">0.00</span>
                     </button>
                     <p style="font-size: 0.75rem; color: #94a3b8; text-align: center; margin-top: 10px;">
-                        *Clicking this button will notify the admin to verify your transaction.
+                        *<?php echo $text['notify']; ?>.
                     </p>
                 </form>
             </div>
@@ -186,15 +186,15 @@ $history = $stmt_hist->get_result();
 
         <div class="history-container">
             <div class="card">
-                <h3><i class="fas fa-history"></i> Transaction History</h3>
+                <h3><i class="fas fa-history"></i> <?php echo $text['transhis']; ?></h3>
                 <table style="width:100%; border-collapse:collapse; margin-top:10px;">
                     <thead>
                         <tr style="text-align:left; color:#64748b; font-size:0.8rem; background:#f8fafc;">
-                            <th style="padding:12px;">DATE</th>
-                            <th>STUDENTS</th>
-                            <th>AMOUNT</th>
-                            <th>METHOD</th>
-                            <th>STATUS</th>
+                            <th style="padding:12px;"><?php echo $text['date']; ?></th>
+                            <th><?php echo $text['student']; ?></th>
+                            <th><?php echo $text['amount']; ?></th>
+                            <th><?php echo $text['method']; ?></th>
+                            <th><?php echo $text['status']; ?></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -215,7 +215,7 @@ $history = $stmt_hist->get_result();
                             </tr>
                             <?php endwhile; 
                         else: ?>
-                            <tr><td colspan="5" style="text-align:center; padding:20px; color:#94a3b8;">No transaction history found.</td></tr>
+                            <tr><td colspan="5" style="text-align:center; padding:20px; color:#94a3b8;"><?php echo $text['no_paym']; ?>.</td></tr>
                         <?php endif; ?>
                     </tbody>
                 </table>

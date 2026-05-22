@@ -59,7 +59,7 @@ if (isset($_POST['confirm_payment'])) {
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Confirm Payment</title>
+    <title><?php echo $text['confpaym']; ?></title>
     <link rel="stylesheet" href="../main.css">
     <link rel="stylesheet" href="user.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
@@ -69,17 +69,17 @@ if (isset($_POST['confirm_payment'])) {
     <div class="content-container">
         <div class="card" style="max-width: 600px; margin: 40px auto; text-align: center;">
             <i class="fas fa-university" style="font-size: 3rem; color: #2563eb; margin-bottom: 20px;"></i>
-            <h2>Payment Instructions</h2>
-            <p>Please transfer the total amount to the account below:</p>
+            <h2><?php echo $text['payinst']; ?></h2>
+            <p><?php echo $text['transfer']; ?>:</p>
             
             <div style="background: #f8fafc; padding: 20px; border-radius: 12px; margin: 20px 0; text-align: left; border: 1px solid #e2e8f0;">
-                <strong>Bank:</strong> Maybank<br>
-                <strong>Account Name:</strong> Wellness Fitness Center<br>
-                <strong>Account Number:</strong> 1234-5678-9012<br>
+                <strong><?php echo $text['bank']; ?>:</strong> Maybank<br>
+                <strong><?php echo $text['accname']; ?>:</strong> Wellness Fitness Center<br>
+                <strong><?php echo $text['accnum']; ?>:</strong> 1234-5678-9012<br>
                 <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 10px 0;">
-                <strong>Total Amount:</strong> <span style="font-size: 1.2rem; color: #ef4444; font-weight: bold;">RM <?php echo number_format($amount, 2); ?></span><br>
-                <strong>For Students:</strong> <?php echo implode(', ', $student_names); ?><br>
-                <strong>Period:</strong> <?php echo "$months_paid Month(s) - $current_month_year"; ?>
+                <strong><?php echo $text['totalam']; ?>:</strong> <span style="font-size: 1.2rem; color: #ef4444; font-weight: bold;">RM <?php echo number_format($amount, 2); ?></span><br>
+                <strong><?php echo $text['forstud']; ?>:</strong> <?php echo implode(', ', $student_names); ?><br>
+                <strong><?php echo $text['period']; ?>:</strong> <?php echo "$months_paid Month(s) - $current_month_year"; ?>
             </div>
 
             <form action="" method="POST">
@@ -87,9 +87,9 @@ if (isset($_POST['confirm_payment'])) {
                 <input type="hidden" name="method" value="<?php echo $method; ?>">
                 <input type="hidden" name="stud_ids" value="<?php echo $stud_ids_string; ?>">
                 <input type="hidden" name="months_paid" value="<?php echo $months_paid; ?>"> <button type="submit" name="confirm_payment" class="btn-submit" style="background: #2563eb;">
-                    Confirm & Notify Admin
+                    <?php echo $text['confnnotify']; ?>
                 </button>
-                <a href="payment.php" style="display: block; margin-top: 15px; color: #64748b; text-decoration: none;">Cancel and Go Back</a>
+                <a href="payment.php" style="display: block; margin-top: 15px; color: #64748b; text-decoration: none;"><?php echo $text['cannback']; ?></a>
             </form>
         </div>
     </div>

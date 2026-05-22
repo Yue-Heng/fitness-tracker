@@ -48,7 +48,7 @@ $result = $stmt->get_result();
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>My Children Details</title>
+    <title><?php echo $text['mycdetail']; ?></title>
     <link rel="stylesheet" href="../main.css">
     <link rel="stylesheet" href="user.css"> </head>
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
@@ -60,7 +60,7 @@ $result = $stmt->get_result();
         <div class="header-left">
             <button class="open-btn" onclick="w3_open()">☰</button>
             <a href="main.php" class="home-link">
-        <span class="material-symbols-outlined">home</span>
+        <span class="material-symbols-outlined"><?php echo $text['home']; ?></span>
     </a>
             <h1><?php echo $text['schedule']; ?></h1>
         </div>
@@ -82,12 +82,12 @@ $result = $stmt->get_result();
     <table class="data-table">
         <thead>
             <tr>
-                <th>Name</th>
-                <th>Age</th>
-                <th>Gender</th>
-                <th>Level</th>
-                <th>Status</th>
-                <th>Action</th>
+                <th><?php echo $text['fullname']; ?></th>
+                <th><?php echo $text['age']; ?></th>
+                <th><?php echo $text['gender']; ?></th>
+                <th><?php echo $text['level']; ?></th>
+                <th><?php echo $text['status']; ?></th>
+                <th><?php echo $text['action']; ?></th>
             </tr>
         </thead>
         <tbody>
@@ -101,7 +101,7 @@ $result = $stmt->get_result();
                     ● <?php echo $row['Monthly_Status']; ?>
                 </td>
                 <td>
-                    <button class="edit-btn" onclick='openEditModal(<?php echo json_encode($row); ?>)'>Edit Info</button>
+                    <button class="edit-btn" onclick='openEditModal(<?php echo json_encode($row); ?>)'><?php echo $text['edit_info']; ?></button>
                 </td>
             </tr>
             <?php endwhile; ?>
@@ -112,46 +112,46 @@ $result = $stmt->get_result();
 <div id="editModal" class="modal">
     <div class="modal-content">
         <span class="close" onclick="closeModal()">&times;</span>
-        <h3>Edit Child Information</h3>
+        <h3><?php echo $text['editchild']; ?></h3>
         <form method="POST">
             <input type="hidden" name="stud_id" id="modal_stud_id">
             <div class="form-grid">
                 <div class="form-group">
-                    <label>Full Name</label>
+                    <label><?php echo $text['fullname']; ?></label>
                     <input type="text" name="name" id="modal_name" required>
                 </div>
                 <div class="form-group">
-                    <label>Age</label>
+                    <label><?php echo $text['age']; ?></label>
                     <input type="number" name="age" id="modal_age" required>
                 </div>
                 <div class="form-group">
-                    <label>Gender</label>
+                    <label><?php echo $text['gender']; ?></label>
                     <select name="gender" id="modal_gender">
-                        <option value="Male">Male</option>
-                        <option value="Female">Female</option>
+                        <option value="Male"><?php echo $text['male']; ?></option>
+                        <option value="Female"><?php echo $text['female']; ?></option>
                     </select>
                 </div>
                 <div class="form-group">
-                    <label>Date of Birth</label>
+                    <label><?php echo $text['dob']; ?></label>
                     <input type="date" name="dob" id="modal_dob" required>
                 </div>
                 <div class="form-group" style="grid-column: span 2;">
-                    <label>School</label>
+                    <label><?php echo $text['school']; ?></label>
                     <input type="text" name="school" id="modal_school" required>
                 </div>
                 <div class="form-group">
-                    <label>Emergency Name</label>
+                    <label><?php echo $text['emername']; ?></label>
                     <input type="text" name="emergency_name" id="modal_emergency_name">
                 </div>
                 <div class="form-group">
-                    <label>Emergency Phone</label>
+                    <label><?php echo $text['emercont']; ?></label>
                     <input type="text" name="emergency_phone" id="modal_emergency_phone">
                 </div>
                 <div class="form-group">
-                    <label>Relationship</label>
+                    <label><?php echo $text['relationship']; ?></label>
                     <input type="text" name="relationship" id="modal_relationship">
                 </div>
-                <button type="submit" name="update_child" class="save-btn">Save Changes</button>
+                <button type="submit" name="update_child" class="save-btn"><?php echo $text['save']; ?></button>
             </div>
         </form>
     </div>
