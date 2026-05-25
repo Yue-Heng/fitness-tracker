@@ -136,7 +136,6 @@ $children_result = $stmt_children->get_result();
                                         <td style="padding: 10px; border: none !important;">
                                             <span class="status-pill <?php echo (strtolower($child['Level']) == 'advanced') ? 'level-advanced' : 'level-beginner'; ?>">
                                                 <?php 
-                                                    // Check the actual Level value instead of just checking if $child exists
                                                     echo htmlspecialchars(strtolower($child['Level']) == 'advanced' ? $text['advanced'] : $text['beginner']); 
                                                 ?>
                                             </span>

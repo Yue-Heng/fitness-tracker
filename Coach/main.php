@@ -109,7 +109,7 @@ require '../lang.php';
     <a href="schedule.php" style="text-decoration: none; color: inherit;">
         <div class="stat-card blue">
             <h3><?php echo $attendance_percent; ?>%</h3>
-            <p>T<?php echo $text['todayattn']; ?></p>
+            <p><?php echo $text['todayattn']; ?></p>
             <div style="background: rgba(255,255,255,0.3); height: 6px; border-radius: 4px; margin: 10px auto 0; width: 80%;">
                 <div style="background: white; height: 100%; width: <?php echo $attendance_percent; ?>%; border-radius: 4px;"></div>
             </div>
@@ -149,20 +149,20 @@ require '../lang.php';
                     </a>
                 <?php endwhile; ?>
             <?php else: ?>
-                <p class="no-data"><?php echo $row['noupcoming']; ?>.</p>
+                <p class="no-data"><?php echo $text['noupcoming']; ?>.</p>
             <?php endif; ?>
         </div>
     </div>
 
     <div class="announcement-section card-style">
-        <h3><i class="fas fa-bullhorn"></i> <?php echo $row['recentupdate']; ?></h3>
+        <h3><i class="fas fa-bullhorn"></i> <?php echo $text['recentupdate']; ?></h3>
         <div class="ann-list">
             <?php if ($announcements_res->num_rows > 0): ?>
                 <?php while($ann = $announcements_res->fetch_assoc()): ?>
                     <div class="ann-item" style="border-bottom: 1px solid #f0f0f0; padding-bottom: 10px; margin-bottom: 10px;">
                         <small style="color: #c85a5a; font-weight: bold;"><?php echo date('d M', strtotime($ann['Date'])); ?> — <?php echo htmlspecialchars($ann['Class_Name']); ?></small>
                         <p style="margin: 5px 0; font-size: 0.95em;"><?php echo htmlspecialchars($ann['Title']); ?></p>
-                        <a href="class_details.php?id=<?php echo $ann['Class_ID']; ?>" class="view-link" style="font-size: 0.85em; color: #3498db; text-decoration: none;"><?php echo $row['viewdetails']; ?></a>
+                        <a href="class_details.php?id=<?php echo $ann['Class_ID']; ?>" class="view-link" style="font-size: 0.85em; color: #3498db; text-decoration: none;"><?php echo $text['viewdetails']; ?></a>
                     </div>
                 <?php endwhile; ?>
             <?php else: ?>

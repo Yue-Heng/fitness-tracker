@@ -160,7 +160,9 @@ $result = $stmt_list->get_result();
                     <?php endif; ?>
                 </div>
                 <span class="status-pill <?php echo $levelClass; ?>" style="font-size: 0.7em; padding: 2px 8px;">
-                    <?php echo $row['Level']; ?>
+                    <?php 
+                                echo htmlspecialchars($levelClass == 'level-advanced' ? $text['advanced'] : $text['beginner']);  
+                            ?>
                 </span>
             </td>
 
@@ -175,7 +177,7 @@ $result = $stmt_list->get_result();
                         <?php echo $text['attendance']; ?>
                     </a>
                 <?php else: ?>
-                    <span style="color: #999; font-size: 0.85em;"><i><?php echo $row['lock']; ?></i></span>
+                    <span style="color: #999; font-size: 0.85em;"><i><?php echo $text['lock']; ?></i></span>
                 <?php endif; ?>
             </td>
         </tr>

@@ -80,7 +80,7 @@ function toggleOrder($current_col, $target_col, $current_order) {
             <form method="GET" action="studentlist.php" style="margin: 20px auto; width: 90%; display: flex; justify-content: center; align-items: center; gap: 15px;">
     <div style="display: flex; align-items: center; gap: 10px;">
         <input type="hidden" name="lang" value="<?php echo $lang; ?>">
-        <input type="text" name="search" class="search-input" placeholder="Search name or ID..." value="<?php echo htmlspecialchars($search); ?>">
+        <input type="text" name="search" class="search-input" placeholder="<?php echo $text['searchn']; ?>..." value="<?php echo htmlspecialchars($search); ?>">
         <button type="submit" class="btn btn-save" style="padding: 8px 15px;">Search</button>
     </div>
 
@@ -99,23 +99,23 @@ function toggleOrder($current_col, $target_col, $current_order) {
                 <tr>
                     <th>
                         <a class="sort-link" href="?sort=Name&order=<?php echo toggleOrder($sort_col, 'Name', $sort_order); ?>">
-                            <?php echo $row['fullname']; ?> <span class="arrow"><?php echo ($sort_col == 'Name' ? ($sort_order == 'ASC' ? '▲' : '▼') : '↕'); ?></span>
+                            <?php echo $text['fullname']; ?> <span class="arrow"><?php echo ($sort_col == 'Name' ? ($sort_order == 'ASC' ? '▲' : '▼') : '↕'); ?></span>
                         </a>
                         
                     </th>
                     <th>
                         <a class="sort-link" href="?sort=Age&order=<?php echo toggleOrder($sort_col, 'Age', $sort_order); ?>">
-                            <?php echo $row['age']; ?> <span class="arrow"><?php echo ($sort_col == 'Age' ? ($sort_order == 'ASC' ? '▲' : '▼') : '↕'); ?></span>
+                            <?php echo $text['age']; ?> <span class="artext"><?php echo ($sort_col == 'Age' ? ($sort_order == 'ASC' ? '▲' : '▼') : '↕'); ?></span>
                         </a>
                     </th>
                     <th>
                         <a class="sort-link" href="?sort=Gender&order=<?php echo toggleOrder($sort_col, 'Gender', $sort_order); ?>">
-                            <?php echo $row['gender']; ?> <span class="arrow"><?php echo ($sort_col == 'Gender' ? ($sort_order == 'ASC' ? '▲' : '▼') : '↕'); ?></span>
+                            <?php echo $text['gender']; ?> <span class="artext"><?php echo ($sort_col == 'Gender' ? ($sort_order == 'ASC' ? '▲' : '▼') : '↕'); ?></span>
                         </a>
                     </th>
                     <th>
                         <a class="sort-link" href="?sort=Level&order=<?php echo toggleOrder($sort_col, 'Level', $sort_order); ?>">
-                            <?php echo $row['level']; ?><span class="arrow"><?php echo ($sort_col == 'Level' ? ($sort_order == 'ASC' ? '▲' : '▼') : '↕'); ?></span>
+                            <?php echo $text['level']; ?><span class="arrow"><?php echo ($sort_col == 'Level' ? ($sort_order == 'ASC' ? '▲' : '▼') : '↕'); ?></span>
                             </a>
                     </th>
                 </tr>
@@ -125,11 +125,13 @@ function toggleOrder($current_col, $target_col, $current_order) {
                 <tr onclick="window.location='student_details.php?id=<?php echo $row['Stud_ID']; ?>'">
                     <td><?php echo htmlspecialchars($row['Name']); ?></td>
                     <td><?php echo htmlspecialchars($row['Age']); ?></td>
-                    <td><?php echo ($row['Gender'] == 'Male' ? 'Male' : 'Female'); ?></td>
+                    <td><?php echo ($row['Gender'] == 'Male' ? $text['male'] : $text['female']); ?></td>
                     <td>
                         <?php $lvlClass = (strtolower($row['Level']) == 'advanced') ? 'level-advanced' : 'level-beginner'; ?>
                         <span class="status-pill <?php echo $lvlClass; ?>">
-                            <?php echo htmlspecialchars($row['Level']); ?>
+                            <?php 
+                                echo htmlspecialchars($lvlClass == 'level-advanced' ? $text['advanced'] : $text['beginner']);  
+                            ?>
                         </span>
                     </td>
                 </tr>

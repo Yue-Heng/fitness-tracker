@@ -77,25 +77,37 @@ $children_result = $stmt_children->get_result();
                     <td><?php echo htmlspecialchars($parent['Full_Name']); ?></td>
                 </tr>
                 <tr>
-                    <th><?php echo $row['gender']; ?></th>
-                    <td><?php echo htmlspecialchars($parent['Gender']); ?></td>
+                    <th><?php echo $text['gender']; ?></th>
+                    <td>
+                        <?php 
+                            $gender = strtolower($parent['Gender'] ?? ''); 
+                            
+                            echo htmlspecialchars($gender == 'male' ? $text['male'] : $text['female']); 
+                        ?>
+                    </td>
                 </tr>
                 <tr>
-                    <th><?php echo $row['role']; ?></th>
-                    <td><?php echo htmlspecialchars($parent['Role']); ?></td>
+                    <th><?php echo $text['role']; ?></th>
+                    <td>
+                        <?php 
+                            $role = strtolower($parent['Role'] ?? ''); 
+                            
+                            echo htmlspecialchars($role == 'parent' ? $text['parent'] : $text['guardian']); 
+                        ?>
+                    </td>
                 </tr>
                 <tr>
-                    <th><?php echo $row['email']; ?></th>
+                    <th><?php echo $text['email']; ?></th>
                     <td><?php echo htmlspecialchars($parent['Email']); ?></td>
                 </tr>
                 <tr>
-                    <th><?php echo $row['phone']; ?></th>
+                    <th><?php echo $text['phone']; ?></th>
                     <td style="font-weight: bold;"><?php echo htmlspecialchars($parent['Phone_Number']); ?></td>
                 </tr>
                 
                 <tr style="border-top: 2px solid #000 !important; border-bottom: none !important;">
                 <th colspan="2" style="padding-top: 20px; color: #000; border-bottom: none !important;">
-                    <?php echo $row['linked']; ?>
+                    <?php echo $text['linked']; ?>
                 </th>
                 <tr style="border-top: 2px solid #000 !important;">
                 <td colspan="2" style="padding: 0; border: none !important;"></td>
@@ -107,9 +119,9 @@ $children_result = $stmt_children->get_result();
                     <table style="width: 100%; border-collapse: collapse; border: none !important; margin: 0;">
                         <thead style="background: #f8f9fa; border-bottom: 2px solid #eee;">
                             <tr>
-                                <th style="padding: 10px; font-size: 0.85em; text-align: left; border: none !important;"><?php echo $row['studentid']; ?></th>
-                                <th style="padding: 10px; font-size: 0.85em; text-align: left; border: none !important;"><?php echo $row['sname']; ?></th>
-                                <th style="padding: 10px; font-size: 0.85em; text-align: left; border: none !important;"><?php echo $row['level']; ?></th>
+                                <th style="padding: 10px; font-size: 0.85em; text-align: left; border: none !important;"><?php echo $text['studentid']; ?></th>
+                                <th style="padding: 10px; font-size: 0.85em; text-align: left; border: none !important;"><?php echo $text['sname']; ?></th>
+                                <th style="padding: 10px; font-size: 0.85em; text-align: left; border: none !important;"><?php echo $text['level']; ?></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -123,7 +135,9 @@ $children_result = $stmt_children->get_result();
                                         </td>
                                         <td style="padding: 10px; border: none !important;">
                                             <span class="status-pill <?php echo (strtolower($child['Level']) == 'advanced') ? 'level-advanced' : 'level-beginner'; ?>">
-                                                <?php echo htmlspecialchars($child['Level']); ?>
+                                                <?php 
+                                                    echo htmlspecialchars(strtolower($child['Level']) == 'advanced' ? $text['advanced'] : $text['beginner']); 
+                                                ?>
                                             </span>
                                         </td>
                                     </tr>

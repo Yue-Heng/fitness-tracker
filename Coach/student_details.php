@@ -63,7 +63,7 @@ if (!$student) {
             <a href="main.php" class="home-link">
         <span class="material-symbols-outlined">home</span>
     </a>
-            <h1><?php echo $row['sprofile']; ?></h1>
+            <h1><?php echo $text['sprofile']; ?></h1>
         </div>
         <div class="header-right">
             <div class="dropdown-wrapper">
@@ -114,7 +114,7 @@ if (!$student) {
                         $is_alert = !empty($hstatus) && strtolower($hstatus) !== 'healthy';
                         ?>
                         <span class="status-pill <?php echo $is_alert ? 'status-canceled' : 'status-ongoing'; ?>">
-                            <?php echo empty($hstatus) ? 'Healthy' : htmlspecialchars($hstatus); ?>
+                            <?php echo empty($hstatus) ? $text['healthy']   : htmlspecialchars($hstatus); ?>
                         </span>
                     </td>
                 </tr>
@@ -126,7 +126,7 @@ if (!$student) {
                         $levelClass = (strtolower($student['Level']) == 'advanced') ? 'level-advanced' : 'level-beginner';
                         ?>
                         <span class="status-pill <?php echo $levelClass; ?>">
-                            <?php echo htmlspecialchars($student['Level']); ?>
+                            <?php echo htmlspecialchars($levelClass  == 'level-advanced' ?$text['advanced'] : $text['beginner'] ); ?>
                         </span>
                     </td>
                 </tr>
@@ -138,7 +138,9 @@ if (!$student) {
                         $is_paid = (strtolower($student['Monthly_Status']) == 'paid');
                         ?>
                         <span class="status-pill <?php echo $is_paid ? 'status-ongoing' : 'status-canceled'; ?>">
-                            <?php echo htmlspecialchars($student['Monthly_Status']); ?>
+                             <?php 
+                        echo htmlspecialchars($is_paid ? $text['paid'] : $text['unpaid']); 
+                        ?>
                         </span>
                     </td>
                 </tr>
@@ -165,16 +167,21 @@ if (!$student) {
             </tr>
             <tr>
                 <th><?php echo $text['Contact']; ?></th>
-                <td><?php echo htmlspecialchars($student['Emergency_Name'] ?? 'N/A'); ?></td>
+                <td><?php echo htmlspecialchars($student['Emergency_Name'] ?? $text['n/a']);  ?></td>
             </tr>
             <tr>
-                <th><?php echo $text['Relationship']; ?></th>
-                <td><?php echo htmlspecialchars($student['Relationship'] ?? 'N/A'); ?></td>
+                <th><?php echo $text['Relationship'] ?? 'Relationship'; ?></th>
+                <td>
+                    <?php 
+                        $relationship_key = strtolower($student['Relationship'] ?? '');
+                        echo htmlspecialchars($text[$relationship_key] ?? $student['Relationship'] ?? $text['n/a']); 
+                    ?>
+                </td>
             </tr>
             <tr>
                 <th><?php echo $text['phone']; ?></th>
                 <td style="font-family: monospace; font-weight: bold;">
-                    <?php echo htmlspecialchars($student['Emergency_Phone'] ?? 'N/A'); ?>
+                    <?php echo htmlspecialchars($student['Emergency_Phone'] ??$text['n/a']); ?>
                 </td>
             </tr>
         </table>

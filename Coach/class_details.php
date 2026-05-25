@@ -120,9 +120,16 @@ $has_announcement = $ann_stmt->get_result()->num_rows > 0;
                 <td class="view-data"><?php echo implode(", ", $coach_list); ?></td>
             </tr>
             <tr>
-                <th><?php echo $text['level']; ?></th>
-                <td><span class="status-pill level-<?php echo strtolower($class['Level']); ?>"><?php echo $class['Level']; ?></span></td>
-            </tr>
+                        <th><?php echo $text['level']; ?></th>
+                        <td>
+                            <span class="status-pill level-<?php echo strtolower($class['Level'] ?? ''); ?>">
+                                <?php 
+                                    $current_level = strtolower($class['Level'] ?? '');
+                                    echo htmlspecialchars($current_level == 'advanced' ? $text['advanced'] : $text['beginner']);  
+                                ?>
+                            </span>
+                        </td>
+                    </tr>
             <tr>
                 <th><?php echo $text['date']; ?></th>
                 <td class="view-data"><?php echo date('d M Y', strtotime($class['Date'])); ?></td>
@@ -134,9 +141,20 @@ $has_announcement = $ann_stmt->get_result()->num_rows > 0;
                 </td>
             </tr>
             <tr>
-                <th><?php echo $text['status']; ?></th>
-                <td><span class="status-pill status-<?php echo strtolower($class['Status']); ?>"><?php echo $class['Status']; ?></span></td>
-            </tr>
+                    <th><?php echo $text['status']; ?></th>
+                    <td>
+                        <span class="status-pill status-<?php echo strtolower($class['Status'] ?? ''); ?>">
+                            <?php 
+                                $current_status = strtolower($class['Status'] ?? '');
+                                echo htmlspecialchars(
+                                    $current_status == 'completed' 
+                                    ? $text['completed'] 
+                                    : ($current_status == 'ongoing' ? $text['ongoing'] : $text['cancelled'])
+                                );  
+                            ?>
+                        </span>
+                    </td>
+                </tr>
         </table>
 
         <h3 class="section-title"><?php echo $text['sattend']; ?></h3>
@@ -174,7 +192,7 @@ $has_announcement = $ann_stmt->get_result()->num_rows > 0;
             <?php endif; ?>
 
             <a href="make_announcement.php?id=<?php echo $class_id; ?>" class="btn-action btn-announcement" style="text-decoration: none; background-color: #007bff; color: white; padding: 10px 15px; border-radius: 4px; font-weight: bold;">
-                <?php echo ($has_announcement) ? "View Announcement" : "Make Announcement"; ?>
+                <?php echo ($has_announcement) ? "View Announcement" :  $text['makeann']; ; ?>
             </a>
         </div>
     </div>

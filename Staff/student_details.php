@@ -136,12 +136,10 @@ if (!$student) {
                 <th><?php echo $text['MPayment']; ?></th>
                 <td>
                     <?php 
-                    // Logic: Always compare against the raw English/system string, not the translated text
                     $is_paid = (strtolower($student['Monthly_Status']) === 'paid');
                     ?>
                     <span class="status-pill <?php echo $is_paid ? 'status-ongoing' : 'status-canceled'; ?>">
                         <?php 
-                        // Display: Show the translated version to the user
                         echo htmlspecialchars($is_paid ? $text['paid'] : $text['unpaid']); 
                         ?>
                     </span>
@@ -173,8 +171,14 @@ if (!$student) {
                 <td><?php echo htmlspecialchars($student['Emergency_Name'] ?? $text['n/a'] ); ?></td>
             </tr>
             <tr>
-                <th><?php echo $text['Relationship']; ?></th>
-                <td><?php echo htmlspecialchars($student['Relationship'] ?? $text['n/a']); ?></td>
+                <th><?php echo $text['Relationship'] ?? 'Relationship'; ?></th>
+                <td>
+                    <?php 
+                        $relationship_key = strtolower($student['Relationship'] ?? '');
+                        
+                        echo htmlspecialchars($text[$relationship_key] ?? $student['Relationship'] ?? $text['n/a']); 
+                    ?>
+                </td>
             </tr>
             <tr>
                 <th><?php echo $text['phone']; ?></th>
