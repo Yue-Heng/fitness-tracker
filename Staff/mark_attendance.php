@@ -116,7 +116,7 @@ $students = $stmt->get_result();
     <div class="header-left">
         <button class="open-btn" onclick="w3_open()">☰</button>
         <a href="main.php" class="home-link">
-        <span class="material-symbols-outlined"><?php echo $text['home']; ?></span>
+        <span class="material-symbols-outlined">home</span>
     </a>
         <h1><?php echo $text['markattn']; ?></h1>
     </div>
@@ -130,8 +130,10 @@ $students = $stmt->get_result();
         <div style="background: white; padding: 20px; border-radius: 10px; margin-bottom: 20px; border-left: 5px solid <?php echo ($class_level == 'Advanced') ? '#dc3545' : '#28a745'; ?>; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
             <div style="display: flex; align-items: center;">
                 <h2 style="margin: 0;"><?php echo htmlspecialchars($class_name); ?></h2>
-                <span class="level-badge" style="background: <?php echo ($class_level == 'Advanced') ? '#dc3545' : '#28a745'; ?>;">
-                    <?php echo $class_level; ?>
+                <span class="level-badge" style="background: <?php echo ($class_level == 'Advanced') ? '#007bff' : '#28a745'; ?>;">
+                    <?php 
+                                echo htmlspecialchars($class_level == 'Advanced' ? $text['advanced'] : $text['beginner']);
+                            ?>
                 </span>
             </div>
             <p style="margin: 5px 0 0; color: #666;">

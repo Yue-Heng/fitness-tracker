@@ -68,7 +68,7 @@ $has_announcement = $ann_stmt->get_result()->num_rows > 0;
     <div class="header-left">
         <button class="open-btn" onclick="w3_open()">☰</button>
         <a href="main.php" class="home-link">
-        <span class="material-symbols-outlined"><?php echo $text['home'];  ?></span>
+        <span class="material-symbols-outlined">home</span>
     </a>
         <h1><?php echo $text['edit_class'];  ?></h1>
     </div>

@@ -54,7 +54,7 @@ if (!$row) {
         <div class="header-left">
             <button class="open-btn" onclick="w3_open()">☰</button>
             <a href="main.php" class="home-link">
-        <span class="material-symbols-outlined"><?php echo $text['home']; ?></span>
+        <span class="material-symbols-outlined">home</span>
     </a>
             <h1><?php echo $text['staffinfo']; ?></h1> 
         </div>
@@ -91,7 +91,7 @@ if (!$row) {
             </tr>
             <tr>
                 <th><?php echo $text['role']; ?></th>
-                <td><?php echo $row['Role']; ?></td>
+                <td><?php echo htmlspecialchars(strtolower($row['Role']) == 'coach' ? $text['coach'] : $text['admin']); ?></td>
             </tr>
         </table>
 

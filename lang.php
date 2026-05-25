@@ -140,6 +140,7 @@ switch ($lang) {
             "paid" => "Telah Dibayar",
             "unpaid" => "Belum Dibayar",
             "coaches" => "Jurulatih",
+            "coach" => "Jurulatih",
             "managestaff" => "Urus Kakitangan",
             "activestud" => "Murid Aktif",
             "manageenroll" => "Urus Pendaftaran",
@@ -251,6 +252,9 @@ switch ($lang) {
             "other" => "Lain-lain",
             "complete" => "Selesaikan Pendaftaran & Daftar Masuk",
             "calender" => "Kalendar Jadual Kelas",
+            "searchn" => "Nama atau ID carian",
+            "n/a" => "Tiada",
+            "searchp" =>"Cari nama atau telefon ibu bapa",
         ];
         break;
 
@@ -363,6 +367,7 @@ switch ($lang) {
             "paid" => "已付",
             "unpaid" => "未付",
             "coaches" => "教练",
+            "coach" => "教练",
             "managestaff" => "管理员工",
             "activestud" => "活跃学生",
             "manageenroll" => "管理报名",
@@ -474,6 +479,9 @@ switch ($lang) {
             "other" => "其他",
             "complete" => "完成注册并报名",
             "calender" => "课表日历",
+            "searchn" => "搜索姓名或ID",
+            "n/a" => "无",
+            "searchp" =>"搜索家长名字或电话号码",
         ];
         break;
 
@@ -697,6 +705,10 @@ switch ($lang) {
             "other" => "Other",
             "complete" => "Complete Registration & Enroll",
             "calender" => "Class Schedule Calendar",
-        ];
+            "searchn" => "Search name or ID",
+            "n/a" => "N/A",
+            "coach" => "Coach",
+            "searchp" =>"Search parent name or phone",
+         ];
 }
 ?>

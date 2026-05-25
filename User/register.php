@@ -74,7 +74,7 @@ $class_list = $conn->query("SELECT Class_ID, Class_Name FROM class WHERE Status 
      <div class="header-left">
         <button class="open-btn" onclick="w3_open()">☰</button>
         <a href="main.php" class="home-link">
-        <span class="material-symbols-outlined"><?php echo $text['home']; ?></span>
+        <span class="material-symbols-outlined">home</span>
     </a>
         <h1><?php echo $text['regchild']; ?></h1> 
     </div>

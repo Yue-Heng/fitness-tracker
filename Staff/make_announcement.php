@@ -106,7 +106,7 @@ $existing_ann = $stmt->get_result()->fetch_assoc();
     <div class="header">
         <div class="header-left">
             <a href="main.php" class="home-link">
-                <span class="material-symbols-outlined"><?php echo $text['home']; ?></span>
+                <span class="material-symbols-outlined">home</span>
              </a>
             <button class="open-btn" onclick="w3_open()">☰</button>
             <h1><?php echo $text['makeann']; ?></h1>
@@ -145,9 +145,9 @@ $existing_ann = $stmt->get_result()->fetch_assoc();
                         <th><?php echo $text['status']; ?></th>
                         <td>
                             <select name="status">
-                                <option value="Ongoing" <?php if($class['Status']=='Ongoing') echo 'selected'; ?>>Ongoing</option>
-                                <option value="Completed" <?php if($class['Status']=='Completed') echo 'selected'; ?>>Completed</option>
-                                <option value="Canceled" <?php if($class['Status']=='Canceled') echo 'selected'; ?>>Canceled</option>
+                                <option value="Ongoing" <?php if($class['Status']=='Ongoing') echo 'selected'; ?>><?php echo $text['ongoing']; ?></option>
+                                <option value="Completed" <?php if($class['Status']=='Completed') echo 'selected'; ?>><?php echo $text['completed']; ?></option>
+                                <option value="Canceled" <?php if($class['Status']=='Canceled') echo 'selected'; ?>><?php echo $text['canceled']; ?></option>
                             </select>
                         </td>
                     </tr>

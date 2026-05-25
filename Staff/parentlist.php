@@ -48,7 +48,7 @@ function toggleOrder($current_col, $target_col, $current_order) {
         <div class="header-left">
             <button class="open-btn" onclick="w3_open()">☰</button>
             <a href="main.php" class="home-link">
-        <span class="material-symbols-outlined"><?php echo $text['home']; ?></span>
+        <span class="material-symbols-outlined">home</span>
     </a>
             <h1><?php echo $text['viewplist'] ; ?></h1>
         </div>
@@ -69,7 +69,7 @@ function toggleOrder($current_col, $target_col, $current_order) {
         
         <form method="GET" action="parentlist.php" style="margin-bottom: 20px; display: flex; justify-content: center; align-items: center; gap: 15px;">
             <div style="display: flex; align-items: center; gap: 10px;">
-                <input type="text" name="search" class="search-input" placeholder="Search parent or phone..." value="<?php echo htmlspecialchars($search); ?>">
+                <input type="text" name="search" class="search-input" placeholder="<?php echo $text['searchp']; ?>..." value="<?php echo htmlspecialchars($search); ?>">
                 <button type="submit" class="btn btn-save" style="padding: 8px 15px;"><?php echo $text['search']; ?></button>
             </div>
 
@@ -100,7 +100,7 @@ function toggleOrder($current_col, $target_col, $current_order) {
                     <tr onclick="window.location='parent_details.php?id=<?php echo $row['Parent_ID']; ?>'">
                         <td><strong><?php echo htmlspecialchars($row['Full_Name']); ?></strong></td>
                         <td><?php echo htmlspecialchars($row['Phone_Number']); ?></td>
-                        <td><?php echo htmlspecialchars($row['Role']); ?></td>
+                        <td><?php echo htmlspecialchars(strtolower($row['Role']) == 'parent' ? $text['parent'] : $text['guardian']); ?></td>
                     </tr>
                     <?php endwhile; ?>
                 <?php else: ?>

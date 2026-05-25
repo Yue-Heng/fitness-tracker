@@ -137,7 +137,7 @@ $coaches_res = $conn->query("SELECT Staff_ID, Full_name FROM staff WHERE Role = 
     <div class="header-left">
         <button class="open-btn" onclick="w3_open()">☰</button>
         <a href="main.php" class="home-link">
-        <span class="material-symbols-outlined"><?php echo $text['home'];  ?></span>
+        <span class="material-symbols-outlined">home</span>
     </a>
         <h1><?php echo $text['add_class'] ?? 'Add New Class'; ?></h1>
     </div>
@@ -231,7 +231,7 @@ $coaches_res = $conn->query("SELECT Staff_ID, Full_name FROM staff WHERE Role = 
                 </tr>
 
                 <tr>
-                    <th><?php echo $text['description'];  ?></th>
+                    <th><?php echo $text['desc'];  ?></th>
                     <td><textarea name="class_details" rows="3"><?php echo htmlspecialchars($_POST['class_details'] ?? ''); ?></textarea></td>
                 </tr>
             </table>

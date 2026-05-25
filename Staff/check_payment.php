@@ -123,7 +123,7 @@ $result_history = $stmt_hist->get_result();
     <div class="header-left">
         <button class="open-btn" onclick="w3_open()">☰</button>
         <a href="main.php" class="home-link">
-        <span class="material-symbols-outlined"><?php echo $text['home'];  ?></span>
+        <span class="material-symbols-outlined">home</span>
     </a>
         <h1><?php echo $text['pmanage'];  ?></h1>
     </div>
@@ -180,7 +180,7 @@ $result_history = $stmt_hist->get_result();
                 <tr style="text-align:left; background: #f8fafc; color: #64748b;">
                     <th style="padding: 15px;"><?php echo $text['student'];  ?></th>
                     <th><?php echo $text['parent'];  ?></th>
-                    <th><?php echo $text['contact'];  ?></th>
+                    <th><?php echo $text['Contact'];  ?></th>
                     <th><?php echo $text['status'];  ?></th>
                 </tr>
             </thead>

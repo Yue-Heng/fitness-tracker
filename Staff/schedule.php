@@ -133,7 +133,7 @@ $result = mysqli_query($conn, $sql);
         <div class="header-left">
             <button class="open-btn" onclick="w3_open()">☰</button>
             <a href="main.php" class="home-link">
-        <span class="material-symbols-outlined"><?php echo $text['home']; ?></span>
+        <span class="material-symbols-outlined">home</span>
     </a>
             <h1><?php echo $text['cschedule']; ?></h1>
         </div>
@@ -204,7 +204,9 @@ $result = mysqli_query($conn, $sql);
                     <?php endif; ?>
                 </div>
                 <span class="status-pill <?php echo $levelClass; ?>" style="font-size: 0.7em; padding: 2px 8px;">
-                    <?php echo $row['Level']; ?>
+                    <?php 
+                                echo htmlspecialchars($levelClass == 'level-advanced' ? $text['advanced'] : $text['beginner']);  
+                            ?>
                 </span>
             </td>
 

@@ -85,7 +85,7 @@ if (!$announcement) {
     <div class="header-left">
         <button class="open-btn" onclick="w3_open()">☰</button>
         <a href="main.php" class="home-link">
-        <span class="material-symbols-outlined"><?php echo $text['home']; ?></span>
+        <span class="material-symbols-outlined">home</span>
     </a>
         <span style="font-size: 1.2rem; font-weight: bold; margin-left: 15px;"><?php echo $text['anndetails']; ?></span> 
     </div>

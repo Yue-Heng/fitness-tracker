@@ -60,7 +60,7 @@ $result = $stmt->get_result();
         <div class="header-left">
             <button class="open-btn" onclick="w3_open()">☰</button>
             <a href="main.php" class="home-link">
-        <span class="material-symbols-outlined"><?php echo $text['home']; ?></span>
+        <span class="material-symbols-outlined">home</span>
     </a>
             <h1><?php echo $text['schedule']; ?></h1>
         </div>
