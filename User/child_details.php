@@ -45,13 +45,88 @@ $result = $stmt->get_result();
 ?>
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="<?php echo $lang; ?>">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo $text['mycdetail']; ?></title>
     <link rel="stylesheet" href="../main.css">
-    <link rel="stylesheet" href="user.css"> </head>
+    <link rel="stylesheet" href="user.css"> 
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
+    <style>
+    @media (max-width: 768px) {
+        .child-main-wrapper { padding: 12px; }
+
+        /* Force hide the header */
+        .child-main-wrapper .data-table thead { display: none !important; }
+
+        /* Force block layout on table elements */
+        .child-main-wrapper .data-table,
+        .child-main-wrapper .data-table tbody,
+        .child-main-wrapper .data-table tr { 
+            display: block !important; 
+            width: 100% !important; 
+        }
+
+        .child-main-wrapper .data-table tr {
+            background: white;
+            border-radius: 12px;
+            border: 1px solid #e8ede9;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+
+        .child-main-wrapper .data-table td {
+            display: flex !important;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 0;
+            border: none !important;
+            font-size: 0.88rem;
+            border-bottom: 1px solid #f5f5f5 !important;
+        }
+        .child-main-wrapper .data-table td:last-child { 
+            border-bottom: none !important; 
+            padding-top: 12px; 
+        }
+
+        .child-main-wrapper .data-table td::before {
+            content: attr(data-label);
+            font-weight: 600;
+            color: #888;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            flex-shrink: 0;
+            margin-right: 10px;
+        }
+
+        .child-main-wrapper .data-table td.name-cell {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #1e293b;
+            border-bottom: 2px solid #eee !important;
+            padding-bottom: 10px;
+        }
+        .child-main-wrapper .data-table td.name-cell::before { display: none; }
+
+        .child-main-wrapper .data-table td.action-cell { 
+            display: block !important; 
+            padding-top: 12px; 
+        }
+        .child-main-wrapper .data-table td.action-cell::before { display: none; }
+        .edit-btn { width: 100%; text-align: center; }
+
+        .modal-content {
+            width: 95%;
+            max-height: 90vh;
+            overflow-y: auto;
+            margin: 5% auto;
+        }
+        .form-grid { grid-template-columns: 1fr !important; }
+    }
+</style>
+</head>
 <body>
 
 <?php include 'sidebar.php'; ?>
@@ -60,9 +135,9 @@ $result = $stmt->get_result();
         <div class="header-left">
             <button class="open-btn" onclick="w3_open()">☰</button>
             <a href="main.php" class="home-link">
-        <span class="material-symbols-outlined">home</span>
-    </a>
-            <h1><?php echo $text['schedule']; ?></h1>
+                <span class="material-symbols-outlined">home</span>
+            </a>
+            <h1><?php echo $text['mycdetail']; ?></h1>
         </div>
         <div class="header-right">
             <div class="dropdown-wrapper">
@@ -93,14 +168,40 @@ $result = $stmt->get_result();
         <tbody>
             <?php while($row = $result->fetch_assoc()): ?>
             <tr>
-                <td><?php echo $row['Name']; ?></td>
-                <td><?php echo $row['Age']; ?></td>
-                <td><?php echo $row['Gender']; ?></td>
-                <td><span class="level-badge"><?php echo $row['Level']; ?></span></td>
-                <td class="<?php echo ($row['Monthly_Status'] == 'Unpaid') ? 'status-unpaid' : 'status-paid'; ?>">
-                    ● <?php echo $row['Monthly_Status']; ?>
+                <td class="name-cell"><?php echo htmlspecialchars($row['Name']); ?></td>
+                <td data-label="<?php echo $text['age']; ?>"><?php echo htmlspecialchars($row['Age']); ?></td>
+                <td data-label="<?php echo $text['gender']; ?>">
+                    <?php 
+                    if (strtolower($row['Gender']) == 'male') {
+                        echo htmlspecialchars($text['male'] ?? 'Male');
+                    } elseif (strtolower($row['Gender']) == 'female') {
+                        echo htmlspecialchars($text['female'] ?? 'Female');
+                    } else {
+                        echo htmlspecialchars($row['Gender']); 
+                    }
+                    ?>
                 </td>
-                <td>
+                <td data-label="<?php echo $text['level']; ?>">
+                    <?php 
+                    $studentLevel = isset($row['Level']) ? strtolower($row['Level']) : 'beginner';
+                    $levelClass = ($studentLevel == 'advanced') ? 'level-advanced' : 'level-beginner';
+                    $badgeText = ($studentLevel == 'advanced') ? $text['advanced'] : $text['beginner'];
+                    ?>
+                    <span class="level-badge <?php echo $levelClass; ?>">
+                        <?php echo htmlspecialchars($badgeText); ?>
+                    </span>
+                </td>
+              <td data-label="<?php echo $text['status']; ?>" class="<?php echo (strtolower($row['Monthly_Status']) == 'unpaid') ? 'status-unpaid' : 'status-paid'; ?>">
+                    <span class="status-dot"></span> 
+                    <?php 
+                    if (strtolower($row['Monthly_Status']) == 'unpaid') {
+                        echo htmlspecialchars($text['unpaid'] ?? 'Unpaid');
+                    } else {
+                        echo htmlspecialchars($text['paid'] ?? 'Paid');
+                    }
+                    ?>
+                </td>
+                <td class="action-cell">
                     <button class="edit-btn" onclick='openEditModal(<?php echo json_encode($row); ?>)'><?php echo $text['edit_info']; ?></button>
                 </td>
             </tr>
@@ -148,8 +249,12 @@ $result = $stmt->get_result();
                     <input type="text" name="emergency_phone" id="modal_emergency_phone">
                 </div>
                 <div class="form-group">
-                    <label><?php echo $text['relationship']; ?></label>
-                    <input type="text" name="relationship" id="modal_relationship">
+                    <label><?php echo $text['Relationship'] ?? 'Relationship'; ?></label>
+                    <select name="relationship" id="modal_relationship">
+                        <option value="Father"><?php echo $text['father'] ; ?></option>
+                        <option value="Mother"><?php echo $text['mother']; ?></option>
+                        <option value="Guardian"><?php echo $text['guardian']; ?></option>
+                    </select>
                 </div>
                 <button type="submit" name="update_child" class="save-btn"><?php echo $text['save']; ?></button>
             </div>
@@ -158,22 +263,22 @@ $result = $stmt->get_result();
 </div>
 
 <script>
-     function changeLang(lang) { 
-        const urlParams = new URLSearchParams(window.location.search);
-        urlParams.set('lang', lang);
-        window.location.href = 'child_details.php?' + urlParams.toString();
-    }
+function changeLang(lang) { 
+    const urlParams = new URLSearchParams(window.location.search);
+    urlParams.set('lang', lang);
+    const url = new URL(window.location.href); url.searchParams.set('lang', lang); window.location.href = url.toString();
+}
 
 function openEditModal(data) {
-    document.getElementById('modal_stud_id').value = data.Stud_ID;
-    document.getElementById('modal_name').value = data.Name;
-    document.getElementById('modal_age').value = data.Age;
-    document.getElementById('modal_gender').value = data.Gender;
-    document.getElementById('modal_dob').value = data.DOB;
-    document.getElementById('modal_school').value = data.School;
-    document.getElementById('modal_emergency_name').value = data.Emergency_Name;
-    document.getElementById('modal_emergency_phone').value = data.Emergency_Phone;
-    document.getElementById('modal_relationship').value = data.Relationship;
+    document.getElementById('modal_stud_id').value = data.Stud_ID || '';
+    document.getElementById('modal_name').value = data.Name || '';
+    document.getElementById('modal_age').value = data.Age || '';
+    document.getElementById('modal_gender').value = data.Gender || 'Male';
+    document.getElementById('modal_dob').value = data.DOB || '';
+    document.getElementById('modal_school').value = data.School || '';
+    document.getElementById('modal_emergency_name').value = data.Emergency_Name || '';
+    document.getElementById('modal_emergency_phone').value = data.Emergency_Phone || '';
+    document.getElementById('modal_relationship').value = data.Relationship || 'Father';    
     document.getElementById('editModal').style.display = "block";
 }
 

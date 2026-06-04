@@ -31,8 +31,22 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $stmt->bind_param("isisssssss", $parent_id, $name, $age, $gender, $school, $dob, $hstatus, $emergency_name, $emergency_phone, $relationship);
 
     if ($stmt->execute()) {
+        // 2. Get the newly generated student ID
         $new_student_id = $conn->insert_id;
 
+        // 3. AUTOMATION: Fetch student's custom fee if defined, or set your standard default rate
+        // We'll set a default of 50.00 if your student database table relies on a global tuition structure.
+        $initial_fee = 60.00; 
+        $current_month_year = date("F Y"); // Dynamic generation tracking string, e.g., "May 2026"
+        $due_date = date("Y-m-d");         // Bill becomes due immediately on registration day
+        $initial_status = 'Unpaid';
+
+        // 4. Generate the corresponding billing row profile automatically
+        $stmt_bill = $conn->prepare("INSERT INTO billing (Parent_ID, Stud_ID, Amount_Due, Month_Year, Status, Due_Date) VALUES (?, ?, ?, ?, ?, ?)");
+        $stmt_bill->bind_param("iidsss", $parent_id, $new_student_id, $initial_fee, $current_month_year, $initial_status, $due_date);
+        $stmt_bill->execute();
+
+        // Redirect safely out to your transaction success page frame
         header("Location: register_success.php");
         exit();
     } else {
@@ -40,8 +54,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     }
 }
 
-// 3. FETCH CLASSES FOR DROPDOWN
-// We fetch DISTINCT class names so parents don't see duplicate names for different dates
+// 5. FETCH CLASSES FOR DROPDOWN
 $class_list = $conn->query("SELECT Class_ID, Class_Name FROM class WHERE Status = 'Ongoing' GROUP BY Class_Name");
 ?>
 
@@ -49,10 +62,11 @@ $class_list = $conn->query("SELECT Class_ID, Class_Name FROM class WHERE Status 
 <html>
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo $text['regchild']; ?></title>
     <link rel="stylesheet" href="../main.css">
     <link rel="stylesheet" href="user.css">
-        <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
     <style>
         body { background-color: #f4f7f6; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
         .form-container { max-width: 650px; margin: 40px auto; padding: 30px; background: #fff; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
@@ -74,8 +88,8 @@ $class_list = $conn->query("SELECT Class_ID, Class_Name FROM class WHERE Status 
      <div class="header-left">
         <button class="open-btn" onclick="w3_open()">☰</button>
         <a href="main.php" class="home-link">
-        <span class="material-symbols-outlined">home</span>
-    </a>
+            <span class="material-symbols-outlined">home</span>
+        </a>
         <h1><?php echo $text['regchild']; ?></h1> 
     </div>
 </div>
@@ -90,7 +104,7 @@ $class_list = $conn->query("SELECT Class_ID, Class_Name FROM class WHERE Status 
         
         <div class="form-group">
             <label><?php echo $text['fullname']; ?></label>
-            <input type="text" name="name" required placeholder="Full name of the child">
+            <input type="text" name="name" required placeholder="<?php echo htmlspecialchars($text['fullnamec'] ?? 'Enter Full Name'); ?>">
         </div>
 
         <div class="row">
@@ -114,7 +128,7 @@ $class_list = $conn->query("SELECT Class_ID, Class_Name FROM class WHERE Status 
 
         <div class="form-group">
             <label><?php echo $text['hstatus']; ?></label>
-            <textarea name="hstatus" rows="2" placeholder="Allergies, medical conditions..."></textarea>
+            <textarea name="hstatus" rows="2" placeholder="<?php echo $text['allergy']; ?>..."></textarea>
         </div>
 
         <div class="section-title"><?php echo $text['step2']; ?></div>
@@ -129,12 +143,11 @@ $class_list = $conn->query("SELECT Class_ID, Class_Name FROM class WHERE Status 
                 <input type="tel" name="emergency_phone" required>
             </div>
             <div class="col">
-                <label><?php echo $text['relationship']; ?></label>
+                <label><?php echo $text['Relationship']; ?></label>
                 <select name="relationship" required>
                     <option value="Father"><?php echo $text['father']; ?></option>
                     <option value="Mother"><?php echo $text['mother']; ?></option>
                     <option value="Guardian"><?php echo $text['guardian']; ?></option>
-                    <option value="Other"><?php echo $text['other']; ?></option>
                 </select>
             </div>
         </div>

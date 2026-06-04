@@ -188,3 +188,81 @@
     height: 450px;
     object-fit: cover;
 }
+
+/* Base styling for the status column to align everything nicely */
+.status-paid, .status-unpaid {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px; /* Spaces the dot away from the text */
+    font-weight: 500;
+}
+
+/* Creating the physical circle shape */
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+/* Green dot and text style for Paid */
+.status-paid {
+    color: #2e7d32; /* Dark green text */
+}
+.status-paid .status-dot {
+    background-color: #4caf50; /* Vibrant green dot */
+}
+
+/* Red dot and text style for Unpaid */
+.status-unpaid {
+    color: #c62828; /* Dark red text */
+}
+.status-unpaid .status-dot {
+    background-color: #f44336; /* Vibrant red dot */
+}
+
+/* Hide sidebar bottom on desktop */
+.sidebar-bottom {
+    display: none;
+}
+
+/* Show sidebar bottom only on mobile */
+@media (max-width: 768px) {
+    .sidebar-bottom {
+        display: flex;
+    }
+
+    /* Hide header lang/logout on mobile */
+    .header-right {
+        display: none;
+    }
+}
+
+.sidebar-lang {
+    padding: 10px 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.15);
+    margin-bottom: 10px;
+    display: none; /* hidden on desktop */
+}
+
+.sidebar-lang select {
+    background: rgba(255,255,255,0.15);
+    color: white;
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    width: 100%;
+}
+
+.sidebar-lang select option {
+    background: #333;
+    color: white;
+}
+
+@media (max-width: 768px) {
+    .sidebar-lang {
+        display: block;
+    }
+}

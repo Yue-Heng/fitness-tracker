@@ -30,14 +30,13 @@ while($student = $students->fetch_assoc()) {
     $stmt_c->execute();
     $class_res = $stmt_c->get_result();
     
-    // Update your loop to include 'id'
     while($row = $class_res->fetch_assoc()) {
         $events[] = [
-            'id'    => $row['Class_ID'], // Added Class_ID
+            'id'    => $row['Class_ID'],
             'title' => "[" . $level . "] " . $name . ": " . $row['Class_Name'],
             'start' => $row['Date'] . 'T' . $row['start_time'],
             'end'   => $row['Date'] . 'T' . $row['end_time'],
-            'backgroundColor' => ($level == 'Advanced' ? '#4f46e5' : '#10b981'),
+            'backgroundColor' => (strtolower($level) == 'advanced' ? '#4f46e5' : '#10b981'),
             'borderColor' => 'transparent',
             'textColor' => '#ffffff'
         ];
@@ -49,18 +48,20 @@ while($student = $students->fetch_assoc()) {
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo $text['calendar']; ?></title>
     <link rel="stylesheet" href="../main.css">
     <link rel="stylesheet" href="user.css">
+    
     <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@fullcalendar/core@6.1.10/locales-all.global.min.js"></script>
+    
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
-    <style>
-        /* --- INTEGRATED CSS FROM USER.CSS --- */
-        
+    <style>        
        .calendar-main-wrapper { 
             width: 96% !important; 
             max-width: 1600px !important; 
-            margin: 80px auto 20px auto !important; /* Increased top margin for header clearance */
+            margin: 80px auto 20px auto !important; 
             position: relative;
             z-index: 1;
         }
@@ -85,6 +86,7 @@ while($student = $students->fetch_assoc()) {
             font-size: 1.4rem !important;
             font-weight: bold;
             color: #333;
+            text-transform: capitalize;
         }
 
         .fc-button-primary {
@@ -105,7 +107,7 @@ while($student = $students->fetch_assoc()) {
 
         /* Vertical thickness of rows */
         .fc .fc-timegrid-slot {
-            height: 3.5em !important; /* This is making each 30-min block very tall */
+            height: 3.5em !important; 
         }
 
         /* Month view cell height */
@@ -135,8 +137,8 @@ while($student = $students->fetch_assoc()) {
         <div class="header-left">
             <button class="open-btn" onclick="w3_open()">☰</button>
             <a href="main.php" class="home-link">
-        <span class="material-symbols-outlined">home</span>
-    </a>
+                <span class="material-symbols-outlined">home</span>
+            </a>
             <h1><?php echo $text['schedule']; ?></h1>
         </div>
         <div class="header-right">
@@ -170,7 +172,21 @@ while($student = $students->fetch_assoc()) {
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     var calendarEl = document.getElementById('calendar');
+    
+    // Map system language config to FullCalendar's supported locale codes
+    var userLang = '<?php echo $lang; ?>';
+    var fcLocale = 'en'; 
+    
+    if (userLang === 'cn') {
+        fcLocale = 'zh-cn';
+    } else if (userLang === 'ms') {
+        fcLocale = 'ms';
+    } else {
+        fcLocale = 'en';
+    }
+
     var calendar = new FullCalendar.Calendar(calendarEl, {
+        locale: fcLocale, 
         initialView: 'timeGridWeek',
         contentHeight: 'auto', 
         expandRows: true,
@@ -194,18 +210,19 @@ document.addEventListener('DOMContentLoaded', function() {
         eventDidMount: function(info) {
             info.el.style.border = 'none';
         },
-        // Add this property inside your FullCalendar.Calendar options
         eventClick: function(info) {
             window.location.href = 'class_detail.php?id=' + info.event.id;
         },
     });
     calendar.render();
 });
- function changeLang(lang) { 
-        const urlParams = new URLSearchParams(window.location.search);
-        urlParams.set('lang', lang);
-        window.location.href = 'schedule.php?' + urlParams.toString();
-    }
+
+function changeLang(lang) { 
+    const urlParams = new URLSearchParams(window.location.search);
+    urlParams.set('lang', lang);
+    window.location.href = 'schedule.php?' + urlParams.toString();
+}
+
 function w3_open() { document.getElementById("mySidebar").classList.add("active"); }
 function w3_close() { document.getElementById("mySidebar").classList.remove("active"); }
 </script>

@@ -28,6 +28,7 @@ $summary_result = $stmt->get_result();
 <html lang="<?php echo $lang; ?>">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo $text['checkattn']; ?></title>
     <link rel="stylesheet" href="../main.css">
     <link rel="stylesheet" href="user.css">
@@ -124,7 +125,7 @@ $summary_result = $stmt->get_result();
                                         <td style="padding: 10px;"><?php echo date("d M Y", strtotime($row['Date'])); ?></td>
                                         <td style="padding: 10px;"><?php echo htmlspecialchars($row['Class_Name']); ?></td>
                                         <td style="padding: 10px;" class="status-<?php echo strtolower($row['Status']); ?>">
-                                            <?php echo $row['Status']; ?>
+                                            <?php echo $text[strtolower($row['Status'])] ?? $row['Status']; ?>
                                         </td>
                                     </tr>
                                     <?php endwhile; ?>

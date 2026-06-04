@@ -100,7 +100,6 @@ switch ($lang) {
             "sname" => "Nama Murid",
             "present" => "Hadir",
             "absent" => "Tidak Hadir",
-            "late" => "Lewat",
             "excused" => "Dimaafkan",
             "markattn" => "Rekod Kehadiran",
             "makeann" => "Buat Pengumuman",
@@ -255,6 +254,13 @@ switch ($lang) {
             "searchn" => "Nama atau ID carian",
             "n/a" => "Tiada",
             "searchp" =>"Cari nama atau telefon ibu bapa",
+            "nodet" => "Tiada butiran tambahan yang diberikan untuk sesi ini",
+            "fullnamec" => "Nama penuh kanak-kanak",
+            "allergy" => "Alahan, keadaan perubatan",
+            "pending" => "belum selesai",
+            "due" => "berhutang",
+            "mychildren" => "Anak Saya Yang Hadir",
+            "nochildenrolled" => "Tiada anak anda yang mendaftar kelas ini.",
         ];
         break;
 
@@ -327,7 +333,6 @@ switch ($lang) {
             "sname" => "学生名字",
             "present" => "出席",
             "absent" => "缺席",
-            "late" => "迟到",
             "excused" => "已请假",
             "markattn" => "记录出席",
             "makeann" => "发布公告",
@@ -482,6 +487,13 @@ switch ($lang) {
             "searchn" => "搜索姓名或ID",
             "n/a" => "无",
             "searchp" =>"搜索家长名字或电话号码",
+            "nodet" => "本次会话未提供其他详细信息",
+            "fullnamec" => "孩子的全名",
+            "allergy" => "过敏症，疾病",
+            "pending"=>"待处理",
+            "due" => "欠",
+            "mychildren" => "我的孩子出席",
+            "nochildenrolled" => "您的孩子没有报名此课程。",
         ];
         break;
 
@@ -554,7 +566,6 @@ switch ($lang) {
             "sname" => "Student Name",
             "present" => "Present",
             "absent" => "Absent",
-            "late" => "Late",
             "excused" => "Excused",
             "markattn" => "Record Attendance",
             "makeann" => "Make Announcement",
@@ -709,6 +720,13 @@ switch ($lang) {
             "n/a" => "N/A",
             "coach" => "Coach",
             "searchp" =>"Search parent name or phone",
+            "nodet" => "No additional details provided for this session",
+            "fullnamec" => "Full name of the child",
+            "allergy" => "Allergies, medical conditions",
+            "pending"=>"Pending",
+            "due" => "Due",
+            "mychildren" => "My Children Attending",
+            "nochildenrolled" => "None of your children are enrolled in this class.",
          ];
 }
 ?>

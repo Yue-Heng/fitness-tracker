@@ -8,6 +8,10 @@ if (!isset($_SESSION['user_id'])) {
     exit();
 }
 
+$parent_id = $_SESSION['user_id'];
+$user_id = $parent_id;
+$message = "";
+
 $class_id = isset($_GET['id']) ? intval($_GET['id']) : 0;
 
 // 1. Fetch main class details
@@ -22,7 +26,6 @@ if (!$class) {
 }
 
 // 2. Fetch all coaches assigned to this class individually
-// Note: Using 'Full_Name' as per your staff table structure
 $coach_query = "SELECT s.Staff_ID, s.Full_Name, s.Phone_Number 
                 FROM staff s
                 JOIN class_coaches cc ON s.Staff_ID = cc.Staff_ID
@@ -31,12 +34,34 @@ $stmt_coach = $conn->prepare($coach_query);
 $stmt_coach->bind_param("i", $class_id);
 $stmt_coach->execute();
 $coaches_res = $stmt_coach->get_result();
+
+// 3. Dynamic Date Formatting Setup Based on Language
+// Map your application language settings to standard ICU locales
+$localeMap = [
+    'en' => 'en_US',
+    'ms' => 'ms_MY',
+    'cn' => 'zh_CN'
+];
+$currentLocale = isset($localeMap[$lang]) ? $localeMap[$lang] : 'en_US';
+
+// Create the localized formatter
+// IntlDateFormatter::FULL gives the day of the week, day, month, and year
+$dateFormatter = new IntlDateFormatter(
+    $currentLocale,
+    IntlDateFormatter::FULL,
+    IntlDateFormatter::NONE
+);
+
+// Format the timestamp retrieved from the DB
+$classTimestamp = strtotime($class['Date']);
+$localizedDate = $dateFormatter->format($classTimestamp);
 ?>
 
 <!DOCTYPE html>
 <html lang="<?php echo $lang; ?>">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo $text['cdetails']; ?></title>
     <link rel="stylesheet" href="../main.css">
     <link rel="stylesheet" href="user.css">
@@ -125,10 +150,20 @@ $coaches_res = $stmt_coach->get_result();
     <div class="header-left">
         <button class="open-btn" onclick="w3_open()">☰</button>
         <a href="main.php" class="home-link">
-        <span class="material-symbols-outlined">home</span>
-    </a>
+            <span class="material-symbols-outlined">home</span>
+        </a>
         <h1><?php echo $text['cdetails']; ?></h1>
     </div>
+    <div class="header-right">
+            <div class="dropdown-wrapper">
+                <select name="lang" id="lang" onchange="changeLang(this.value)">
+                    <option value="en" <?php if($lang=='en') echo 'selected'; ?>>EN</option>
+                    <option value="ms" <?php if($lang=='ms') echo 'selected'; ?>>BM</option>
+                    <option value="cn" <?php if($lang=='cn') echo 'selected'; ?>>中文</option>
+                </select>
+            </div>
+            <a href="../logout.php"><?php echo $text['logout']; ?></a>
+        </div>
 </div>
 
 <div class="content-container">
@@ -140,7 +175,7 @@ $coaches_res = $stmt_coach->get_result();
         <div class="detail-item">
             <span class="detail-label"><i class="far fa-calendar-alt"></i> <?php echo $text['d/t']; ?></span>
             <div class="detail-value">
-                <strong><?php echo date("l, d F Y", strtotime($class['Date'])); ?></strong><br>
+                <strong><?php echo htmlspecialchars($localizedDate); ?></strong><br>
                 <span style="color: #64748b;">
                     <?php echo date("h:i A", strtotime($class['start_time'])); ?> - 
                     <?php echo date("h:i A", strtotime($class['end_time'])); ?>
@@ -151,7 +186,12 @@ $coaches_res = $stmt_coach->get_result();
         <div class="detail-item">
             <span class="detail-label"><i class="fas fa-layer-group"></i><?php echo $text['level']; ?></span>
             <div class="detail-value">
-                <span class="level-badge"><?php echo $class['Level']; ?></span>
+                <span class="level-badge <?php echo strtolower($class['Level'] ?? ''); ?>">
+                    <?php 
+                        $current_level = strtolower($class['Level'] ?? '');
+                        echo htmlspecialchars($current_level == 'advanced' ? $text['advanced'] : $text['beginner']);  
+                    ?>
+                </span>
             </div>
         </div>
 
@@ -179,19 +219,72 @@ $coaches_res = $stmt_coach->get_result();
         <div class="detail-item">
             <span class="detail-label"><i class="fas fa-info-circle"></i> <?php echo $text['desc']; ?></span>
             <div class="detail-value" style="line-height: 1.7;">
-                <?php echo !empty($class['Class_Details']) ? nl2br(htmlspecialchars($class['Class_Details'])) : 'No additional details provided for this session.'; ?>
+                <?php echo !empty($class['Class_Details']) ? nl2br(htmlspecialchars($class['Class_Details'])) : $text['nodet']; ?>
             </div>
         </div>
 
         <div class="detail-item" style="border-bottom: none;">
-            <span class="detail-label"><?php echo $text['session']; ?></span>
-            <div class="detail-value">
-                <span style="color: <?php echo ($class['Status'] == 'Active') ? '#10b981' : '#ef4444'; ?>; font-weight: bold;">
-                    <i class="fas fa-circle" style="font-size: 0.7rem; vertical-align: middle;"></i> 
-                    <?php echo $class['Status']; ?>
-                </span>
-            </div>
-        </div>
+    <span class="detail-label"><?php echo $text['session'] ?? 'Status'; ?></span>
+    <div class="detail-value">
+        <?php 
+        // 1. Fix the undefined variable warning by reading from the $class array
+        $current_status = isset($class['Status']) ? strtolower($class['Status']) : 'active';
+        
+        // 2. Map dynamic colors based on what the class status actually is
+        if ($current_status === 'active' || $current_status === 'ongoing') {
+            $statusColor = '#10b981'; // Green
+        } elseif ($current_status === 'completed') {
+            $statusColor = '#64748b'; // Muted Slate/Gray
+        } else {
+            $statusColor = '#ef4444'; // Red for Canceled/Cancelled
+        }
+        ?>
+        
+        <span style="color: <?php echo $statusColor; ?>; font-weight: bold;">
+            <i class="fas fa-circle" style="font-size: 0.7rem; vertical-align: middle;"></i> 
+            <?php 
+            if ($current_status === 'completed') {
+                echo htmlspecialchars($text['completed'] ?? 'Completed');
+            } elseif ($current_status === 'active' || $current_status === 'ongoing') {
+                echo htmlspecialchars($text['ongoing'] ?? 'Ongoing');
+            } else {
+                echo htmlspecialchars($text['cancelled'] ?? ($text['canceled'] ?? 'Canceled'));
+            }
+            ?>
+        </span>
+    </div>
+</div>
+<div class="detail-item">
+    <span class="detail-label"><i class="fas fa-child"></i> <?php echo $text['mychildren'] ?? 'My Children Attending'; ?></span>
+    <?php
+    $user_id = $_SESSION['user_id'];
+    $child_query = "SELECT s.Name 
+                    FROM student s
+                    JOIN class_enrollment ce ON s.Stud_ID = ce.Stud_ID
+                    WHERE ce.Class_ID = ? AND s.Parent_ID = ?";
+    $stmt_child = $conn->prepare($child_query);
+    $stmt_child->bind_param("ii", $class_id, $user_id);
+    $stmt_child->execute();
+    $children_res = $stmt_child->get_result();
+    ?>
+
+    <?php if ($children_res->num_rows > 0): ?>
+        <ul style="list-style: none; padding: 0; margin-top: 12px;">
+            <?php while ($child = $children_res->fetch_assoc()): ?>
+                <li style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; 
+                            padding: 12px 16px; margin-bottom: 8px; color: #166534; font-weight: 600;
+                            display: flex; align-items: center; gap: 10px;">
+                    <i class="fas fa-user-check" style="color: #10b981;"></i>
+                    <?php echo htmlspecialchars($child['Name']); ?>
+                </li>
+            <?php endwhile; ?>
+        </ul>
+    <?php else: ?>
+        <p style="color: #94a3b8; font-style: italic; margin-top: 10px;">
+            <?php echo $text['nochildenrolled'] ?? 'None of your children are enrolled in this class.'; ?>
+        </p>
+    <?php endif; ?>
+</div>
 
         <a href="schedule.php" class="back-btn"><i class="fas fa-arrow-left"></i> <?php echo $text['back']; ?></a>
     </div>
@@ -200,7 +293,6 @@ $coaches_res = $stmt_coach->get_result();
 <script>
 function toggleCoach(id) {
     var infoBox = document.getElementById('coach-info-' + id);
-    // Optional: Close other coach details when one is opened
     var allDetails = document.querySelectorAll('.coach-details');
     allDetails.forEach(function(el) {
         if(el.id !== 'coach-info-' + id) el.style.display = 'none';
@@ -211,6 +303,12 @@ function toggleCoach(id) {
     } else {
         infoBox.style.display = "block";
     }
+}
+
+function changeLang(lang) { 
+    const urlParams = new URLSearchParams(window.location.search);
+    urlParams.set('lang', lang);
+    window.location.href = 'class_detail.php?' + urlParams.toString();
 }
 
 function w3_open() { document.getElementById("mySidebar").classList.add("active"); }

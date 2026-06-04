@@ -1,5 +1,7 @@
 <?php
 session_start();
+require '../lang.php';
+
 if (!isset($_SESSION['user_id'])) {
     header("Location: index.php");
     exit();
@@ -10,6 +12,7 @@ if (!isset($_SESSION['user_id'])) {
 <html>
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="main.css">
     <title>Success</title>
     <style>
@@ -30,7 +33,7 @@ if (!isset($_SESSION['user_id'])) {
 <div class="card">
     <div class="icon">✓</div>
     <h2><?php echo $text['regsave']; ?>!</h2>
-    <p><?php echo $text['regsucc']; ?>?</p>
+    <p><?php echo $text['regsucc']; ?></p>
     
     <a href="register.php" class="btn btn-primary">+ <?php echo $text['regano']; ?></a>
     <a href="main.php" class="btn btn-outline"><?php echo $text['main']; ?></a>
