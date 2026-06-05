@@ -59,7 +59,7 @@ $class_list = $conn->query("SELECT Class_ID, Class_Name FROM class WHERE Status 
 ?>
 
 <!DOCTYPE html>
-<html>
+<html lang="<?php echo $lang; ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -78,6 +78,55 @@ $class_list = $conn->query("SELECT Class_ID, Class_Name FROM class WHERE Status 
         .col { flex: 1; }
         .btn-submit { background: #28a745; color: white; border: none; padding: 15px; border-radius: 8px; cursor: pointer; width: 100%; font-size: 17px; font-weight: bold; margin-top: 20px; transition: 0.3s; }
         .btn-submit:hover { background: #218838; transform: translateY(-2px); }
+
+        /* ── Mobile ── */
+        @media (max-width: 768px) {
+            body {
+                overflow-x: hidden;
+            }
+            .form-container {
+                margin: 12px auto;
+                padding: 20px 16px;
+                border-radius: 12px;
+                box-shadow: 0 4px 10px rgba(0,0,0,0.07);
+            }
+
+            .form-container h2 {
+                font-size: 1.2rem;
+                margin-bottom: 4px;
+            }
+
+            /* Stack two-column rows vertically */
+            .row {
+                flex-direction: column;
+                gap: 0;
+            }
+
+            .col {
+                width: 100%;
+                margin-bottom: 15px;
+            }
+
+            /* Bigger touch targets for inputs */
+            input, select, textarea {
+                padding: 14px 12px;
+                font-size: 1rem;
+            }
+
+            label { font-size: 0.9rem; }
+
+            .section-title {
+                font-size: 0.95rem;
+                margin: 20px 0 12px;
+            }
+
+            .btn-submit {
+                padding: 16px;
+                font-size: 1rem;
+                border-radius: 10px;
+            }
+            .btn-submit:hover { transform: none; }
+        }
     </style>
 </head>
 <body>
@@ -92,6 +141,16 @@ $class_list = $conn->query("SELECT Class_ID, Class_Name FROM class WHERE Status 
         </a>
         <h1><?php echo $text['regchild']; ?></h1> 
     </div>
+    <div class="header-right">
+            <div class="dropdown-wrapper">
+                <select name="lang" id="lang" onchange="changeLang(this.value)">
+                    <option value="en" <?php if($lang=='en') echo 'selected'; ?>>EN</option>
+                    <option value="ms" <?php if($lang=='ms') echo 'selected'; ?>>BM</option>
+                    <option value="cn" <?php if($lang=='cn') echo 'selected'; ?>>中文</option>
+                </select>
+            </div>
+            <a href="../logout.php"><?php echo $text['logout']; ?></a>
+        </div>
 </div>
 
 <div class="form-container">
@@ -158,6 +217,12 @@ $class_list = $conn->query("SELECT Class_ID, Class_Name FROM class WHERE Status 
 
 <script>
 function w3_open() { document.getElementById("mySidebar").classList.toggle("active"); }
+function w3_close() { document.getElementById("mySidebar").classList.remove("active"); }
+function changeLang(lang) {
+    const url = new URL(window.location.href);
+    url.searchParams.set('lang', lang);
+    window.location.href = url.toString();
+}
 </script>
 
 </body>

@@ -55,7 +55,7 @@ $history = $stmt_hist->get_result();
 ?>
 
 <!DOCTYPE html>
-<html>
+<html lang="<?php echo $lang; ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -65,7 +65,7 @@ $history = $stmt_hist->get_result();
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <style>
-        .payment-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; margin-top: 20px; }  
+        .payment-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; margin-top: 20px; }
         .card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); margin-bottom: 20px; }
         .student-selector { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 15px 0; }
         .student-option { border: 2px solid #e2e8f0; padding: 15px; border-radius: 10px; cursor: pointer; text-align: center; transition: 0.3s; position: relative; }
@@ -80,6 +80,100 @@ $history = $stmt_hist->get_result();
         .badge-due { display: block; font-size: 0.75rem; color: #ef4444; font-weight: bold; margin-top: 4px; }
         .badge-clean { display: block; font-size: 0.75rem; color: #10b981; font-weight: bold; margin-top: 4px; }
         .badge-credit { display: block; font-size: 0.7rem; color: #2563eb; margin-top: 2px; }
+
+        /* ── Mobile ── */
+        @media (max-width: 768px) {
+            .content-container { padding: 0 12px; }
+
+            /* Stack grid to single column */
+            .payment-grid {
+                grid-template-columns: 1fr;
+                gap: 0;
+                margin-top: 12px;
+            }
+
+            .history-container { grid-column: span 1; }
+
+            .card {
+                padding: 16px;
+                border-radius: 12px;
+                margin-bottom: 14px;
+            }
+
+            /* Total due amount — smaller on mobile */
+            .card div[style*="2.5rem"] { font-size: 1.8rem !important; }
+
+            /* Student selector — 2 columns max */
+            .student-selector {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .student-option { padding: 12px 8px; font-size: 0.85rem; }
+
+            /* Month + amount inputs stack */
+            div[style*="display: flex; gap: 25px"] {
+                flex-direction: column !important;
+                gap: 12px !important;
+            }
+
+            /* Transaction history table → cards */
+            .history-container table thead { display: none; }
+            .history-container table,
+            .history-container table tbody,
+            .history-container table tr { display: block !important; width: 100% !important; }
+
+            .history-container table tr {
+                background: #f8fafc;
+                border-radius: 10px;
+                border: 1px solid #e8ede9;
+                padding: 12px;
+                margin-bottom: 10px;
+                box-sizing: border-box;
+                display: grid !important;
+                grid-template-columns: 1fr 1fr;
+                grid-template-rows: auto auto;
+                gap: 4px 8px;
+            }
+
+            .history-container table td {
+                display: block !important;
+                border: none !important;
+                padding: 0 !important;
+                font-size: 0.85rem;
+            }
+
+            /* Date — top left */
+            .history-container table td:nth-child(1) {
+                font-size: 0.75rem;
+                color: #94a3b8;
+                grid-column: 1;
+            }
+
+            /* Status pill — top right */
+            .history-container table td:nth-child(5) {
+                grid-column: 2;
+                text-align: right;
+            }
+
+            /* Student name — bottom left */
+            .history-container table td:nth-child(2) {
+                grid-column: 1;
+                font-size: 0.88rem;
+            }
+
+            /* Amount — bottom right */
+            .history-container table td:nth-child(3) {
+                grid-column: 2;
+                text-align: right;
+                font-weight: bold;
+                color: #1e293b;
+            }
+
+            /* Method — hide on mobile to save space */
+            .history-container table td:nth-child(4) { display: none !important; }
+
+            .btn-submit { padding: 16px; font-size: 0.95rem; }
+            .btn-submit:hover { transform: none; }
+        }
     </style>
 </head>
 <body>
@@ -271,7 +365,7 @@ function calculateTotal() {
 }
 
 function changeLang(lang) {
-    window.location.href = 'payment.php?lang=' + lang;
+    const url = new URL(window.location.href); url.searchParams.set('lang', lang); window.location.href = url.toString();
 }
 
 function w3_open() { document.getElementById("mySidebar").classList.add("active"); }

@@ -45,11 +45,11 @@ while($student = $students->fetch_assoc()) {
 ?>
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="<?php echo $lang; ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?php echo $text['calendar']; ?></title>
+    <title><?php echo $text['schedule']; ?></title>
     <link rel="stylesheet" href="../main.css">
     <link rel="stylesheet" href="user.css">
     
@@ -58,7 +58,7 @@ while($student = $students->fetch_assoc()) {
     
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
     <style>        
-       .calendar-main-wrapper { 
+        .calendar-main-wrapper { 
             width: 96% !important; 
             max-width: 1600px !important; 
             margin: 80px auto 20px auto !important; 
@@ -75,11 +75,8 @@ while($student = $students->fetch_assoc()) {
             box-sizing: border-box;
         }
 
-        #calendar {
-            width: 100%;
-        }
+        #calendar { width: 100%; }
 
-        /* FullCalendar Customization */
         .fc { font-family: inherit; }
 
         .fc-toolbar-title {
@@ -93,10 +90,7 @@ while($student = $students->fetch_assoc()) {
             background-color: #28a745 !important;
             border-color: #28a745 !important;
         }
-
-        .fc-button-primary:hover {
-            background-color: #218838 !important;
-        }
+        .fc-button-primary:hover { background-color: #218838 !important; }
 
         .fc-event {
             cursor: pointer;
@@ -105,15 +99,8 @@ while($student = $students->fetch_assoc()) {
             font-size: 0.85rem;
         }
 
-        /* Vertical thickness of rows */
-        .fc .fc-timegrid-slot {
-            height: 3.5em !important; 
-        }
-
-        /* Month view cell height */
-        .fc .fc-daygrid-day-frame {
-            min-height: 100px;
-        }
+        .fc .fc-timegrid-slot { height: 3.5em !important; }
+        .fc .fc-daygrid-day-frame { min-height: 100px; }
 
         .legend {
             margin-top: 20px;
@@ -121,11 +108,53 @@ while($student = $students->fetch_assoc()) {
             gap: 20px;
             padding: 15px;
             border-top: 1px solid #eee;
+            flex-wrap: wrap;
         }
-        
-        .fc-event-title {
-            font-weight: 600;
-            padding: 2px;
+
+        .fc-event-title { font-weight: 600; padding: 2px; }
+
+        /* ── Mobile ── */
+        @media (max-width: 768px) {
+            .calendar-main-wrapper {
+                width: 100% !important;
+                margin: 12px auto !important;
+                padding: 0 12px;
+                box-sizing: border-box;
+            }
+
+            .calendar-card {
+                padding: 12px;
+                border-radius: 12px;
+            }
+
+            /* Smaller toolbar buttons */
+            .fc-button {
+                padding: 4px 8px !important;
+                font-size: 0.78rem !important;
+            }
+
+            .fc-toolbar-title {
+                font-size: 1rem !important;
+            }
+
+            /* Toolbar wraps on small screens */
+            .fc-toolbar {
+                flex-wrap: wrap;
+                gap: 6px;
+            }
+
+            .fc .fc-timegrid-slot { height: 3em !important; }
+
+            /* Smaller event text */
+            .fc-event { font-size: 0.75rem; }
+            .fc-event-title { font-size: 0.75rem; padding: 1px; }
+
+            .legend {
+                gap: 12px;
+                padding: 12px 0 4px;
+                font-size: 0.85rem;
+                display: none;
+            }
         }
     </style>
 </head>
@@ -187,7 +216,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     var calendar = new FullCalendar.Calendar(calendarEl, {
         locale: fcLocale, 
-        initialView: 'timeGridWeek',
+        initialView: window.innerWidth <= 768 ? 'listWeek' : 'timeGridWeek',
         contentHeight: 'auto', 
         expandRows: true,
         handleWindowResize: true,
@@ -195,10 +224,14 @@ document.addEventListener('DOMContentLoaded', function() {
         slotMinTime: '19:00:00', 
         slotMaxTime: '23:00:00', 
         slotDuration: '00:30:00',
-        headerToolbar: {
+        headerToolbar: window.innerWidth <= 768 ? {
+            left: 'prev,next',
+            center: 'title',
+            right: 'today'
+        } : {
             left: 'prev,next today',
             center: 'title',
-            right: 'dayGridMonth,timeGridWeek'
+            right: 'dayGridMonth,timeGridWeek,listWeek'
         },
         events: <?php echo json_encode($events); ?>,
         eventDisplay: 'block',
@@ -220,7 +253,7 @@ document.addEventListener('DOMContentLoaded', function() {
 function changeLang(lang) { 
     const urlParams = new URLSearchParams(window.location.search);
     urlParams.set('lang', lang);
-    window.location.href = 'schedule.php?' + urlParams.toString();
+    const url = new URL(window.location.href); url.searchParams.set('lang', lang); window.location.href = url.toString();
 }
 
 function w3_open() { document.getElementById("mySidebar").classList.add("active"); }

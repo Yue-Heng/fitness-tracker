@@ -55,12 +55,15 @@ $result = $stmt->get_result();
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
     <style>
     @media (max-width: 768px) {
-        .child-main-wrapper { padding: 12px; }
+        .child-main-wrapper {
+            padding: 12px;
+            overflow-x: hidden;
+        }
 
-        /* Force hide the header */
+        /* Hide table header */
         .child-main-wrapper .data-table thead { display: none !important; }
 
-        /* Force block layout on table elements */
+        /* Force block layout */
         .child-main-wrapper .data-table,
         .child-main-wrapper .data-table tbody,
         .child-main-wrapper .data-table tr { 
@@ -68,28 +71,36 @@ $result = $stmt->get_result();
             width: 100% !important; 
         }
 
+        /* Each row = card */
         .child-main-wrapper .data-table tr {
             background: white;
             border-radius: 12px;
             border: 1px solid #e8ede9;
             padding: 16px;
             margin-bottom: 12px;
+            box-sizing: border-box;
+            overflow: hidden;
         }
 
+        /* Each cell = label + value row */
         .child-main-wrapper .data-table td {
             display: flex !important;
             justify-content: space-between;
             align-items: center;
             padding: 6px 0;
             border: none !important;
-            font-size: 0.88rem;
             border-bottom: 1px solid #f5f5f5 !important;
+            font-size: 0.88rem;
+            box-sizing: border-box;
+            max-width: 100%;
+            overflow: hidden;
         }
-        .child-main-wrapper .data-table td:last-child { 
-            border-bottom: none !important; 
-            padding-top: 12px; 
+        .child-main-wrapper .data-table td:last-child {
+            border-bottom: none !important;
+            padding-top: 12px;
         }
 
+        /* Auto label from data-label attribute */
         .child-main-wrapper .data-table td::before {
             content: attr(data-label);
             font-weight: 600;
@@ -101,6 +112,16 @@ $result = $stmt->get_result();
             margin-right: 10px;
         }
 
+        /* Prevent badges and text overflowing */
+        .child-main-wrapper .data-table td span,
+        .child-main-wrapper .data-table td .level-badge {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 55%;
+        }
+
+        /* Name row — bold header, no label */
         .child-main-wrapper .data-table td.name-cell {
             font-size: 1rem;
             font-weight: 600;
@@ -110,13 +131,15 @@ $result = $stmt->get_result();
         }
         .child-main-wrapper .data-table td.name-cell::before { display: none; }
 
-        .child-main-wrapper .data-table td.action-cell { 
-            display: block !important; 
-            padding-top: 12px; 
+        /* Edit button — full width, no label */
+        .child-main-wrapper .data-table td.action-cell {
+            display: block !important;
+            padding-top: 12px;
         }
         .child-main-wrapper .data-table td.action-cell::before { display: none; }
-        .edit-btn { width: 100%; text-align: center; }
+        .edit-btn { width: 100%; text-align: center; box-sizing: border-box; }
 
+        /* Modal full screen */
         .modal-content {
             width: 95%;
             max-height: 90vh;
@@ -124,6 +147,48 @@ $result = $stmt->get_result();
             margin: 5% auto;
         }
         .form-grid { grid-template-columns: 1fr !important; }
+        .modal {
+        padding: 0;
+    }
+
+    .modal-content {
+        width: 100%;
+        max-width: 100%;
+        max-height: 95vh;
+        overflow-y: auto;
+        margin: 0;
+        border-radius: 16px 16px 0 0;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        box-sizing: border-box;
+    }
+
+    /* Single column form */
+    .form-grid {
+        grid-template-columns: 1fr !important;
+        gap: 12px;
+    }
+
+    /* All form groups take full width */
+    .form-group {
+        grid-column: span 1 !important;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    /* Inputs don't overflow */
+    .form-group input,
+    .form-group select {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    /* Save button full width */
+    .save-btn {
+        width: 100%;
+        box-sizing: border-box;
+    }
     }
 </style>
 </head>
@@ -192,14 +257,16 @@ $result = $stmt->get_result();
                     </span>
                 </td>
               <td data-label="<?php echo $text['status']; ?>" class="<?php echo (strtolower($row['Monthly_Status']) == 'unpaid') ? 'status-unpaid' : 'status-paid'; ?>">
-                    <span class="status-dot"></span> 
-                    <?php 
-                    if (strtolower($row['Monthly_Status']) == 'unpaid') {
-                        echo htmlspecialchars($text['unpaid'] ?? 'Unpaid');
-                    } else {
-                        echo htmlspecialchars($text['paid'] ?? 'Paid');
-                    }
-                    ?>
+                    <span style="display: flex; align-items: center; gap: 5px;">
+                        <span class="status-dot"></span>
+                        <?php 
+                        if (strtolower($row['Monthly_Status']) == 'unpaid') {
+                            echo htmlspecialchars($text['unpaid'] ?? 'Unpaid');
+                        } else {
+                            echo htmlspecialchars($text['paid'] ?? 'Paid');
+                        }
+                        ?>
+                    </span>
                 </td>
                 <td class="action-cell">
                     <button class="edit-btn" onclick='openEditModal(<?php echo json_encode($row); ?>)'><?php echo $text['edit_info']; ?></button>

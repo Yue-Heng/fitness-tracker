@@ -140,6 +140,64 @@ $localizedDate = $dateFormatter->format($classTimestamp);
             background: #059669;
             transform: translateX(-5px);
         }
+        /* ── Mobile ── */
+@media (max-width: 768px) {
+    .content-container {
+        padding: 0 12px;
+    }
+
+    .detail-card {
+        margin: 12px auto;
+        padding: 20px 16px;
+        border-radius: 12px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.07);
+    }
+
+    /* Class name heading */
+    .detail-card h2 {
+        font-size: 1.2rem;
+        margin-bottom: 20px;
+        padding-left: 14px;
+        border-left-width: 4px;
+    }
+
+    .detail-label {
+        font-size: 0.75rem;
+        margin-bottom: 6px;
+    }
+
+    .detail-value {
+        font-size: 1rem;
+    }
+
+    .detail-item {
+        margin-bottom: 18px;
+        padding-bottom: 16px;
+    }
+
+    /* Coach items easier to tap */
+    .coach-trigger {
+        padding: 12px;
+        font-size: 0.95rem;
+    }
+
+    /* Children list items */
+    .detail-item ul li {
+        padding: 10px 12px;
+        font-size: 0.9rem;
+    }
+
+    /* Back button full width */
+    .back-btn {
+        display: block;
+        text-align: center;
+        margin-top: 16px;
+        padding: 14px;
+    }
+    .back-btn:hover {
+        transform: none;
+    }
+}
     </style>
 </head>
 <body>
@@ -308,7 +366,7 @@ function toggleCoach(id) {
 function changeLang(lang) { 
     const urlParams = new URLSearchParams(window.location.search);
     urlParams.set('lang', lang);
-    window.location.href = 'class_detail.php?' + urlParams.toString();
+    const url = new URL(window.location.href); url.searchParams.set('lang', lang); window.location.href = url.toString();
 }
 
 function w3_open() { document.getElementById("mySidebar").classList.add("active"); }
