@@ -21,7 +21,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         exit();
     }
 
-    $checkUser = "SELECT * FROM user WHERE username = '$username'";
+    $checkUser = "SELECT * FROM parent WHERE username = '$username'";
     $result = mysqli_query($conn, $checkUser);
 
     if (mysqli_num_rows($result) > 0) {
@@ -31,7 +31,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     $hashed_password = password_hash($password, PASSWORD_DEFAULT);
 
-    $sql = "INSERT INTO user (Full_name, Username, Password, Gender, Role, Phone_number, Email) 
+    $sql = "INSERT INTO parent (Full_name, Username, Password, Gender, Role, Phone_number, Email) 
             VALUES ('$fullname', '$username', '$hashed_password', '$gender', '$role', '$number', '$email')";
 
     if (mysqli_query($conn, $sql)) {
